@@ -81,6 +81,9 @@ const blogCopies = readdirSync("content/blog")
 	.filter((file) => file.endsWith(".md"))
 	.map((file) => `/raw/blog/${file}`);
 
+// The /raw/ routes the site prerenders itself, which agent discovery would skip.
+const LISTED_RAW_ROUTES = new Set([...contracts.map(({ path }) => path), ...blogCopies]);
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 	compatibilityDate: "2025-07-15",
@@ -188,18 +191,21 @@ export default defineNuxtConfig({
 		],
 	},
 
-	// Docus publishes the agent plugin's skills (plugins/open-components/skills/) at
-	// /.well-known/skills/, for agents that discover skills on a site, like
-	// `npx skills add https://opencomponents.dev`.
-	docus: {
+	// Docus's agent discovery (nuxt-agent-discovery) publishes the agent plugin's
+	// skills (plugins/open-components/skills/) at /.well-known/skills/, for agents
+	// that discover skills on a site, like `npx skills add https://opencomponents.dev`.
+	agentDiscovery: {
 		skills: { dir: "plugins/open-components/skills" },
+		// Keeps `robots` below as the only crawler policy. Agent discovery's own adds a
+		// longer crawler list and a Content-Signal line to the `User-agent: *` group.
+		robots: { aiPolicy: false },
 	},
 
 	// robots.txt: everyone may crawl everything, and each AI crawler is named, so
 	// the policy is stated rather than implied. Docus adds the `User-agent: *`
 	// group and the sitemap. No Content-Signal line (contentsignals.org): Lighthouse
 	// reads it as an unknown directive, which fails its robots.txt audit and costs
-	// every page its SEO 100.
+	// every page its SEO 100. That's why agent discovery's policy is off above.
 	robots: {
 		groups: AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: "/" })),
 	},
@@ -291,8 +297,7 @@ export default defineNuxtConfig({
 				"/docs/getting-started/introduction",
 				"/changelog",
 				"/blog",
-				...contracts.map(({ path }) => path),
-				...blogCopies,
+				...LISTED_RAW_ROUTES,
 			],
 			failOnError: true,
 		},
@@ -341,6 +346,29 @@ export default defineNuxtConfig({
 					),
 				);
 				await appendFile(join(nitro.options.output.dir, "_headers"), `\n${blocks.join("\n")}\n`);
+			});
+			// Agent discovery skips every prerendered /raw/ route that isn't markdown,
+			// which would leave the contracts out of dist/: llms.txt links them and the
+			// MCP server checks against them. It also skips a /raw/ 404 and clears its
+			// error, so a listed contract or blog copy that fails would pass the build.
+			// The first hook runs before agent discovery's (nuxt.config hooks are
+			// registered before modules') and keeps each listed route's error. The
+			// second, registered on prerender:init, runs after it and undoes its skip,
+			// giving back the error for failOnError.
+			// nitropack's PrerenderRoute["error"], which this package can't import.
+			const errors = new Map<string, Error & { statusCode: number; statusMessage: string }>();
+			nitro.hooks.hook("prerender:generate", (route) => {
+				if (route.error && LISTED_RAW_ROUTES.has(route.route)) {
+					errors.set(route.route, route.error);
+				}
+			});
+			nitro.hooks.hook("prerender:init", () => {
+				nitro.hooks.hook("prerender:generate", (route) => {
+					if (LISTED_RAW_ROUTES.has(route.route)) {
+						route.skip = false;
+						route.error = errors.get(route.route);
+					}
+				});
 			});
 		},
 	},

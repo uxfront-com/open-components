@@ -34,8 +34,17 @@ useUxHead({
 // What the site is, for search engines and AI search: the website and the
 // standard's source code with its two licences. The organisation that publishes
 // them is the Organization useUxHead renders, and they point at it by its @id.
+// Docus's nuxt-schema-org renders the WebSite node on every page, so the site's
+// details go into that node rather than a second one with the same @id.
 const { siteUrl } = useRuntimeConfig().public;
 const organization = { "@id": `${siteUrl}/#organization` };
+useSchemaOrg([
+	defineWebSite({
+		alternateName: "OpenComponents",
+		description,
+		publisher: organization,
+	}),
+]);
 useHead({
 	script: [
 		{
@@ -43,15 +52,6 @@ useHead({
 			innerHTML: JSON.stringify({
 				"@context": "https://schema.org",
 				"@graph": [
-					{
-						"@type": "WebSite",
-						"@id": `${siteUrl}/#website`,
-						name: "Open Components",
-						alternateName: "OpenComponents",
-						url: `${siteUrl}/`,
-						description,
-						publisher: organization,
-					},
 					{
 						"@type": "SoftwareSourceCode",
 						"@id": `${siteUrl}/#source`,
