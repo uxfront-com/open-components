@@ -11,7 +11,7 @@ import type { PopoverProps } from "./Popover.vue";
 // jsdom has no Popover API, so these stand in for the parts the Popover relies on: showing
 // and hiding with `beforetoggle` and `toggle`, giving focus back to whatever had it before,
 // a `popovertarget` button toggling its popover, and the closes the browser makes itself,
-// after the event that caused them, for an Escape nobody cancelled and for a press that
+// after the event that caused them, for an Escape nobody canceled and for a press that
 // starts and ends outside. They can't put it in the top layer or place it, which the
 // checklist checks in a browser instead.
 const shown = new Set<HTMLElement>();
@@ -758,10 +758,10 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "bottom"));
-    // Across from the trigger's centre, 50px in from the popover's left edge.
+    // Across from the trigger's center, 50px in from the popover's left edge.
     expect((arrow as HTMLElement).style.left).toBe("50px");
 
-    // Flipped above a trigger near the left edge, as close to its centre as the corner allows:
+    // Flipped above a trigger near the left edge, as close to its center as the corner allows:
     // the radius and half the arrow's diagonal, 8 + 12 / √2.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(0, 300, 10, 30);
     popover().getBoundingClientRect = () => new DOMRect(0, 170, 200, 120);
@@ -769,11 +769,11 @@ describe("Popover", () => {
     expect(Number.parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
   });
 
-  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's centre", async () => {
+  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's center", async () => {
     const user = userEvent.setup();
     page({ placement: "start" });
     const arrow = popover().querySelector<HTMLElement>('[data-slot="arrow"]')!;
-    // Beside a trigger near the bottom of the screen, pushed up so its centre is above the
+    // Beside a trigger near the bottom of the screen, pushed up so its center is above the
     // trigger's, but wholly to its left.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(400, 700, 100, 30);
     popover().getBoundingClientRect = () => new DOMRect(180, 580, 200, 200);
@@ -784,7 +784,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "left"));
-    // Across from the trigger's centre, at 715, 135px down from the popover's top at 580.
+    // Across from the trigger's center, at 715, 135px down from the popover's top at 580.
     expect(arrow.style.top).toBe("135px");
   });
 

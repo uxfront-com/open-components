@@ -18,7 +18,7 @@ We build this list from the Tag's checklists, so it always matches them. It leav
 | [`tag/focus-visible`](/docs/components/tag/ui#ui-checklist) | Must | The link and the remove button show an outline at least 2px thick on `:focus-visible` | [2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) (AA) | WCAG 2.4.7 (AA) |
 | [`tag/resizable`](/docs/components/tag/ui#ui-checklist) | Must | The tag is sized with a `min-height` in `rem`, so it grows with its text | [1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (AA) | Open Components, beyond WCAG 1.4.4 (AA) |
 | [`tag/decorative-icons`](/docs/components/tag/ui#ui-checklist) | Must | The leading icon and the remove button's icon are hidden from assistive technologies | [1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) (A) | WCAG 1.1.1 (A) |
-| [`tag/link-distinct`](/docs/components/tag/ui#ui-checklist) | Should | A link tag looks different from a plain one by more than its colour, like a border | [1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) (A) | Open Components, beyond WCAG 1.4.1 (A) |
+| [`tag/link-distinct`](/docs/components/tag/ui#ui-checklist) | Should | A link tag looks different from a plain one by more than its color, like a border | [1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) (A) | Open Components, beyond WCAG 1.4.1 (A) |
 
 ## UX rules
 

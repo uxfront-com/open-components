@@ -26,7 +26,7 @@ const { standard } = buildStandard({
 const component = (key: string) => standard.components.find((candidate) => candidate.key === key)!;
 
 // The pages wrap their prompts at about 90 characters, and the server doesn't.
-const normalise = (text: string) => text.replaceAll(/\s+/g, " ").trim();
+const normalize = (text: string) => text.replaceAll(/\s+/g, " ").trim();
 
 // The code blocks in a section, each with the framework slot it's in, if any.
 function blocks(page: Page, heading: Heading): Array<{ framework?: string; text: string }> {
@@ -49,7 +49,7 @@ function blocks(page: Page, heading: Heading): Array<{ framework?: string; text:
 			// Without its closing fence.
 			found.push({
 				...(framework && { framework }),
-				text: normalise(block.slice(0, -1).join("\n")),
+				text: normalize(block.slice(0, -1).join("\n")),
 			});
 			block = undefined;
 		}
@@ -93,19 +93,19 @@ describe("The prompts", () => {
 		it("build the component in each framework the page has one for", () => {
 			expect(builds.length).toBeGreaterThan(0);
 			for (const { framework, text } of builds) {
-				expect(normalise(buildText(standard, component(key), framework))).toBe(text);
+				expect(normalize(buildText(standard, component(key), framework))).toBe(text);
 			}
 		});
 
 		it("review the component", () => {
-			expect(normalise(reviewText(standard, component(key)))).toBe(review?.text);
+			expect(normalize(reviewText(standard, component(key)))).toBe(review?.text);
 		});
 
 		// The screen is the prompt's argument, which the page fills in.
 		it("review how a screen uses it", () => {
 			const screen = usage?.text.match(/^Review how (.+?) uses its /)?.[1];
 			expect(screen).toBeDefined();
-			expect(normalise(reviewUsageText(standard, component(key), screen!))).toBe(usage?.text);
+			expect(normalize(reviewUsageText(standard, component(key), screen!))).toBe(usage?.text);
 			expect(rest).toEqual([]);
 		});
 	});
@@ -115,17 +115,17 @@ describe("The prompts", () => {
 		expect(sections.find(({ page }) => page.key === "button")?.blocks).toEqual([
 			...FRAMEWORKS.map(({ value }) => ({
 				framework: value,
-				text: normalise(buildText(standard, button, value)),
+				text: normalize(buildText(standard, button, value)),
 			})),
-			{ text: normalise(reviewText(standard, button)) },
-			{ text: normalise(reviewUsageText(standard, button, "our checkout page")) },
+			{ text: normalize(reviewText(standard, button)) },
+			{ text: normalize(reviewUsageText(standard, button, "our checkout page")) },
 		]);
 	});
 
 	it("ask what the Design Tokens' page asks", () => {
 		expect(sections.find(({ page }) => page.key === "design-tokens")?.blocks).toEqual([
-			{ text: normalise(adoptTokenPathsText(standard)) },
-			{ text: normalise(reviewText(standard, component("design-tokens"))) },
+			{ text: normalize(adoptTokenPathsText(standard)) },
+			{ text: normalize(reviewText(standard, component("design-tokens"))) },
 		]);
 	});
 });

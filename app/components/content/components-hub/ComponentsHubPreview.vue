@@ -5,9 +5,9 @@
  * a Tooltip can't sit open inside a card, and 17 live components would load their
  * code on the hub just for a picture.
  *
- * Every shape takes its colour from a class below, which reads the docs' colour
- * tokens, so the drawings follow light and dark mode, and system colours with
- * forced colours. The card hides the drawing from assistive technologies, since
+ * Every shape takes its color from a class below, which reads the docs' color
+ * tokens, so the drawings follow light and dark mode, and system colors with
+ * forced colors. The card hides the drawing from assistive technologies, since
  * its name and sentence already say what the component is.
  */
 defineProps<{
@@ -215,7 +215,7 @@ const tags = [
 	height: 100%;
 }
 
-/* The docs' colour tokens, so the drawings follow light and dark mode. */
+/* The docs' color tokens, so the drawings follow light and dark mode. */
 .paper {
 	fill: var(--ui-bg);
 	stroke: var(--ui-border-accented);
@@ -294,8 +294,8 @@ const tags = [
 	stroke-width: 5;
 }
 
-/* With forced colours, the browser leaves SVG fills alone, so a drawing could vanish
-   into the background. The shapes take the system's colours instead: outlines and
+/* With forced colors, the browser leaves SVG fills alone, so a drawing could vanish
+   into the background. The shapes take the system's colors instead: outlines and
    text in CanvasText, and what's picked or on in Highlight. */
 @media (forced-colors: active) {
 	.hub-preview {

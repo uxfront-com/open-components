@@ -15,7 +15,7 @@ This skill reviews the component itself, against the rules with a `component` or
 
 Use the tools of the `open-components` MCP server, which this plugin connects. Below, `<component>` is the name `list-components` gives a component or foundation, like `button` or `design-tokens`.
 
-If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarises them, so every rule comes back word for word:
+If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarizes them, so every rule comes back word for word:
 
 - https://opencomponents.dev/llms.txt lists every contract, in place of `list-components`.
 - A contract, like https://opencomponents.dev/raw/docs/components/button.yaml, is what `get-contract` returns, with the rules `list-rules` filters under `rules`.

@@ -106,7 +106,7 @@ onMounted(() => {
     --input--font-size: 0.875rem;
     --input--icon--size: 1rem;
     --input--radius: 0.5rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see where to type. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
     --input--border-color: color-mix(in srgb, currentColor 55%, transparent);
 
     position: relative;
@@ -165,7 +165,7 @@ onMounted(() => {
     margin: 0;
     padding: 0 var(--input--padding);
     border: 0;
-    /* So the browser's autofill colour follows the field's rounded corners. */
+    /* So the browser's autofill color follows the field's rounded corners. */
     border-radius: calc(var(--input--radius) - 1px);
     background-color: transparent;
     color: inherit;
@@ -175,7 +175,7 @@ onMounted(() => {
     outline: none;
   }
   .input > [data-slot="control"]::placeholder {
-    /* The text colour at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
+    /* The text color at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     opacity: 1;
   }
@@ -262,7 +262,7 @@ onMounted(() => {
 
   /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when the
      input gets focus, and the input reaches past the field to a hit area at least 44px
-     tall, with a transparent border that the browser's autofill colour doesn't paint. */
+     tall, with a transparent border that the browser's autofill color doesn't paint. */
   @media (any-pointer: coarse) {
     .input {
       font-size: max(var(--input--font-size), 1rem);
@@ -274,7 +274,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .input,
     .input:hover {
@@ -282,7 +282,7 @@ onMounted(() => {
     }
   }
 
-  /* Forced colors mode keeps borders but drops shadows, so mark states with system colours. */
+  /* Forced colors mode keeps borders but drops shadows, so mark states with system colors. */
   @media (forced-colors: active) {
     .input:has(> [data-slot="control"]:focus-visible) {
       outline-color: Highlight;

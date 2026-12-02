@@ -13,7 +13,7 @@ This page walks you through building one the right way. We'll look at:
 
 ::card-group
 :::card{to="/docs/components/spinner/ui" icon="i-lucide-palette" title="User Interface (UI)"}
-How a spinner looks, from its parts, size and colour to how it moves and the one variable you can set.
+How a spinner looks, from its parts, size and color to how it moves and the one variable you can set.
 :::
 
 :::card{to="/docs/components/spinner/ux" icon="i-lucide-user" title="User Experience (UX)"}
@@ -41,7 +41,7 @@ Every example on this page runs on our [reference implementation](/docs/componen
 | Keyboard | None, since it can't be focused                                                               |
 | States   | None of its own. It turns while it's in the page, and pulses when someone prefers reduced motion |
 | Size     | `1em`, the size of the text around it, unless `--spinner--size` sets another                  |
-| Colour   | `currentColor`, the colour of the text around it                                              |
+| Color   | `currentColor`, the color of the text around it                                              |
 | Used by  | [Button](/docs/components/button/ux#loading)                                                     |
 | WCAG 2.2 | 1.1.1, 1.4.4, 1.4.11, 2.2.2, 2.3.3 and 4.1.3                                                  |
 
@@ -49,7 +49,7 @@ Every example on this page runs on our [reference implementation](/docs/componen
 
 Here's every rule in one place, along with where it comes from and how to check it. A spinner meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Spinner itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens and components that show it, like saying what's loading, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Spinner takes the colour of the text around it, as long as that text passes.
+The scope says who meets a rule. **Component** rules are met by the Spinner itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens and components that show it, like saying what's loading, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Spinner takes the color of the text around it, as long as that text passes.
 
 The basis says where a rule comes from. A few rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them. The rest are **Open Components** rules, which are our own, like showing one spinner per wait. Where a rule goes further than WCAG asks at level AA, its basis says so: the reduced-motion rule comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**, like announcing how a wait went, which WCAG only asks for when there's a message to announce.
 
@@ -99,7 +99,7 @@ The tests are in `Spinner.test.ts`. To run them, you'll need [Vitest](https://vi
     flex-shrink: 0;
     width: var(--spinner--size);
     height: var(--spinner--size);
-    /* Centred on the text around it, when it sits in a line of text. */
+    /* Centered on the text around it, when it sits in a line of text. */
     vertical-align: -0.125em;
     animation: spinner-turn 0.8s linear infinite;
   }

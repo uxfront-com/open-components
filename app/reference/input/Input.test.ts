@@ -37,17 +37,17 @@ describe("Input", () => {
     const instance = ref<ComponentPublicInstance<{ input: HTMLInputElement }>>();
     render({
       render: () => [
-        label("postcode", "Postcode"),
-        h(Input, { ref: instance, id: "postcode", class: "postcode", name: "postcode", autocomplete: "postal-code", onFocus }),
+        label("postal-code", "Postal code"),
+        h(Input, { ref: instance, id: "postal-code", class: "postal-code", name: "postal-code", autocomplete: "postal-code", onFocus }),
       ],
     });
 
-    const input = screen.getByRole("textbox", { name: "Postcode" });
+    const input = screen.getByRole("textbox", { name: "Postal code" });
     await user.tab();
-    expect(input).toHaveAttribute("name", "postcode");
+    expect(input).toHaveAttribute("name", "postal-code");
     expect(input).toHaveAttribute("autocomplete", "postal-code");
-    expect(input).not.toHaveClass("postcode");
-    expect(input.parentElement).toHaveClass("input", "postcode");
+    expect(input).not.toHaveClass("postal-code");
+    expect(input.parentElement).toHaveClass("input", "postal-code");
     expect(onFocus).toHaveBeenCalled();
     expect(instance.value?.input).toBe(input);
   });

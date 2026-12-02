@@ -3,7 +3,7 @@
  * A picture for the media of the Card page's live examples, drawn as an SVG in a
  * data URL, so the examples don't load images of their own. It's an `<img>`, like
  * the ones in the examples' code, and it only illustrates the card's heading, so its
- * `alt` is empty. `hue` picks its colour, in OKLCH.
+ * `alt` is empty. `hue` picks its color, in OKLCH.
  */
 const { hue = 275 } = defineProps<{ hue?: number }>();
 

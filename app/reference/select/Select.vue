@@ -77,7 +77,7 @@ defineSlots<{
   /** The rule between options or groups. */
   separator?: () => unknown;
   /**
-   * An icon for an option, like a label's colour or a country's flag, shown before its label in
+   * An icon for an option, like a label's color or a country's flag, shown before its label in
    * the panel, in the field once it's picked and in its tag. It's hidden from assistive
    * technologies, since the label names the option. The native rendering draws text only.
    */
@@ -359,7 +359,7 @@ function onKeydown(event: KeyboardEvent) {
       pickOption(option);
     }
   } else if (key === "Tab") {
-    // Not cancelled, so focus goes on. A single value takes the highlighted option, as
+    // Not canceled, so focus goes on. A single value takes the highlighted option, as
     // APG says, while several values keep what people toggled.
     if (option && !multiple) {
       pickOption(option);

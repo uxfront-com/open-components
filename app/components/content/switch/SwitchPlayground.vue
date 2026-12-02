@@ -5,7 +5,7 @@ import type { SwitchProps } from "~/reference/switch/Switch.vue";
 import "~/reference/button/tokens.css";
 
 /**
- * Pick a size and a state, flip the reference Switch, labelled, and see its code,
+ * Pick a size and a state, flip the reference Switch, labeled, and see its code,
  * in the framework picked in the Framework select.
  *
  * ```md
@@ -165,7 +165,7 @@ const code = computed(() => {
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .switch-playground {
 	color-scheme: light;
 }

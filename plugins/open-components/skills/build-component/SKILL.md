@@ -13,7 +13,7 @@ Open Components (https://opencomponents.dev) is a standard for UI components. It
 
 Use the tools of the `open-components` MCP server, which this plugin connects. Component pages are long, about 35,000 tokens for the Button's, so read the contract first, then only the sections you need, in the user's framework. Below, `<component>` is the name `list-components` gives a component, like `button`, and `<framework>` is one of react, vue, svelte, angular, solid, astro or vanilla.
 
-If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarises them, so every rule comes back word for word:
+If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarizes them, so every rule comes back word for word:
 
 - https://opencomponents.dev/llms.txt lists every page and every contract, in place of `list-components`. The Roadmap, https://opencomponents.dev/raw/docs/getting-started/roadmap.md, lists the planned components.
 - A contract, like https://opencomponents.dev/raw/docs/components/button.yaml, is what `get-contract` returns, with the rules `list-rules` filters under `rules`.
@@ -25,7 +25,7 @@ If you don't have the tools, read the same standard from the site. Fetch the fil
 2. `get-contract {"component": "<component>"}` returns its API, its DOM contract, its tokens and every rule, with its scope.
 3. `get-reference-implementation {"component": "<component>"}` returns a tested Vue 3 implementation, and the tests to port.
 4. `get-page {"path": "<component>", "sections": ["Developer Experience (DX)"], "framework": "<framework>"}` shows how its API looks in the user's framework. Read other sections, like "Every state", when a rule needs its reasoning.
-5. Build it in the user's framework, following their codebase's conventions. Follow its API, its DOM contract and its tokens, and name its CSS variables as token paths, like `--button--icon--size`. In vanilla, write out the markup from its DOM contract, with a script for the behaviour.
+5. Build it in the user's framework, following their codebase's conventions. Follow its API, its DOM contract and its tokens, and name its CSS variables as token paths, like `--button--icon--size`. In vanilla, write out the markup from its DOM contract, with a script for the behavior.
 6. Port its tests to the user's test setup and make them pass.
 7. Check your work against every rule with a `component` or `both` scope. `list-rules {"component": "<component>", "scope": ["component", "both"]}` returns just those, as records.
 

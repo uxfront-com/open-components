@@ -37,14 +37,14 @@ const SHELL = new Set(["bash", "sh", "shell", "zsh", "console"]);
 export interface TokenRules {
 	/** The pattern every token path matches. */
 	pattern: RegExp;
-	/** The theme's colours, which `{color}` stands for. */
+	/** The theme's colors, which `{color}` stands for. */
 	colors: Array<string>;
 	/** The IDs of the page's checklist, like `tokens/groups`. */
 	rules: Array<string>;
 }
 
 /**
- * Reads the pattern, the theme's colours and the rule IDs from the Design Tokens
+ * Reads the pattern, the theme's colors and the rule IDs from the Design Tokens
  * page's contract, the YAML block under its `### Described`, with its checklist's
  * rules (buildContract in contract.ts), rather than a copy that could drift.
  */
@@ -169,7 +169,7 @@ export function checkPost(source: string, tokens: TokenRules): Array<string> {
 	return errors;
 }
 
-// A name with every placeholder filled in: once for each theme colour for
+// A name with every placeholder filled in: once for each theme color for
 // `{color}`, and a single word for the others.
 function expand(name: string, colors: Array<string>): Array<string> {
 	const words = WORDS.reduce((filled, word) => filled.replaceAll(`{${word}}`, "x"), name);

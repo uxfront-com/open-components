@@ -99,7 +99,7 @@ onMounted(() => {
 
 @layer components {
   .tag {
-    /* The same sizes as the Select's tags. The text colour is set here, since a tag on its
+    /* The same sizes as the Select's tags. The text color is set here, since a tag on its
        own isn't inside a field to inherit it from. */
     --tag--height: 1.5rem;
     --tag--padding: 0.5rem;
@@ -111,7 +111,7 @@ onMounted(() => {
     --tag--border-color: transparent;
     --tag--icon--size: 1em;
     /* A link tag has a border, at 3:1 against the page like the Input's, so it looks different
-       from a plain one without relying on colour. */
+       from a plain one without relying on color. */
     --tag--link--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --tag--hover--background: color-mix(in srgb, currentColor 16%, transparent);
 
@@ -275,7 +275,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, a link's border is drawn in the text colour at full strength. */
+  /* With more contrast, a link's border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .tag {
       --tag--link--border-color: currentColor;
@@ -283,7 +283,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode drops backgrounds and shadows, so every tag gets a real border in a
-     system colour, as the Select's tags do, focus is drawn in Highlight and a disabled tag
+     system color, as the Select's tags do, focus is drawn in Highlight and a disabled tag
      in GrayText. */
   @media (forced-colors: active) {
     .tag {

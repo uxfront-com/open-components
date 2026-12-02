@@ -224,9 +224,9 @@ onBeforeUnmount(() => {
     --textarea--padding: 0.75rem;
     --textarea--font-size: 0.875rem;
     --textarea--radius: 0.5rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see where to type. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
     --textarea--border-color: color-mix(in srgb, currentColor 55%, transparent);
-    /* The text colour at 70%, which has 4.5:1 against the page, like the placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the placeholder. */
     --textarea--count--color: color-mix(in srgb, currentColor 70%, transparent);
     /* What's left of one row's height once its line of text is in, above and below it.
        `lh` is the textarea's line height, so it follows larger text and wider lines. */
@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
     resize: block;
   }
   .textarea > [data-slot="control"]::placeholder {
-    /* The text colour at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
+    /* The text color at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     opacity: 1;
   }
@@ -370,14 +370,14 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .textarea {
       --textarea--border-color: currentColor;
     }
   }
 
-  /* Forced colors mode keeps borders but drops shadows, so mark states with system colours. */
+  /* Forced colors mode keeps borders but drops shadows, so mark states with system colors. */
   @media (forced-colors: active) {
     .textarea > [data-slot="control"]:focus-visible {
       outline-color: Highlight;

@@ -156,7 +156,7 @@ Write the way a senior colleague would walk you through it: warm, plain and sure
 
 ### Style
 
-- Use British spelling in prose, like colour, behaviour, recognise and summarise. Code keeps its own: `color`, `forced-colors`.
+- Use American spelling in prose, like color, behavior, recognize and summarize. Code keeps its own: `color`, `forced-colors`.
 - Leave out the Oxford comma: "React, Vue, Svelte, Angular, Solid, Astro and Vanilla".
 - Use contractions, like it's, don't, you'll and we'd.
 - Don't use em dashes, semicolons or exclamation marks in prose. A comma, a colon or a new sentence does the job. The one exception is the `**Part** — description` items in an Anatomy list.
@@ -170,7 +170,7 @@ Write the way a senior colleague would walk you through it: warm, plain and sure
 ### Format
 
 - Keep paragraphs to two to four sentences.
-- Give every list an intro sentence ending in a colon. List items are full sentences with full stops, while table cells are fragments without them.
+- Give every list an intro sentence ending in a colon. List items are full sentences with periods, while table cells are fragments without them.
 - Put long code in a code block rather than inline, like commands, config and anything that would wrap. Each command gets a block of its own.
 - Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
 - Write the same API in every framework, in each one's idiom: React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet, Astro a named slot, and Angular puts the component on the native element (`<button appButton>`). Vanilla writes out the markup from the DOM contract.
@@ -214,7 +214,7 @@ Write checklist rows like this:
 
 - The Rule is `<component>/<kebab-case>`, like `button/keep-focus`. Rule IDs are cited in reviews, commits, skills and agents' reports, so never rename one that has shipped.
 - The Level is Must or Should, and the Scope is Component, Usage or Both.
-- The Requirement says what's true once the rule is met, in the present tense, without "must" and without a full stop: "No state changes the button's size or position".
+- The Requirement says what's true once the rule is met, in the present tense, without "must" and without a period: "No state changes the button's size or position".
 - The Basis is where the rule comes from, like `WCAG 1.4.3, 1.4.11 (AA)`, `HTML`, `WAI-ARIA`, `APG` or `Open Components`, with `beyond` for a rule that asks for more than its criterion, as in `Open Components, beyond WCAG 1.4.1 (A)`.
 - The Check is one or more of `Unit test`, ``axe `button-name` ``, `Type check`, `Stylelint`, `Visual regression test`, `Keyboard`, `ARIA snapshot`, `Screen reader`, `Emulation`, `200% zoom`, `Contrast checker` and `Review`. Every rule with a `Unit test` check has a test in the reference implementation.
 

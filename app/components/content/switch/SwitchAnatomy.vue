@@ -35,7 +35,7 @@ import "~/reference/button/tokens.css";
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .switch-anatomy {
 	color-scheme: light;
 }
@@ -83,7 +83,7 @@ import "~/reference/button/tokens.css";
 }
 
 /* A large switch, focused, with the control drawn as a dashed outline around the
-   track, where it lies. The thumb's centre and top follow from these values. */
+   track, where it lies. The thumb's center and top follow from these values. */
 .anatomy-switch {
 	--switch--track--width: 4.5rem;
 	--switch--track--height: 2.5rem;

@@ -197,7 +197,7 @@ function onToggle(event: Event) {
 // Escape closes the popover and goes no further, so a dialog around it stays open, whether
 // focus is in the popover or on its trigger. It's handled on the popover itself, rather than
 // the document, so a tooltip inside it, which stops Escape on the document, and a control
-// that cancels it, close first and alone. Cancelling it also keeps the browser from closing
+// that cancels it, close first and alone. Canceling it also keeps the browser from closing
 // anything else on it. With a popover open inside this one, Escape is that one's.
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented || !showing) {
@@ -337,7 +337,7 @@ function follow() {
 }
 
 // Without anchor positioning: the chosen side of the trigger, or the other side when it
-// doesn't fit, centred on the trigger and kept inside the viewport.
+// doesn't fit, centered on the trigger and kept inside the viewport.
 function place() {
   const el = popover.value;
   if (!el || !trigger) {
@@ -376,8 +376,8 @@ function place() {
 }
 
 // With an arrow: the side it opened on, from where its edges are against the trigger's, since
-// the screen's edge can push a side popover off the trigger's centre, and the scale it grows
-// in from only moves them inwards. Then the arrow across from the trigger's centre, or as
+// the screen's edge can push a side popover off the trigger's center, and the scale it grows
+// in from only moves them inwards. Then the arrow across from the trigger's center, or as
 // close as the rounded corners allow.
 function aim() {
   const el = popover.value;
@@ -393,9 +393,9 @@ function aim() {
   const across = side.value === "top" || side.value === "bottom";
   const box = getComputedStyle(el);
   const length = Number.parseFloat(across ? box.width : box.height);
-  const centre = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
+  const center = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
   const clear = Number.parseFloat(box.borderTopLeftRadius) + Number.parseFloat(getComputedStyle(part).width) / Math.SQRT2;
-  const offset = clear * 2 < length ? Math.max(clear, Math.min(centre, length - clear)) : length / 2;
+  const offset = clear * 2 < length ? Math.max(clear, Math.min(center, length - clear)) : length / 2;
   part.style.left = across ? `${offset - el.clientLeft}px` : "";
   part.style.top = across ? "" : `${offset - el.clientTop}px`;
 }
@@ -492,7 +492,7 @@ onBeforeUnmount(() => {
     /* The arrow's width and height, before it's turned, when it has one. */
     --popover--arrow--size: 0.75rem;
 
-    /* Beside the trigger, centred on it, and on the other side when there's no room. When
+    /* Beside the trigger, centered on it, and on the other side when there's no room. When
        neither side has room, it shrinks on one with about half the screen or more, and its
        body scrolls. */
     position: fixed;
@@ -616,14 +616,14 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .popover {
       --popover--border-color: currentColor;
     }
   }
 
-  /* Forced colors mode drops the shadow, so the border, in the system's text colour, marks its edge. */
+  /* Forced colors mode drops the shadow, so the border, in the system's text color, marks its edge. */
   @media (forced-colors: active) {
     .popover {
       border-color: CanvasText;

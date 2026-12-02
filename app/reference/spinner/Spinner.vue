@@ -28,7 +28,7 @@
     flex-shrink: 0;
     width: var(--spinner--size);
     height: var(--spinner--size);
-    /* Centred on the text around it, when it sits in a line of text. */
+    /* Centered on the text around it, when it sits in a line of text. */
     vertical-align: -0.125em;
     animation: spinner-turn 0.8s linear infinite;
   }

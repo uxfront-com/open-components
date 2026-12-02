@@ -6,7 +6,7 @@ This guide covers `app/`: the reference implementations in `reference/`, the liv
 
 - Reference components put their styles in `@layer components`, after `@layer theme, base, components, utilities;`, so a plain class can override their variables. Examples never use inline styles: they set variables from a class.
 - Reference implementations explain the why in their comments, like the props' doc comments in `Button.vue`. Tests use Testing Library, find elements by role and name, and are named as sentences, like `"is a button, named by its label, that never submits by accident"`.
-- Reference implementations use native elements first. Every state the page lists (disabled, read-only, invalid, loading) is reachable and tested by role and name, and forced colours, reduced motion and right-to-left still hold.
+- Reference implementations use native elements first. Every state the page lists (disabled, read-only, invalid, loading) is reachable and tested by role and name, and forced colors, reduced motion and right-to-left still hold.
 
 ## Things that change together
 
@@ -20,4 +20,4 @@ These inputs broke past changes, so treat them as a floor. Run the ones your cha
 - **Timing.** `open` set to false and then true in one task, a quick close and reopen from another trigger, and two triggers sharing one popover.
 - **Sizes.** 320 × 256px (400% zoom) and a phone width, for every placement.
 - **Frameworks.** Every framework's example, with `id` and `for` on the control and not on its host (Angular's `appField`), and the Vanilla script.
-- **States.** A disabled descendant that isn't the control (an Input's action button), forced colours, and the console during the test suite, where a development warning on every mount is a finding.
+- **States.** A disabled descendant that isn't the control (an Input's action button), forced colors, and the console during the test suite, where a development warning on every mount is a finding.

@@ -54,7 +54,7 @@ The Radio Group is the question, and each Radio inside it is one answer. The gro
 
 Here's every rule in one place, along with where it comes from and how to check it. A radio group meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Radio Group itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like asking a question in the legend, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like labelling every radio: the Radio wraps its input in its label, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Radio Group itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like asking a question in the legend, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like labeling every radio: the Radio wraps its input in its label, as long as you give it one.
 
 The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** or the **APG**. The rest are **Open Components** rules, which are our own, like checking a group when people submit rather than as they pass through it. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44px rows on touch screens, and a rule that asks for more than its criterion says **beyond**, like using native radios, where WCAG would let you rebuild them by hand.
 
@@ -240,7 +240,7 @@ onMounted(() => {
     margin: 0;
   }
   .radio-group > [data-slot="hint"] {
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .radio-group > [data-slot="error"] {
@@ -358,7 +358,7 @@ onMounted(() => {
     --radio--font-size: 0.875rem;
     /* The indicator is the size of the Input's icons. */
     --radio--indicator--size: 1rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see every option. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see every option. */
     --radio--indicator--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --radio--indicator--fill: transparent;
     --radio--dot--color: var(--color--primary-contrast);
@@ -434,7 +434,7 @@ onMounted(() => {
       --radio--indicator--border-color: color-mix(in srgb, currentColor 80%, transparent);
     }
   }
-  /* Checked is filled as well as dotted, so it differs from unchecked by more than a colour. */
+  /* Checked is filled as well as dotted, so it differs from unchecked by more than a color. */
   .radio:has(> [data-slot="control"]:checked) {
     --radio--indicator--border-color: var(--color--primary);
     --radio--indicator--fill: var(--color--primary);
@@ -466,7 +466,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the ring is drawn in the text colour at full strength. */
+  /* With more contrast, the ring is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .radio,
     .radio:hover {
@@ -475,7 +475,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode drops backgrounds and shadows, which draw the dot, so the
-     browser draws its own radio, in the user's colours. */
+     browser draws its own radio, in the user's colors. */
   @media (forced-colors: active) {
     .radio > [data-slot="control"] {
       appearance: auto;

@@ -275,7 +275,7 @@ function onToggle(event: Event) {
 // Escape closes the popover and goes no further, so a dialog around it stays open, whether
 // focus is in the popover or on its trigger. It's handled on the popover itself, rather than
 // the document, so a tooltip inside it, which stops Escape on the document, and a control
-// that cancels it, close first and alone. Cancelling it also keeps the browser from closing
+// that cancels it, close first and alone. Canceling it also keeps the browser from closing
 // anything else on it. With a popover open inside this one, Escape is that one's.
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.defaultPrevented || !showing) {
@@ -415,7 +415,7 @@ function follow() {
 }
 
 // Without anchor positioning: the chosen side of the trigger, or the other side when it
-// doesn't fit, centred on the trigger and kept inside the viewport.
+// doesn't fit, centered on the trigger and kept inside the viewport.
 function place() {
   const el = popover.value;
   if (!el || !trigger) {
@@ -454,8 +454,8 @@ function place() {
 }
 
 // With an arrow: the side it opened on, from where its edges are against the trigger's, since
-// the screen's edge can push a side popover off the trigger's centre, and the scale it grows
-// in from only moves them inwards. Then the arrow across from the trigger's centre, or as
+// the screen's edge can push a side popover off the trigger's center, and the scale it grows
+// in from only moves them inwards. Then the arrow across from the trigger's center, or as
 // close as the rounded corners allow.
 function aim() {
   const el = popover.value;
@@ -471,9 +471,9 @@ function aim() {
   const across = side.value === "top" || side.value === "bottom";
   const box = getComputedStyle(el);
   const length = Number.parseFloat(across ? box.width : box.height);
-  const centre = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
+  const center = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
   const clear = Number.parseFloat(box.borderTopLeftRadius) + Number.parseFloat(getComputedStyle(part).width) / Math.SQRT2;
-  const offset = clear * 2 < length ? Math.max(clear, Math.min(centre, length - clear)) : length / 2;
+  const offset = clear * 2 < length ? Math.max(clear, Math.min(center, length - clear)) : length / 2;
   part.style.left = across ? `${offset - el.clientLeft}px` : "";
   part.style.top = across ? "" : `${offset - el.clientTop}px`;
 }
@@ -570,7 +570,7 @@ onBeforeUnmount(() => {
     /* The arrow's width and height, before it's turned, when it has one. */
     --popover--arrow--size: 0.75rem;
 
-    /* Beside the trigger, centred on it, and on the other side when there's no room. When
+    /* Beside the trigger, centered on it, and on the other side when there's no room. When
        neither side has room, it shrinks on one with about half the screen or more, and its
        body scrolls. */
     position: fixed;
@@ -694,14 +694,14 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .popover {
       --popover--border-color: currentColor;
     }
   }
 
-  /* Forced colors mode drops the shadow, so the border, in the system's text colour, marks its edge. */
+  /* Forced colors mode drops the shadow, so the border, in the system's text color, marks its edge. */
   @media (forced-colors: active) {
     .popover {
       border-color: CanvasText;
@@ -743,7 +743,7 @@ import type { PopoverProps } from "./Popover.vue";
 // jsdom has no Popover API, so these stand in for the parts the Popover relies on: showing
 // and hiding with `beforetoggle` and `toggle`, giving focus back to whatever had it before,
 // a `popovertarget` button toggling its popover, and the closes the browser makes itself,
-// after the event that caused them, for an Escape nobody cancelled and for a press that
+// after the event that caused them, for an Escape nobody canceled and for a press that
 // starts and ends outside. They can't put it in the top layer or place it, which the
 // checklist checks in a browser instead.
 const shown = new Set<HTMLElement>();
@@ -1490,10 +1490,10 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "bottom"));
-    // Across from the trigger's centre, 50px in from the popover's left edge.
+    // Across from the trigger's center, 50px in from the popover's left edge.
     expect((arrow as HTMLElement).style.left).toBe("50px");
 
-    // Flipped above a trigger near the left edge, as close to its centre as the corner allows:
+    // Flipped above a trigger near the left edge, as close to its center as the corner allows:
     // the radius and half the arrow's diagonal, 8 + 12 / √2.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(0, 300, 10, 30);
     popover().getBoundingClientRect = () => new DOMRect(0, 170, 200, 120);
@@ -1501,11 +1501,11 @@ describe("Popover", () => {
     expect(Number.parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
   });
 
-  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's centre", async () => {
+  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's center", async () => {
     const user = userEvent.setup();
     page({ placement: "start" });
     const arrow = popover().querySelector<HTMLElement>('[data-slot="arrow"]')!;
-    // Beside a trigger near the bottom of the screen, pushed up so its centre is above the
+    // Beside a trigger near the bottom of the screen, pushed up so its center is above the
     // trigger's, but wholly to its left.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(400, 700, 100, 30);
     popover().getBoundingClientRect = () => new DOMRect(180, 580, 200, 200);
@@ -1516,7 +1516,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "left"));
-    // Across from the trigger's centre, at 715, 135px down from the popover's top at 580.
+    // Across from the trigger's center, at 715, 135px down from the popover's top at 580.
     expect(arrow.style.top).toBe("135px");
   });
 
@@ -1626,7 +1626,7 @@ describe("Popover", () => {
 ## Sources
 
 - [HTML Standard: the popover attribute](https://html.spec.whatwg.org/multipage/popover.html), for `popover="auto"`, `popovertarget`, light dismiss, the focusing steps and giving focus back
-- [HTML Standard: close requests](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers), for a cancelled `Escape` that closes nothing
+- [HTML Standard: close requests](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers), for a canceled `Escape` that closes nothing
 - [HTML Accessibility API Mappings](https://www.w3.org/TR/html-aam-1.0/), for the expanded state `popovertarget` gives a button, the details relation and the `group` role of a popover without one
 - [WAI-ARIA 1.2: dialog](https://www.w3.org/TR/wai-aria-1.2/#dialog) and [aria-haspopup](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup), for a non-modal dialog and its trigger
 - [WAI-ARIA Authoring Practices: Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), for a button that shows and hides content with `aria-expanded`

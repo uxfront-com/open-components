@@ -528,7 +528,7 @@ function onKeydown(event: KeyboardEvent) {
       }
     }
   } else if (key === "Tab") {
-    // Not cancelled, so focus goes on. A single value takes the highlighted option, as the
+    // Not canceled, so focus goes on. A single value takes the highlighted option, as the
     // APG says, and with several, what people toggled stays.
     const option = flat.value[active.value];
     if (open.value && !multiple && onCreate()) {
@@ -809,7 +809,7 @@ onBeforeUnmount(() => {
     padding-block: 0;
     padding-inline: var(--select--padding-start) var(--select--padding-end);
     border: 0;
-    /* So the browser's autofill colour follows the field's rounded corners. */
+    /* So the browser's autofill color follows the field's rounded corners. */
     border-radius: calc(var(--select--radius) - 1px);
     background: transparent;
     color: inherit;

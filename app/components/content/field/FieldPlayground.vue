@@ -305,12 +305,12 @@ function vanilla() {
 				],
 			);
 	}
-	const labelled = kind === "text" || kind === "switch";
+	const labeled = kind === "text" || kind === "switch";
 	return element(
 		"div",
 		['class="field"', `data-size="${s}"`, `data-control="${kind}"`],
 		[
-			labelled ? `<label data-slot="label" for="${id}">${label}</label>` : "",
+			labeled ? `<label data-slot="label" for="${id}">${label}</label>` : "",
 			withHint.value && kind === "text" ? `<p data-slot="hint" id="${id}-hint">${hint}</p>` : "",
 			...markup,
 			withHint.value && kind !== "text" ? `<p data-slot="hint" id="${id}-hint">${hint}</p>` : "",
@@ -412,7 +412,7 @@ const code = computed(() => {
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .field-playground {
 	color-scheme: light;
 }

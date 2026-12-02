@@ -19,7 +19,7 @@ counterExamples:
   - --tooltip--font--size
 ---
 
-I've spent a lot of the past few years thinking about how to name design tokens, and I've tried many different approaches. The one I've settled on is to treat a design token as a path to a design property, like a button's text colour or your brand colour. A path says what the token sets and what it belongs to, so you can tell both from the name alone.
+I've spent a lot of the past few years thinking about how to name design tokens, and I've tried many different approaches. The one I've settled on is to treat a design token as a path to a design property, like a button's text color or your brand color. A path says what the token sets and what it belongs to, so you can tell both from the name alone.
 
 In code, you'd usually write a path with dots, and `button.text.color` reads clearly in any programming language. CSS doesn't allow a dot in a variable name unless you escape it, so I use a double dash instead, which brings the same level of clarity: `--button--text--color`. I call this convention token paths, and the Open Components [Design Tokens](/docs/foundations/design-tokens) page defines it.
 
@@ -27,7 +27,7 @@ In code, you'd usually write a path with dots, and `button.text.color` reads cle
 
 You name a design token by its path: first the groups it belongs to, then its own name, with a double dash between the groups and a single dash between the words inside each one, as in `--button--icon--size`. The double dash marks where one group ends and the next begins, so that name can only be read as `button › icon › size`.
 
-A token's name is all that people, tools and agents have to go on when they read your styles, and it's easy to pick one that doesn't tell them enough. Think of a `--blue-2` that doesn't say what it's for, a `--color-primary-text` that could be the `primary-text` colour or the `text` of `color-primary`, or a dark mode that means editing every component, because each one has its colours written into it.
+A token's name is all that people, tools and agents have to go on when they read your styles, and it's easy to pick one that doesn't tell them enough. Think of a `--blue-2` that doesn't say what it's for, a `--color-primary-text` that could be the `primary-text` color or the `text` of `color-primary`, or a dark mode that means editing every component, because each one has its colors written into it.
 
 Let's take a small stylesheet with all three problems, a theme and a tooltip, and rename it a step at a time:
 
@@ -79,19 +79,19 @@ git grep -e '--tooltip--'
 
 And since Tailwind CSS names its theme variables with single dashes, none of your names can clash with one of its own. The Design Tokens page goes into all three reasons under [Why a double dash](/docs/foundations/design-tokens#why-a-double-dash).
 
-## Say what each colour is for
+## Say what each color is for
 
-Now that `--blue-2` has a path, it's easier to see what's still wrong with it. `--color--blue-2` says what the colour looks like, when what you need to know is what it's for. Say it's your brand colour, the one your main actions use: then it's `--color--primary`.
+Now that `--blue-2` has a path, it's easier to see what's still wrong with it. `--color--blue-2` says what the color looks like, when what you need to know is what it's for. Say it's your brand color, the one your main actions use: then it's `--color--primary`.
 
 That name still makes sense after a rebrand and in dark mode, while `--color--blue-2` stops making sense the day your brand isn't blue. Feel free to keep a palette of names like `--color--blue-2` behind your theme, as long as only the theme reads them. [Semantic names](/docs/foundations/design-tokens#semantic-names) explains how the palette, the theme and a component's own tokens each read from the one before.
 
-## Take the tooltip's colours from the theme
+## Take the tooltip's colors from the theme
 
-Next, let's look at the tooltip's colours. It writes them as raw values, `#18181b` and `#fff`, so a dark mode or a new brand means finding and editing them here, and in every other component that does the same. A component reads its colours from the theme instead, never from raw values or a palette, so a single theme styles them all.
+Next, let's look at the tooltip's colors. It writes them as raw values, `#18181b` and `#fff`, so a dark mode or a new brand means finding and editing them here, and in every other component that does the same. A component reads its colors from the theme instead, never from raw values or a palette, so a single theme styles them all.
 
-The theme gives each colour three tokens. `--color--{color}` is the fill, and `--color--{color}-contrast` is for text and icons on top of it. `--color--{color}-text` is for text in that colour, straight on the page.
+The theme gives each color three tokens. `--color--{color}` is the fill, and `--color--{color}-contrast` is for text and icons on top of it. `--color--{color}-text` is for text in that color, straight on the page.
 
-That's because one colour can't always be readable on both sides: a bright yellow `warning` fill needs dark text on top of it, while warning text on a white page needs a much darker shade than the fill. So the theme gets a `neutral` colour for the tooltip, and the primary colour gets the contrast it was missing:
+That's because one color can't always be readable on both sides: a bright yellow `warning` fill needs dark text on top of it, while warning text on a white page needs a much darker shade than the fill. So the theme gets a `neutral` color for the tooltip, and the primary color gets the contrast it was missing:
 
 ```css
 :root {
@@ -111,7 +111,7 @@ That's because one colour can't always be readable on both sides: a bright yello
 }
 ```
 
-Keep in mind that `-contrast` is a variation of the colour, so it stays in the colour's name. `--color--primary--contrast` would read as a `contrast` token in a group called `primary`. Each `-contrast` needs a contrast of 4.5:1 against its colour, and each `-text` 4.5:1 against the page, in light and dark mode alike ([WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). To keep this example short, it only has light values, which pass, and [Theme tokens](/docs/foundations/design-tokens#theme-tokens) shows how a single token holds both modes with `light-dark()`.
+Keep in mind that `-contrast` is a variation of the color, so it stays in the color's name. `--color--primary--contrast` would read as a `contrast` token in a group called `primary`. Each `-contrast` needs a contrast of 4.5:1 against its color, and each `-text` 4.5:1 against the page, in light and dark mode alike ([WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). To keep this example short, it only has light values, which pass, and [Theme tokens](/docs/foundations/design-tokens#theme-tokens) shows how a single token holds both modes with `light-dark()`.
 
 ## Give the arrow a group of its own
 
@@ -119,7 +119,7 @@ Finally, let's look at the arrow. It's a part of the tooltip, rather than the to
 
 A CSS property stays in one piece, though. `font-size` is a single name, so the tooltip's text is sized with `--tooltip--font-size`, rather than `--tooltip--font--size`, and the same goes for `border-radius`.
 
-The tooltip already did one thing right: it sets its variables on its own root, `.tooltip`, rather than on `:root`. That keeps them with the component, so each size or colour can change them with a single selector, and nothing leaks into the rest of the page. And since every name starts with `tooltip`, `--tooltip--background` can never be mistaken for a theme token. [Component variables](/docs/foundations/design-tokens#component-variables) has more on how a component names its own.
+The tooltip already did one thing right: it sets its variables on its own root, `.tooltip`, rather than on `:root`. That keeps them with the component, so each size or color can change them with a single selector, and nothing leaks into the rest of the page. And since every name starts with `tooltip`, `--tooltip--background` can never be mistaken for a theme token. [Component variables](/docs/foundations/design-tokens#component-variables) has more on how a component names its own.
 
 ## The stylesheet, renamed
 

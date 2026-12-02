@@ -80,7 +80,7 @@ import { nextTick, onMounted, useAttrs, useTemplateRef, watchEffect } from "vue"
 export interface CheckboxProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   disabled?: boolean;
-  /** Shows a state people can focus and send with the form, but not change. HTML ignores `readonly` on a checkbox, so it's `aria-readonly`, and a click is cancelled. */
+  /** Shows a state people can focus and send with the form, but not change. HTML ignores `readonly` on a checkbox, so it's `aria-readonly`, and a click is canceled. */
   readonly?: boolean;
 }
 
@@ -113,7 +113,7 @@ const controlAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([key
 
 const input = useTemplateRef<HTMLInputElement>("input");
 
-// A cancelled click puts back the checked and indeterminate states, and fires no
+// A canceled click puts back the checked and indeterminate states, and fires no
 // change, whether it came from the box, its label or Space.
 function onClick(event: MouseEvent) {
   if (readonly) {
@@ -193,7 +193,7 @@ onMounted(() => {
     /* Set per size. The box grows with the text. */
     --checkbox--box--size: 1.125rem;
     --checkbox--box--radius: 0.25rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see the box. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see the box. */
     --checkbox--box--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --checkbox--box--fill: var(--color--primary);
     --checkbox--indicator--color: var(--color--primary-contrast);
@@ -246,7 +246,7 @@ onMounted(() => {
     --checkbox--font-size: 1rem;
   }
 
-  /* Parts. The box and its check are centred in the first line, or in the hit area
+  /* Parts. The box and its check are centered in the first line, or in the hit area
      when that's taller, and so is the label's first line, however long it runs. */
   .checkbox > [data-slot="box"],
   .checkbox > [data-slot="indicator"] {
@@ -259,12 +259,12 @@ onMounted(() => {
   .checkbox > [data-slot="box"] {
     /* Above the hit area, which is positioned too, so the box still gets its own hover and press. */
     position: relative;
-    /* The browser's own box can't be sized or coloured the same way everywhere. */
+    /* The browser's own box can't be sized or colored the same way everywhere. */
     appearance: none;
     border: 1px solid var(--checkbox--box--border-color);
     border-radius: var(--checkbox--box--radius);
     background-color: transparent;
-    /* Inputs don't inherit the text colour, which the border is mixed from. */
+    /* Inputs don't inherit the text color, which the border is mixed from. */
     color: inherit;
     cursor: inherit;
   }
@@ -309,14 +309,14 @@ onMounted(() => {
   .checkbox > [data-slot="box"]:indeterminate + [data-slot="indicator"] > [data-mark="dash"] {
     display: inline;
   }
-  /* Read-only: dashed, like a read-only Input, with the check in the text colour and no
+  /* Read-only: dashed, like a read-only Input, with the check in the text color and no
      fill, so it reads as a state you can see but not change. :read-only can't tell it
      apart, since it matches every checkbox. */
   .checkbox:has(> [data-slot="box"][aria-readonly="true"]) {
     cursor: default;
   }
   .checkbox > [data-slot="box"][aria-readonly="true"] {
-    /* The container's border colour, which more contrast still strengthens. */
+    /* The container's border color, which more contrast still strengthens. */
     --checkbox--box--border-color: inherit;
     border-style: dashed;
     background-color: transparent;
@@ -335,7 +335,7 @@ onMounted(() => {
     cursor: not-allowed;
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .checkbox,
     .checkbox:hover {
@@ -344,7 +344,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode keeps borders but drops backgrounds and shadows, so mark the
-     checked box and its states with system colours. */
+     checked box and its states with system colors. */
   @media (forced-colors: active) {
     .checkbox > [data-slot="box"]:is(:checked, :indeterminate) {
       --checkbox--box--border-color: Highlight;
