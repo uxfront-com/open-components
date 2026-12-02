@@ -135,12 +135,14 @@ The [Button](./content/docs/3.components/button/index.md) page, split into an Ov
 Write the way a senior colleague would walk you through it: warm, plain and sure of the facts, never a spec or a sales pitch.
 
 - Talk to the reader as "you", and about the project as "we" and "our".
-- Explain why, every time. A recommendation comes with its reason, joined by "so", "since", "because" or "which":
+- Explain why, every time. A recommendation comes with its reason, and the reason can go in the next sentence. About half the time, it reads better that way. A sentence that carries two reasons is hard to follow, so give the second one a sentence too:
 
-  > Hover styles only apply to pointers that can actually hover (`@media (hover: hover)`), otherwise a tap would leave the button looking hovered.
+  > Keyboard users can't hover, so the tooltip opens the moment its trigger gets focus, without the delay a pointer gets. It closes again when focus moves on. That's why the trigger has to be focusable, like a Button or a link.
+
+- Join a reason to its claim with "so" or "since". Leave out "because", so every page gives its reasons the same way.
 
 - Ground it in what people experience. Screen readers announce, voice control users say "click Save", and keyboard users lose their place. Open a page with what the component does for people, then "Think of…" and three concrete ways it goes wrong.
-- Outside the checklist, recommend rather than command: "We recommend…", "Try to keep…", "It's best to…", "Keep in mind that…", "You'll want to…".
+- Outside the checklist, leave "must" to the rules. "We recommend…" is for the values we chose. "You can" offers an option, and "Keep in mind that…" names a limit. Anything else is a plain instruction with its reason. Leave out softeners like "Try to keep…", "It's best to…" and "You'll want to…". They make an instruction sound optional and don't say why.
 - Keep the standard apart from our implementation. Rules live in the checklist, and the values we chose, like a 2px focus offset, are "what we recommend". The reference implementation "does its part of every rule", but never "meets every rule", since it can't meet usage rules on its own.
 - Keep the prose framework-agnostic. No `defineProps`, `v-if` or `$el`, and events "fire" rather than "emit". Only mention Vue where the reference implementation's code is shown.
 - Say things plainly. Sentences that sound wise but say little read as machine-written, so cut them:
