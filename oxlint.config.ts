@@ -74,7 +74,7 @@ export default defineConfig({
 			files: ["app/components/docs/DocsNavigation.vue"],
 			rules: {
 				// It renders the sidebar in place of Nuxt UI's UContentNavigation and keeps its code
-				// in step with the original (AGENTS.md, "Things that change together"), whose theme
+				// in step with the original (app/AGENTS.md, "Things that change together"), whose theme
 				// line spreads `appConfig.ui?.contentNavigation || {}`.
 				"unicorn/no-useless-fallback-in-spread": "off",
 				// tv() loses the theme's types once the app config is spread into it, so its
