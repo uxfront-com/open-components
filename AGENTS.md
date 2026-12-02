@@ -6,9 +6,38 @@ Most changes here are to the guidelines themselves, so how they read matters as 
 
 Before you plan, build or write docs here, read the [UXFront vision](https://raw.githubusercontent.com/uxfront-com/.github/main/VISION.md). It says how Open Components, Unframework, Styleframe and Inkline connect, what each layer owns and what each docs site keeps, so you'll know whether a change belongs in the standard or in another project, and when to link rather than repeat.
 
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `content/docs/` | The standard. Numbered files and folders set the sidebar order |
+| `content/docs/4.accessibility/` | The accessibility checklists, generated from the components' Checklist tables |
+| `content/changelog/` | One entry per release of something readers will notice |
+| `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
+| `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
+| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference, or for the Button, embed Inkline's |
+| `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
+| `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
+| `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
+| `plugins/open-components/` | The agent plugin: its manifest, `mcp.json` and one skill per MCP prompt |
+| `app/pages/index.vue` | The homepage, built on the `@uxfront/*` kit |
+
+It's one pnpm package, not a monorepo, and it's private, so nothing here goes to npm. `pnpm build` writes the site to `dist/`, and `pnpm build:mcp` writes the MCP server's Worker to `mcp/.output/`. Neither is committed.
+
 ## Commands
 
+Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and takes about a minute and a half after `pnpm install`:
+
 ```bash
+pnpm format:check && pnpm lint && pnpm check-types && pnpm check-reference && pnpm test && pnpm build && pnpm check-seo && pnpm build:mcp && pnpm check-mcp   # the gate
+```
+
+Two things stay with CI. Lighthouse runs from `.github/workflows/lighthouse.yml`, nightly on `main` and on a pull request only when that file changes, so after a homepage change, run `pnpm build`, then `pnpm lighthouse` yourself. Cloudflare Workers Builds builds each branch's previews.
+
+While you work, the narrower commands are quicker:
+
+```bash
+pnpm install          # also runs nuxt prepare for the site and mcp/ (postinstall)
 pnpm dev              # the site, on http://localhost:3000
 pnpm dev:mcp          # the MCP server (mcp/port.mjs picks its port)
 pnpm check-types      # vue-tsc on the site, the MCP server and the plugin
@@ -25,68 +54,75 @@ pnpm lighthouse       # after pnpm build: fails below 95 in any category
 
 Building needs Node 22.13 or later. Which checks to run depends on what you changed:
 
-| You changed                                      | Run                                                        |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| Anything                                         | `pnpm check-types`, `pnpm lint` and `pnpm test`            |
-| A docs page or `app/reference/`                  | `pnpm check-reference` too                                 |
-| `mcp/`, or the headings and contracts it reads   | `pnpm build`, `pnpm build:mcp`, then `pnpm check-mcp`      |
-| The homepage                                     | `pnpm build`, then `pnpm lighthouse`                       |
-| A page's frontmatter, or `nuxt.config.ts`        | `pnpm build`, then `pnpm check-seo`                        |
+| You changed | Run |
+| --- | --- |
+| Anything | `pnpm check-types`, `pnpm lint` and `pnpm test` |
+| A docs page or `app/reference/` | `pnpm check-reference` too |
+| `mcp/`, or the headings and contracts it reads | `pnpm build`, `pnpm build:mcp`, then `pnpm check-mcp` |
+| The homepage | `pnpm build`, then `pnpm lighthouse` |
+| A page's frontmatter, or `nuxt.config.ts` | `pnpm build`, then `pnpm check-seo` |
 
-## Where things live
+A few things catch people out:
 
-| Path                                         | What it holds                                                                    |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| `content/docs/`                              | The standard. Numbered files and folders set the sidebar order                   |
-| `content/docs/4.accessibility/`              | The accessibility checklists, generated from the components' Checklist tables    |
-| `content/changelog/`                         | One entry per release of something readers will notice                           |
-| `content/blog/`                              | The blog's posts, which aren't part of the standard or the MCP server            |
-| `app/reference/<component>/`                 | The tested Vue 3 reference implementations, which every page shows as code       |
-| `app/components/content/<component>/`        | The live examples, anatomy and playground, which render the reference, or for the Button, embed Inkline's |
-| `app/data/frameworks.ts`                     | The frameworks, their order and their `::framework-switcher` slot names          |
-| `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows       |
-| `mcp/`                                       | The MCP server, a Nuxt app and Cloudflare Worker of its own                      |
-| `plugins/open-components/`                   | The agent plugin: its manifest, `mcp.json` and one skill per MCP prompt          |
-| `app/pages/index.vue`                        | The homepage, built on the `@uxfront/*` kit                                      |
+- `pnpm check-mcp` compares the server with `dist/`, so build both from the same commit first.
+- A content change can pass `pnpm build` and still break the MCP server, since `nuxt build mcp` only warns. `pnpm test` fails on it.
+- Type errors about missing `#imports` or `.nuxt/tsconfig.json` mean `nuxt prepare` didn't run. Run `pnpm install` again.
+
+## Rules
+
+- Name CSS variables as token paths, with a double dash between groups and single dashes inside a name: `--color--primary-contrast`, `--button--icon--size`. A part or a state always gets its own group, while CSS property names stay whole, as in `--button--font-size`. The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page is the source of truth.
+- Examples never use inline styles: they set variables from a class.
+- The MCP server's logic lives in `mcp/lib/` as pure functions, so Vitest can test it. Tools are read-only and report bad input with `createError()`, and the server stays stateless.
+- The homepage scores 100 in every Lighthouse category. Don't add render-blocking resources, and load heavy code with dynamic `import()`.
+- Never edit the accessibility checklists in `content/docs/4.accessibility/` by hand: `pnpm test server/lib/checklists.test.ts -u` writes them from the components' Checklist tables.
+- Never edit `plugins/schemas/` by hand: it's the Agent Plugins schemas, copied from agent-plugins.org.
+- `plugins/open-components/LICENSE` is `content/LICENSE` under a header of its own, since clients copy the plugin's folder alone. `pnpm test` fails when they differ.
 
 ## Things that change together
 
 Most of the site is generated from the docs, so a change in one place often needs a change in another. Where a check catches the drift, it's named here.
 
 - **Reference implementations and their pages.** Every file in `app/reference/<component>/` is shown in a code block titled with its name, like ```` ```vue [Button.vue] ````, under the page's `## Reference implementation`. Change both, and `pnpm check-reference` confirms they match.
-- **Checklists.** Rules are rows of the tables under `### UI rules`, `### UX rules`, `### DX rules` and `### AX rules` (on a split page, `## UI Checklist` and so on, on each layer's page after its sections and before its FAQ: the join turns them back into `### UI rules`), with the columns Rule, Level, Scope, Requirement, Basis and Check, named exactly that. Every rule ID is unique, every rule has a Basis and every Check is one `mcp/lib/rules.ts` knows, or `pnpm test` fails.
-- **Accessibility checklists.** `content/docs/4.accessibility/` holds a page per component, like `button-checklist.md`, built from its Checklist tables by `server/lib/checklists.ts`: every rule whose Basis names WCAG, WAI-ARIA or the APG, with the WCAG 2.2 criteria it cites, named from `server/lib/wcag.ts`. Never edit them by hand. After a rule, a component or a criterion changes, run `pnpm test server/lib/checklists.test.ts -u` to write them again, and `pnpm test` fails until you do.
-- **Contracts.** A contract is the YAML block under a page's `### Described`. When it gains a field, add it to `public/schemas/contract.json` in the same change, since `pnpm test` validates every contract against it.
 - **Prompts.** The prompts on the pages (the Button's `### Prompts` on its AX page, the Design Tokens' `### Prompts`), the MCP prompts in `mcp/lib/prompts.ts` and the plugin's skills ask for the same things. `prompts.test.ts` checks the first two, so change all three together.
 - **Skills.** The plugin's skills name tools, pages, section headings, frameworks and rule IDs, and `pnpm test` checks that they all exist. Renaming a heading a skill reads, like "Developer Experience (DX)", fails it.
 - **The plugin's version.** Clients cache the plugin by its `version`, so bump it in `plugins/open-components/plugin.json` and in `.claude-plugin/marketplace.json` whenever the plugin changes.
 - **MCP tools and prompts.** A new tool is named in the instructions in `mcp/nuxt.config.ts`, in `TOOLS` in `scripts/check-mcp.mjs` and on the MCP Server page. A new prompt goes in `PROMPTS` and `filled` there, and gets a skill in the plugin.
-- **A component that ships.** Its Roadmap row becomes `:roadmap-check{shipped}`, it gets a changelog entry, and it gets a card on the components hub, `content/docs/3.components/index.md`, with a preview and links to its Overview and each of its layers. `pnpm test` fails until it does.
-- **Replaced theme components.** `app/components/app/AppHeaderBody.vue`, `app/components/docs/DocsPageHeaderLinks.vue` and `app/components/docs/DocsAsideLeftBody.vue` replace the layer's and Docus's own, `app/components/docs/DocsNavigation.vue` renders the sidebar's and the menu's navigation in place of Nuxt UI's `UContentNavigation`, and `app/components/UContentSurround.vue` replaces Nuxt UI's links to the previous and next pages, so both list the component pages by name (`app/lib/navigation.ts`). Keep them in step with the originals. `@uxfront/layer-docs` replaces Docus's mobile menu toggle and sets the code themes, so the site keeps no copy of either.
 
-## Markdown conventions
+What's about one area is in its own guide: the checklists, contracts and shipped components in [`content/AGENTS.md`](./content/AGENTS.md), and the replaced theme components in [`app/AGENTS.md`](./app/AGENTS.md).
 
-The MCP server reads the same markdown as the site, and knows less MDC syntax than Docus does. Content it can't read doesn't fail the build, but `pnpm test` fails on most of it, so keep to these:
+Two changes collide on the files above, and on these, so keep them in one pull request or merge one before the other starts:
 
-- Every page has a `title` and a `description`, and a file name that's unique across `content/docs/` once its number is dropped. The parts of a split page, below, count as one page.
-- Every description runs 70 to 160 characters, the length search results show. Where a page's `description` runs longer, give it a shorter `seo.description`.
-- Every layer page has a `seo.title` that names its component in at most 42 characters, like "Checkbox Group - Developer Experience (DX)", since its `title` is only its layer and the site adds " - Open Components". Every Overview has a `seo.title` of `Accessible <title> - Guidelines`, like "Accessible Button - Guidelines", since people search for "accessible button" and its `title` is only the component's name. A `seo.title` is in title case, unlike a heading, so it reads like the layers' names in the titles beside it. Its markdown copy and its `llms.txt` link keep that name, "Button", because the MCP server heads the whole page with it. `pnpm check-seo` fails on a title or description that's too long or used twice.
-- Number the folders and the pages outside `3.components/` to order them in the sidebar, and leave component folders without one, like `3.components/card/`, so the sidebar lists them by name. It sorts file names as text, which would put a `10.` before a `2.`, and two component branches open at once would reach for the same number. The generated pages in `4.accessibility/` carry none either, since they're named after their components, like `button-checklist.md`.
-- Every component page is split into parts, like the Button's in `3.components/button/`, which stays the model: its Overview in `index.md`, with link cards to the parts, and a page per layer, numbered to set their order inside the folder. A part's `title` is the heading it has on the whole page, its `before` names the Overview's section it goes before, and its headings sit a level higher. After its sections come its rules table, under `## UI Checklist` and so on, then its questions, if it has any, under `## FAQ`. Agents still read one page, which `server/lib/raw.ts` joins back together with one Checklist and one FAQ, and links from before the split go on to the right part (`app/middleware/split-pages.global.ts`). [The docs](./.github/CONTRIBUTING.md#the-docs) has the details.
-- Headings are plain text and inline code, with no links, emphasis, HTML, components or `{#id}`.
-- Use block components, `:roadmap-check` and `{external=""}` on links, and nothing else inline, like `:badge[New]`.
-- Link to generated files, like `/raw/…` and `/llms.txt`, with `{external=""}`, or the router shows the 404 page.
-- Link within the docs by absolute path, even on the same page, as in `/docs/components/button#checklist`.
-- Put headings above a `::framework-switcher`, never inside it. Inside a live example, nest the switcher with the same number of colons as the example (`::`), or its slots go to the example.
-- Avoid Nuxt UI callouts like `::tip` and `::note`, whose text fails contrast in light mode.
+- One component: its folder in `content/docs/3.components/`, `app/reference/<component>/` and `app/components/content/<component>/`.
+- The Roadmap, `content/docs/1.getting-started/2.roadmap.md`, which every shipped component ticks, and `content/changelog/`, where two entries on one day need distinct times.
+- The numbers that order the docs outside `content/docs/3.components/`.
+- `public/schemas/contract.json`, `server/lib/contract.ts` and `mcp/lib/rules.ts`.
+- Entries in `nuxt.config.ts`, the sources in `app/app.css` and `app/data/frameworks.ts`.
+- `.github/CONTRIBUTING.md`, `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
 
-## Code conventions
+## Releases
 
-- Name CSS variables as token paths, with a double dash between groups and single dashes inside a name: `--color--primary-contrast`, `--button--icon--size`. A part or a state always gets its own group, while CSS property names stay whole, as in `--button--font-size`. The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page is the source of truth.
-- Reference components put their styles in `@layer components`, after `@layer theme, base, components, utilities;`, so a plain class can override their variables. Examples never use inline styles: they set variables from a class.
-- Reference implementations explain the why in their comments, like the props' doc comments in `Button.vue`. Tests use Testing Library, find elements by role and name, and are named as sentences, like `"is a button, named by its label, that never submits by accident"`.
-- The MCP server's logic lives in `mcp/lib/` as pure functions, so Vitest can test it. Tools are read-only and report bad input with `createError()`, and the server stays stateless.
-- The homepage scores 100 in every Lighthouse category. Don't add render-blocking resources, and load heavy code with dynamic `import()`.
+A merge to `main` deploys production through Cloudflare Workers Builds: the static site, and the MCP server's Worker, `open-components-mcp`, when its watched paths changed ([Deploying to Cloudflare](./.github/CONTRIBUTING.md#deploying-to-cloudflare)). Clients install the agent plugin straight from `main`, so a merged plugin change is live once its version is bumped.
+
+- Nothing goes to npm, and there are no changesets. A change readers should know about, like a new page or component or a changed rule, gets an entry in `content/changelog/` ([Changelog entries](#changelog-entries), and [The changelog](./.github/CONTRIBUTING.md#the-changelog) for its frontmatter).
+- Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge.
+- Only the maintainers merge and set the Cloudflare build variables, like `NUXT_PUBLIC_AMPLITUDE_API_KEY`, which never goes in a file or a log.
+
+## Commits and pull requests
+
+- Titles follow Conventional Commits, usually scoped to `docs`, and read as a sentence: `feat(docs): add the Input, with a tested reference implementation` or `fix(docs): keep the guidelines' text framework-agnostic`.
+- The PR body follows [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). Under "What changed", say in prose what changed and why, in the same voice as the docs. Tick what you ran, and say why next to anything you didn't, like "(No homepage changes.)".
+- Scopes are `docs` (most changes), `changelog`, `home` and `deps`. Use none for a change across the site, the MCP server and the plugin.
+
+## Where to look next
+
+- [`content/AGENTS.md`](./content/AGENTS.md), before you change anything in `content/`: the Markdown conventions and what changes with a page.
+- [`app/AGENTS.md`](./app/AGENTS.md), before you change a reference implementation, a live example or a theme component, with the probes.
+- [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md), the section on the part you're changing, from deploying and the homepage to the MCP server, the plugin and analytics.
+- [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md), when you open a pull request.
+- [`README.md`](./README.md), for what the project offers its readers.
+- The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page, before you name a CSS variable or a token.
+- The [Button](./content/docs/3.components/button/index.md) page, before you write or review a component page.
+- `plugins/open-components/skills/`, for component and review work: the plugin's skills for the standard's users, `build-component` and `adopt-token-paths` for building to it, and `review-component` and `review-usage` for reviewing against it.
 
 ## Writing the docs
 
@@ -183,8 +219,3 @@ Write checklist rows like this:
 ### Changelog entries
 
 Write them like the docs, with a couple of sentences on what's new and why it matters, then a few short points under `## New`, `## Improved` or `## Fixed`. Leave the details to the page the entry links to. [`content/changelog/input.md`](./content/changelog/input.md) is a good model, and [The changelog](./.github/CONTRIBUTING.md#the-changelog) has the frontmatter.
-
-## Commits and pull requests
-
-- Titles follow Conventional Commits, usually scoped to `docs`, and read as a sentence: `feat(docs): add the Input, with a tested reference implementation` or `fix(docs): keep the guidelines' text framework-agnostic`.
-- The PR body follows [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). Under "What changed", say in prose what changed and why, in the same voice as the docs. Tick what you ran, and say why next to anything you didn't, like "(No homepage changes.)".

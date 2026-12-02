@@ -1,7 +1,7 @@
 import type { ContentNavigationItem } from "@nuxt/content";
 
-// The section whose pages carry no number, so they're listed by name (AGENTS.md,
-// "Markdown conventions").
+// The section whose pages carry no number, so they're listed by name
+// (content/AGENTS.md, "Markdown conventions").
 const COMPONENTS = "/docs/components";
 
 /**
