@@ -15,8 +15,46 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Decides whether the other jobs run, and says why in its summary. A change that touches no
+  # source skips them, and a skipped Build or Type-check still counts as passed for the merge.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      source: ${{ steps.changes.outputs.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The action compares two commits, so it needs both in the checkout.
+          fetch-depth: 0
+      - name: Changes
+        id: changes
+        uses: uxfront-com/.github/.github/actions/changes@3e78f1f7d85d696f051a5deb47aa0438f6c7fe6e # main
+        with:
+          # Everything is source except Markdown at the root and at the top of .github/, which no
+          # job reads. The action has no exclusions, so each line includes all but those files:
+          #   *[!d]          root files whose name doesn't end in d (all but README.md, AGENTS.md, CLAUDE.md)
+          #   [!.]*/**       every top-level folder that isn't a dot-folder, nested guides included
+          #   .[!g]*/**      every dot-folder that doesn't start with .g, like .claude-plugin/
+          #   .github/*[!d]  .github's own files that aren't Markdown, like dependabot.yml
+          #   .github/*/**   every folder in .github/, workflows/ included
+          # A new root file ending in d, or a dot-folder starting with .g, needs a line of its own.
+          paths: |
+            *[!d]
+            [!.]*/**
+            .[!g]*/**
+            .github/*[!d]
+            .github/*/**
+
   check-types:
     name: Type-check
+    needs: changes
+    # !cancelled() runs the job when Changes failed, so an error never skips the checks.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +71,8 @@ jobs:
 
   test:
     name: Test
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -47,6 +87,8 @@ jobs:
 
   lint:
     name: Format and lint
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -69,6 +111,8 @@ jobs:
 
   build:
     name: Build
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

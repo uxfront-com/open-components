@@ -34,6 +34,8 @@ pnpm format:check && pnpm lint && pnpm check-types && pnpm check-reference && pn
 
 Two things stay with CI. Lighthouse runs from `.github/workflows/lighthouse.yml`, nightly on `main` and on a pull request only when that file changes, so after a homepage change, run `pnpm build`, then `pnpm lighthouse` yourself. Cloudflare Workers Builds builds each branch's previews.
 
+CI's `Changes` job skips the other jobs when a change touches only Markdown at the root or at the top of `.github/`, since none of them reads those files, and runs them for anything else. Its `paths` list in `.github/workflows/ci.yml` leaves out root files whose name ends in `d` and dot-folders that start with `.g`, so if you add one, add a line for it there.
+
 While you work, the narrower commands are quicker:
 
 ```bash
@@ -104,7 +106,7 @@ Two changes collide on the files above, and on these, so keep them in one pull r
 A merge to `main` deploys production through Cloudflare Workers Builds: the static site, and the MCP server's Worker, `open-components-mcp`, when its watched paths changed ([Deploying to Cloudflare](./.github/CONTRIBUTING.md#deploying-to-cloudflare)). Clients install the agent plugin straight from `main`, so a merged plugin change is live once its version is bumped.
 
 - Nothing goes to npm, and there are no changesets. A change readers should know about, like a new page or component or a changed rule, gets an entry in `content/changelog/` ([Changelog entries](#changelog-entries), and [The changelog](./.github/CONTRIBUTING.md#the-changelog) for its frontmatter).
-- Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge.
+- Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge. A skipped required check counts as passed, so gate a job with a job-level `if:` that starts with `!cancelled()`, never with `on.<event>.paths`, which leaves the check pending.
 - Only the maintainers merge and set the Cloudflare build variables, like `NUXT_PUBLIC_AMPLITUDE_API_KEY`, which never goes in a file or a log.
 
 ## Commits and pull requests
