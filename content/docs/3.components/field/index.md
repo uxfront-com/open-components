@@ -8,7 +8,9 @@ navigation:
   title: Overview
 ---
 
-A field is what turns a form control into a question people can answer. Its label says what to fill in, its hint how, and its error message what went wrong and how to fix it. Each of them is an element of its own, linked to the control by ID, which is why they so often come apart. Think of a label that does nothing when you click it, a hint that screen readers never read because nothing points to it, or an error in red that no one hears about, since its control was never marked invalid.
+A field is what turns a form control into a question people can answer. Its label says what to fill in, its hint how, and its error message what went wrong and how to fix it.
+
+Each of them is a separate element, linked to the control by ID. That's why they so often come apart. Think of a label that does nothing when you click it, a hint that screen readers never read since nothing points to it, or an error in red that no one hears about, since its control was never marked invalid.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -32,9 +34,11 @@ How agents read, fill in and check a field, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/field#reference-implementation), which does its part of every rule in the [checklist](/docs/components/field#checklist), so feel free to fill them in as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/field/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/field#reference-implementation). It does its part of every rule in the [checklist](/docs/components/field#checklist). You can fill them in as you read.
 
-The Field holds one control: an [Input](/docs/components/input), a [Textarea](/docs/components/textarea), a [Checkbox](/docs/components/checkbox), a [Switch](/docs/components/switch), a [Checkbox Group](/docs/components/checkbox-group), a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select). It renders the label, hint and error message around it, gives it its `id`, and sets its `aria-describedby`, `aria-invalid`, `required` and `disabled` for you. The controls themselves don't change, so everything their own pages say still holds inside a Field.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/field/ax#deterministic).
+
+The Field holds one control: an [Input](/docs/components/input), a [Textarea](/docs/components/textarea), a [Checkbox](/docs/components/checkbox), a [Switch](/docs/components/switch), a [Checkbox Group](/docs/components/checkbox-group), a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select). It renders the label, hint and error message around it, gives it its `id`, and sets its `aria-describedby`, `aria-invalid`, `required` and `disabled` for you. The controls don't change. Everything their own pages say still holds inside a Field.
 
 ::field-playground
 ::
@@ -55,9 +59,9 @@ The Field holds one control: an [Input](/docs/components/input), a [Textarea](/d
 
 Here's every rule in one place, along with where it comes from and how to check it. A field meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Field itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing an error message that says how to fix what's wrong, so they're the ones to check when you review a screen. **Both** rules need the two to work together.
+The scope says who meets a rule. **Component** rules are met by the Field, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing an error message that says how to fix what's wrong, so they're the ones to check when you review a screen. **Both** rules need the two to work together.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**. The rest are **Open Components** rules, which are our own, like building every ID from what you pass rather than generating it. Where a rule asks for more than its criterion, its basis says **beyond**, like marking required and optional fields in words.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. A few come from **HTML**, and the rest are our own **Open Components** rules, like building every ID from what you pass instead of generating one. Where a rule asks for more than its criterion, its basis says **beyond**, like marking required and optional fields in words.
 
 You'll find the rules for each layer on its page:
 
@@ -68,9 +72,11 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
 
-The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it, so add a control of yours that names itself, like a toggle button group, to `kindOf()`.
+It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+
+The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it. If a control of yours names itself, like a toggle button group, add it to `kindOf()`.
 
 The tests are in `Field.test.ts`, and mount the real controls too. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
