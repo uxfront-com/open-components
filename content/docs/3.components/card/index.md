@@ -7,7 +7,9 @@ navigation:
   title: Overview
 ---
 
-Cards group what people need to know about one thing, like a project, a product or a person, so they can scan a page of them and pick one. They look like a box with a picture in it, which is why they're so often built with only a mouse in mind. Think of a card wrapped in a link, which a screen reader reads out from its first word to its last as the link's name, a `<div>` with a click handler, which keyboard users can't reach at all, or a Save button nested inside that link, which HTML doesn't allow.
+Cards group what people need to know about one thing, like a project, a product or a person, so they can scan a page of them and pick one. They look like a box with a picture in it. That's why they're so often built with only a mouse in mind.
+
+Think of a card wrapped in a link, a `<div>` with a click handler or a Save button nested inside that link. A screen reader reads out all of the first as the link's name, from its first word to its last, keyboard users can't reach the second at all, and HTML doesn't allow the third.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,9 +33,9 @@ How agents read, build and check a card, from its accessibility tree to its cont
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/card#reference-implementation), which does its part of every rule in the [checklist](/docs/components/card#checklist), so feel free to tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/card#reference-implementation). It does its part of every rule in the [checklist](/docs/components/card#checklist), so you can tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic).
 
-A card is a container rather than a control, so most of what it does comes from the elements in it: a heading, a link when the whole card takes you somewhere, and [Buttons](/docs/components/button) for anything else people can do with it.
+A card is a container, not a control, so most of what it does comes from the elements in it: a heading, a link when the whole card takes you somewhere, and [Buttons](/docs/components/button) for anything else people can do with it.
 
 ::card-playground
 ::
@@ -53,9 +55,11 @@ A card is a container rather than a control, so most of what it does comes from 
 
 Here's every rule in one place, along with where it comes from and how to check it. A card meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Card itself, so they're the ones to check when you build or review one. **Usage** rules are met by the pages that use it, like describing its images, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like its heading: the Card renders one at the level you give it, as long as you give it a heading that says what the card is about.
+The scope says who meets a rule. **Component** rules are met by the Card, so they're the ones to check when you build or review one. **Usage** rules are met by the pages that use it, like describing its images, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like its heading: the Card renders one at the level you give it, as long as you give it a heading that says what the card is about.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and one comes from **HTML**. The rest are **Open Components** rules, which are our own, like putting the heading first in the DOM. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like keeping cards still for people who ask for less motion, and a rule that asks for more than its criterion says **beyond**, like the stretched link, where WCAG would let a card be a link in other ways.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. One comes from **HTML**. The rest are our own **Open Components** rules, like putting the heading first in the DOM.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like keeping cards still for people who ask for less motion. A rule that asks for more than its criterion says **beyond**, like the stretched link. WCAG would let a card be a link in other ways.
 
 You'll find the rules for each layer on its page:
 
@@ -66,7 +70,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too, and its examples put [Buttons](/docs/components/button#reference-implementation) in `actions`.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+
+It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too. Its examples put [Buttons](/docs/components/button#reference-implementation) in `actions`.
 
 The tests are in `Card.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
