@@ -7,7 +7,7 @@ navigation:
   title: Overview
 ---
 
-Tooltips show a short hint next to the element it's about, like the name of an icon-only button or what an action will do, when people hover or focus it. They're small, and they're everywhere, which is why they so often get in the way. Think of a tooltip that only opens for a mouse, so keyboard users never see it, one that vanishes as you move the pointer towards it to read it, or one with a link inside that nobody can ever click.
+Tooltips show a short hint next to the element it's about, like the name of an icon-only button or what an action will do, when people hover or focus it. They're small, and they're everywhere. That's why they so often get in the way. Think of a tooltip that only opens for a mouse, so keyboard users never see it, one that vanishes as you move the pointer towards it to read it, or one with a link inside that nobody can ever click.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,7 +31,7 @@ How agents read, build and check a tooltip, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tooltip#reference-implementation), which does its part of every rule in the [checklist](/docs/components/tooltip#checklist), so hover or tab to the examples as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tooltip#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tooltip#checklist), so you can hover or tab to them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
 
 The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadmap), the components that sit on top of the page. The rules it settles for opening in the top layer and closing with `Escape` are the ones the [Popover](/docs/components/popover) and the [Dialog](/docs/components/dialog) follow too, and the Dropdown Menu will.
 
@@ -54,9 +54,11 @@ The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadma
 
 Here's every rule in one place, along with where it comes from and how to check it. A tooltip meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Tooltip itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like never hiding something people need in a tooltip, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Tooltip uses the theme's neutral pair, as long as your theme's pair passes.
+The scope says who meets a rule. **Component** rules are met by the Tooltip, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like never hiding something people need in a tooltip, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Tooltip uses the theme's neutral pair, as long as your theme's pair passes.
 
-The basis says where a rule comes from. A third of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, most often [1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html), and a few come from **HTML** or **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like opening one tooltip at a time. Where a rule goes further than WCAG asks at level AA, its basis says so: the reduced-motion rule comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**, like keeping a disabled trigger focusable.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and a third of the rules rest on it and name the success criteria behind them, most often [1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). A few come from **HTML** or **WAI-ARIA**. The rest are our own **Open Components** rules, like opening one tooltip at a time.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. The reduced-motion rule comes from level **AAA**. A rule that asks for more than its criterion says **beyond**, like keeping a disabled trigger focusable.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +69,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
+Our Vue 3 reference implementation does its part of every rule on this page and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
 
 It's one component, with no dependencies. The tests are in `Tooltip.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
