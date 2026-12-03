@@ -33,7 +33,9 @@ How agents read, build and check a card, from its accessibility tree to its cont
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/card#reference-implementation). It does its part of every rule in the [checklist](/docs/components/card#checklist), so you can tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/card#reference-implementation). It does its part of every rule in the [checklist](/docs/components/card#checklist), so you can tab through them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic).
 
 A card is a container, not a control, so most of what it does comes from the elements in it: a heading, a link when the whole card takes you somewhere, and [Buttons](/docs/components/button) for anything else people can do with it.
 

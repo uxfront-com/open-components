@@ -31,7 +31,9 @@ How agents read, build and check a switch, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation). It does its part of every rule in the [checklist](/docs/components/switch#checklist), so you can flip them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation). It does its part of every rule in the [checklist](/docs/components/switch#checklist), so you can flip them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
 
 The Switch is the control you flip. Its label, hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 

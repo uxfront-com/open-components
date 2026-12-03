@@ -31,7 +31,9 @@ How agents read, build and check a spinner, from the text around it to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/spinner#reference-implementation). It does its part of every rule in the [checklist](/docs/components/spinner#checklist), and it's the same one the [Button](/docs/components/button/ux#loading) shows while it's loading. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Spinner with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/spinner/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/spinner#reference-implementation). It does its part of every rule in the [checklist](/docs/components/spinner#checklist), and it's the same one the [Button](/docs/components/button/ux#loading) shows while it's loading.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Spinner with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/spinner/ax#deterministic).
 
 | Aspect   | Spinner                                                                                       |
 | -------- | --------------------------------------------------------------------------------------------- |

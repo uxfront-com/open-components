@@ -1,6 +1,6 @@
 # Open Components
 
-Open Components is the standard for perfect UI components: guidelines for building UI components with a perfect user experience, developer experience and agentic experience, whether humans or AI agents write them.
+Open Components is the standard for perfect UI components. Its guidelines are for building UI components with a perfect user experience, developer experience and agentic experience, whether humans or AI agents write them.
 
 Open Components is part of [UXFront](https://uxfront.com), written and maintained by [@alexgrozav](https://github.com/alexgrozav).
 
@@ -77,7 +77,9 @@ why, and every component is defined here first, before it's styled or built. Ink
 library, builds on it: each Inkline component follows its Open Components standard, takes its look
 from a recipe written with Styleframe and is compiled to every framework by Unframework. The
 standard leaves the code to those layers, so its pages are moving to Inkline's live examples,
-starting with the Button's. The [UXFront vision](https://github.com/uxfront-com/.github/blob/main/VISION.md)
+starting with the Button's.
+
+The [UXFront vision](https://github.com/uxfront-com/.github/blob/main/VISION.md)
 says how the five projects connect and what each one's docs keep.
 
 ## For agents
@@ -122,7 +124,7 @@ Please read through our [contributing guide](./.github/CONTRIBUTING.md). There y
 run the site locally, edit the guidelines and deploy.
 Everyone taking part in the project agrees to follow our [Code of Conduct](./.github/CODE_OF_CONDUCT.md).
 
-Thanks goes to these [wonderful people](https://github.com/uxfront-com/open-components/graphs/contributors)!
+Thanks go to these [wonderful people](https://github.com/uxfront-com/open-components/graphs/contributors).
 
 ## Creator
 
@@ -131,8 +133,8 @@ Thanks goes to these [wonderful people](https://github.com/uxfront-com/open-comp
 -   <https://github.com/alexgrozav>
 -   <https://uxfront.com>
 
-If you use Open Components in your daily work and feel that it has made your life easier, please
-consider sponsoring me on [GitHub Sponsors](https://github.com/sponsors/alexgrozav). 💖
+If you use Open Components in your daily work and it has made your life easier, you can sponsor
+Alex on [GitHub Sponsors](https://github.com/sponsors/alexgrozav).
 
 ## Copyright and license
 

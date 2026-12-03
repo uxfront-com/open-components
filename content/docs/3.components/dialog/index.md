@@ -56,7 +56,9 @@ The Dialog is modal: while it's open, nothing else on the page can be used. Show
 
 Here's every rule in one place, along with where it comes from and how to check it. A dialog meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Dialog, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus on an alert dialog's least destructive action. With no controls in its body, the Dialog focuses the first action, as long as you put that one first.
+The scope says who meets a rule. **Component** rules are met by the Dialog, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen.
+
+**Both** rules need the two to work together, like focus on an alert dialog's least destructive action. With no controls in its body, the Dialog focuses the first action, as long as you put that one first.
 
 The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from the **APG**'s dialog patterns and from **HTML**. The rest are our own **Open Components** rules, like never closing a dialog without asking you.
 

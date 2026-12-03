@@ -32,7 +32,9 @@ How agents read, fill in and check a radio group, from its accessibility tree to
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/radio-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/radio-group#checklist), so you can click and arrow through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Radio Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/radio-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/radio-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/radio-group#checklist), so you can click and arrow through them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Radio Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/radio-group/ax#deterministic).
 
 The Radio Group is the question, and each Radio inside it is one answer. The group renders its legend, its hint and its error message, since a fieldset needs its legend inside it. Its radios share its name, its size and its value, so they can never disagree.
 
