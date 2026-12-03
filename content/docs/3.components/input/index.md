@@ -7,7 +7,7 @@ navigation:
   title: Overview
 ---
 
-Inputs are where people tell you things, like their name, their email address or what they're looking for. They look like the simplest component there is, a box with a border, which is why they're so often built in a hurry. Think of a placeholder that stands in for a label and disappears as soon as you type, a phone keyboard without an `@` on it, a password field that won't let you paste, or a red border that doesn't say what's wrong.
+Inputs are where people tell you things, like their name, their email address or what they're looking for. They look like the simplest component there is, a box with a border. That's why they're so often built in a hurry. Think of a placeholder that stands in for a label and disappears as soon as you type, a phone keyboard without an `@` on it, a password field that won't let you paste, or a red border that doesn't say what's wrong.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,9 +31,9 @@ How agents read, fill in and check an input, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/input#reference-implementation), which does its part of every rule in the [checklist](/docs/components/input#checklist), so feel free to type into them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/input/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/input#reference-implementation). It does its part of every rule in the [checklist](/docs/components/input#checklist), so you can type into them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/input/ax#deterministic).
 
-The Input is the box you type in. Its label, hint and error message are elements of their own, which you link to it by ID, and the [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
+The Input is the box you type in. Its label, hint and error message are separate elements, and you link them to it by ID. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 
 ::input-playground
 ::
@@ -54,9 +54,11 @@ The Input is the box you type in. Its label, hint and error message are elements
 
 Here's every rule in one place, along with where it comes from and how to check it. An input meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Input itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like giving every input a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid input: the Input looks invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Input, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like giving every input a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid input: the Input looks invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**. The rest are **Open Components** rules, which are our own, like checking a value when people leave the input rather than while they type. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like using a native `<input>`, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**. The rest are our own **Open Components** rules, like checking a value when people leave the input, not while they type.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like using a native `<input>`. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +69,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Input.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
