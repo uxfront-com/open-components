@@ -8,7 +8,9 @@ navigation:
   title: Overview
 ---
 
-Tags label what something is about, like the topics of a post, the labels on an issue or the filters on a search, so people can scan a page of them and see what goes together. They look like a word in a box, which is why the parts people act on are so often an afterthought. Think of a remove button that a screen reader calls "button, ×", a tag that's a `<div>` with a click handler, which keyboard users can't reach, or a close icon so small that a thumb removes the tag next to it.
+Tags label what something is about, like the topics of a post, the labels on an issue or the filters on a search, so people can scan a page of them and see what goes together. They look like a word in a box. That's why the parts people act on are so often an afterthought.
+
+Think of a remove button that a screen reader calls "button, ×", a tag that's a `<div>` with a click handler or a close icon so small that a thumb removes the tag next to it. Keyboard users can't reach the second one at all.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -32,7 +34,7 @@ How agents read, build and check a tag, from its accessibility tree to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag#reference-implementation), which does its part of every rule in the [checklist](/docs/components/tag#checklist), so feel free to tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tag#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag#checklist), so you can tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic).
 
 A tag says what something is about, like a topic, a category or a value someone picked, and people can remove it or follow it to a page about it. That's where it ends and the Badge, on our [Roadmap](/docs/getting-started/roadmap), begins: a badge marks a status or a count, like "New" or "3", and nobody acts on it. A tag looks like the [Select](/docs/components/select)'s tags, size for size, and its remove button and its link work like the [Button](/docs/components/button)'s.
 
@@ -54,9 +56,11 @@ A tag says what something is about, like a topic, a category or a value someone 
 
 Here's every rule in one place, along with where it comes from and how to check it. A tag meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Tag itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping labels short, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like the remove button's name: the Tag builds it from the label, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Tag, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping labels short, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like the remove button's name: the Tag builds it from the label, as long as you give it one.
 
-The basis says where a rule comes from. Seven of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** and **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like keeping a status out of a tag. Where a rule goes further than WCAG asks at level AA, its basis says so: `tag/target-size` names level **AAA** for 44px on touch screens, and a rule that asks for more than its criterion says **beyond**, like a link tag that looks different from a plain one, where WCAG would let color alone tell them apart.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and seven of the rules rest on it and name the success criteria behind them. A few come from **HTML** and **WAI-ARIA**. The rest are our own **Open Components** rules, like keeping a status out of a tag.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. `tag/target-size` names level **AAA** for 44px on touch screens. A rule that asks for more than its criterion says **beyond**, like a link tag that looks different from a plain one. WCAG would let color alone tell them apart.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Tag.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
