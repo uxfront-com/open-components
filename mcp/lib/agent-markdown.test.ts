@@ -110,8 +110,8 @@ describe("agentMarkdown", () => {
 	});
 
 	it("keeps the title of a card without a link, in bold", () => {
-		expect(agent(':::card{icon="i-lucide-palette" title="Colours"}', "Seven of them.", ":::")).toBe(
-			"**Colours**\n\nSeven of them.",
+		expect(agent(':::card{icon="i-lucide-palette" title="Colors"}', "Seven of them.", ":::")).toBe(
+			"**Colors**\n\nSeven of them.",
 		);
 	});
 
@@ -185,10 +185,10 @@ describe("agentMarkdown", () => {
 		expect(
 			agent(
 				"| :roadmap-check{shipped} [Button](/docs/components/button) | Acting |",
-				"| :roadmap-check Field | Labelling |",
+				"| :roadmap-check Field | Labeling |",
 			),
 		).toBe(
-			"| [x] [Button](https://opencomponents.dev/docs/components/button) | Acting |\n| [ ] Field | Labelling |",
+			"| [x] [Button](https://opencomponents.dev/docs/components/button) | Acting |\n| [ ] Field | Labeling |",
 		);
 	});
 

@@ -234,7 +234,7 @@ export default defineComponent({
     margin: 0;
   }
   .field > [data-slot="hint"] {
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Radio Group's hint. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Radio Group's hint. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .field > [data-slot="error"] {

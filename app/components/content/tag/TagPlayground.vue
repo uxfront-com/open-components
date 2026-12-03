@@ -158,7 +158,7 @@ const code = computed(() => {
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .tag-playground {
 	color-scheme: light;
 }

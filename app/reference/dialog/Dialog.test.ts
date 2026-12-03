@@ -275,7 +275,7 @@ describe("Dialog", () => {
     page({}, { default: () => field("name", "Full name") }, { closes: false });
     await openFrom(user);
 
-    // A cancelled keydown is what keeps a real browser from closing it too.
+    // A canceled keydown is what keeps a real browser from closing it too.
     const keydown = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     screen.getByRole("textbox", { name: "Full name" }).dispatchEvent(keydown);
     expect(keydown.defaultPrevented).toBe(true);

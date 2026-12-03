@@ -8,7 +8,7 @@ export const INKLINE_PREVIEW_ORIGIN = "https://preview.inkline.io";
 // The `type` both of the embed's messages carry.
 const MESSAGE_TYPE = "unframework:embed";
 
-/** The colour modes the embed takes. It shows an error for any other value. */
+/** The color modes the embed takes. It shows an error for any other value. */
 export type EmbedTheme = "light" | "dark";
 
 // The docs' frameworks Inkline renders in, each with a target of the same name.
@@ -50,7 +50,7 @@ export function inklineTarget(framework: string | undefined, { controls = false 
 	return framework;
 }
 
-/** The embed's mode for the site's colour mode: `dark` stays dark, and anything else is light. */
+/** The embed's mode for the site's color mode: `dark` stays dark, and anything else is light. */
 export function embedTheme(mode: string | undefined): EmbedTheme {
 	return mode === "dark" ? "dark" : "light";
 }

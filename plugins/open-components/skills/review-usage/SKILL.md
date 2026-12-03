@@ -9,13 +9,13 @@ compatibility: Reads the standard from the open-components MCP server this plugi
 
 Open Components (https://opencomponents.dev) is a standard for UI components. Every shipped component has a contract with every rule in its checklist. Each rule has a stable ID, like `button/one-primary`, a level, `must` or `should`, and a scope: `component` (met by the component itself), `usage` (met by the code that uses it) or `both`.
 
-This skill reviews the code that uses a component, against the rules with a `usage` or `both` scope, like labelling buttons with a verb or using a link to navigate. To review the component itself, use the review-component skill.
+This skill reviews the code that uses a component, against the rules with a `usage` or `both` scope, like labeling buttons with a verb or using a link to navigate. To review the component itself, use the review-component skill.
 
 ## Read the standard a piece at a time
 
 Use the tools of the `open-components` MCP server, which this plugin connects. Below, `<component>` is the name `list-components` gives a component, like `button`.
 
-If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarises them, so every rule comes back word for word:
+If you don't have the tools, read the same standard from the site. Fetch the files as they are, rather than through a tool that summarizes them, so every rule comes back word for word:
 
 - https://opencomponents.dev/llms.txt lists every contract, in place of `list-components`.
 - A contract, like https://opencomponents.dev/raw/docs/components/button.yaml, has the rules `list-rules` filters under `rules`, each with its `scope`.

@@ -42,7 +42,7 @@ import "~/reference/button/tokens.css";
 </template>
 
 <style scoped>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .tooltip-anatomy {
 	color-scheme: light;
 }
@@ -128,7 +128,7 @@ import "~/reference/button/tokens.css";
 }
 .anatomy-marker-arrow {
 	top: calc(3.95rem + 0.875rem);
-	/* Just before the arrow, at the tooltip's centre. */
+	/* Just before the arrow, at the tooltip's center. */
 	right: calc(50% + 1.125rem);
 	translate: 0 -50%;
 }

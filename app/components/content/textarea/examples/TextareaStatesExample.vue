@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Textarea from "~/reference/textarea/Textarea.vue";
 
-/** `::textarea-states-example`: each state, labelled and captioned. */
+/** `::textarea-states-example`: each state, labeled and captioned. */
 </script>
 
 <template>

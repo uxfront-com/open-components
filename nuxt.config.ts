@@ -247,7 +247,7 @@ export default defineNuxtConfig({
 				// light-dark() into variables that only a color-scheme on the same element
 				// sets. The Button's tokens are on :root, but the examples set color-scheme
 				// on their frame, so every token came out invalid and the buttons lost
-				// their colours. light-dark() has been Baseline since May 2024, so keep it.
+				// their colors. light-dark() has been Baseline since May 2024, so keep it.
 				exclude: Features.LightDark,
 			},
 		},

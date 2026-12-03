@@ -159,7 +159,7 @@ defineSlots<{
   /** The rule between options or groups. */
   separator?: () => unknown;
   /**
-   * An icon for an option, like a label's colour or a country's flag, shown before its label in
+   * An icon for an option, like a label's color or a country's flag, shown before its label in
    * the panel, in the field once it's picked and in its tag. It's hidden from assistive
    * technologies, since the label names the option. The native rendering draws text only.
    */
@@ -441,7 +441,7 @@ function onKeydown(event: KeyboardEvent) {
       pickOption(option);
     }
   } else if (key === "Tab") {
-    // Not cancelled, so focus goes on. A single value takes the highlighted option, as
+    // Not canceled, so focus goes on. A single value takes the highlighted option, as
     // APG says, while several values keep what people toggled.
     if (option && !multiple) {
       pickOption(option);
@@ -1189,10 +1189,10 @@ export function usePlacement({ panel, anchor, fitKeyboard = false }: PlacementOp
     --select--font-size: 0.875rem;
     --select--icon--size: 1rem;
     --select--radius: 0.5rem;
-    /* The text colour at 55%, which has 3:1 against the page, like the Input's border. */
+    /* The text color at 55%, which has 3:1 against the page, like the Input's border. */
     --select--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --select--background: transparent;
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
     --select--value--placeholder-color: color-mix(in srgb, currentColor 70%, transparent);
     --select--leading--color: color-mix(in srgb, currentColor 70%, transparent);
     --select--arrow--color: color-mix(in srgb, currentColor 70%, transparent);
@@ -1565,7 +1565,7 @@ export function usePlacement({ panel, anchor, fitKeyboard = false }: PlacementOp
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     :is(.select, .combobox),
     :is(.select, .combobox):hover {
@@ -1574,7 +1574,7 @@ export function usePlacement({ panel, anchor, fitKeyboard = false }: PlacementOp
     }
   }
 
-  /* Forced colors mode drops backgrounds and shadows, so states take system colours. */
+  /* Forced colors mode drops backgrounds and shadows, so states take system colors. */
   @media (forced-colors: active) {
     :is(.select, .combobox):has(> [data-slot="control"]:focus-visible),
     :is(.select, .combobox) [data-slot="option"][data-active="true"],

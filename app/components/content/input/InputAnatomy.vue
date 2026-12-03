@@ -61,7 +61,7 @@ import "~/reference/button/tokens.css";
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .input-anatomy {
 	color-scheme: light;
 }
@@ -137,7 +137,7 @@ import "~/reference/button/tokens.css";
 
 /* The input, focused. */
 .anatomy-input {
-	/* How far a line of text sits below the top of the field, which centres it. */
+	/* How far a line of text sits below the top of the field, which centers it. */
 	--anatomy--rise: calc((var(--input--height) - 1.25 * var(--input--font-size)) / 2);
 
 	flex: 1;

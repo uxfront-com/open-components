@@ -12,7 +12,7 @@ A spinner is one of the simplest components there is, and still easy to get wron
 
 ## New
 
-- The Spinner takes its size and colour from the text around it, stays hidden from screen readers and stops turning when someone prefers reduced motion.
+- The Spinner takes its size and color from the text around it, stays hidden from screen readers and stops turning when someone prefers reduced motion.
 - Its checklist covers how screens use it too, like showing one spinner per wait, saying what's loading in a status message and leaving focus where it was.
 - It walks you through every state of the wait it shows, from busy to done or failed, and what to say when it's taking longer than expected.
 - It comes with its own contract, live examples, a tested reference implementation and a browser test that checks what screen readers and agents find while the page waits.

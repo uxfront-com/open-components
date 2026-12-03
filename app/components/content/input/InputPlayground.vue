@@ -6,7 +6,7 @@ import type { InputProps } from "~/reference/input/Input.vue";
 import "~/reference/button/tokens.css";
 
 /**
- * Pick a size, type, content and state, and see the reference Input, labelled, and
+ * Pick a size, type, content and state, and see the reference Input, labeled, and
  * its code, in the framework picked in the Framework select.
  *
  * ```md
@@ -414,7 +414,7 @@ const code = computed(() => {
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .input-playground {
 	color-scheme: light;
 }

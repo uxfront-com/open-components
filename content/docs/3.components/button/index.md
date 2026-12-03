@@ -13,7 +13,7 @@ This page walks you through building one the right way. We'll look at:
 
 ::card-group
 :::card{to="/docs/components/button/ui" icon="i-lucide-palette" title="User Interface (UI)"}
-How a button looks, from its parts, variants and colours to its sizes, icons, states and tokens.
+How a button looks, from its parts, variants and colors to its sizes, icons, states and tokens.
 :::
 
 :::card{to="/docs/components/button/ux" icon="i-lucide-user" title="User Experience (UX)"}
@@ -44,7 +44,7 @@ The examples on this page run on the Button from [Inkline](https://inkline.io), 
 | Keyboard | `Enter` and `Space` activate it, while links only respond to `Enter`                         |
 | States   | Hover, active, focus, disabled, loading, pressed and expanded                                |
 | Variants | `solid`, `outline`, `soft`, `subtle`, `ghost` and `link`                                     |
-| Colours  | `primary`, `secondary`, `neutral`, `success`, `info`, `warning` and `error`                  |
+| Colors  | `primary`, `secondary`, `neutral`, `success`, `info`, `warning` and `error`                  |
 | Sizes    | `xs`, `sm`, `md`, `lg` and `xl`                                                              |
 | Pattern  | [WAI-ARIA APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)                      |
 | WCAG 2.2 | 1.4.3, 1.4.11, 2.1.1, 2.4.7, 2.5.2, 2.5.3, 2.5.8, 4.1.2 and 4.1.3, among others              |
@@ -217,11 +217,11 @@ onMounted(() => {
     --button--font-size: 0.875rem;
     --button--icon--size: 1rem;
     --button--radius: 0.5rem;
-    /* Set per colour, from the theme tokens. */
+    /* Set per color, from the theme tokens. */
     --button--fill: var(--color--neutral);
     --button--fill-contrast: var(--color--neutral-contrast);
     --button--text: var(--color--neutral-text);
-    /* The state layer lays the label's colour over the background (8% on hover, 12% when pressed). */
+    /* The state layer lays the label's color over the background (8% on hover, 12% when pressed). */
     --button--state: 0%;
 
     position: relative;
@@ -283,7 +283,7 @@ onMounted(() => {
     --button--radius: 0.75rem;
   }
 
-  /* Colours */
+  /* Colors */
   .button[data-color="primary"] {
     --button--fill: var(--color--primary);
     --button--fill-contrast: var(--color--primary-contrast);
@@ -340,7 +340,7 @@ onMounted(() => {
     padding-inline: 0;
     background-image: none;
     color: var(--button--text);
-    /* Underlined at rest, so it doesn't rely on colour alone to stand out from the text around it. */
+    /* Underlined at rest, so it doesn't rely on color alone to stand out from the text around it. */
     text-decoration-line: underline;
     text-underline-offset: 0.25em;
   }
@@ -433,7 +433,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, borders are drawn in the label's colour at full strength. */
+  /* With more contrast, borders are drawn in the label's color at full strength. */
   @media (prefers-contrast: more) {
     .button[data-variant="outline"],
     .button[data-variant="subtle"] {
@@ -441,14 +441,14 @@ onMounted(() => {
     }
   }
 
-  /* Forced colors mode drops backgrounds and gradients, so mark states with system colours. */
+  /* Forced colors mode drops backgrounds and gradients, so mark states with system colors. */
   @media (forced-colors: active) {
     .button:focus-visible {
       outline-color: Highlight;
     }
     .button[aria-pressed="true"],
     .button[aria-expanded="true"] {
-      /* We set a system colour pair ourselves, so opt out, or the browser puts a
+      /* We set a system color pair ourselves, so opt out, or the browser puts a
          Canvas backplate behind the label. */
       forced-color-adjust: none;
       background-color: Highlight;
@@ -500,7 +500,7 @@ export function announce(message: string) {
 ```
 ```css [tokens.css]
 /*
- * The theme tokens the button reads, which are three per colour plus the focus
+ * The theme tokens the button reads, which are three per color plus the focus
  * ring. The values come from the Tailwind CSS palette, and every pairing passes
  * WCAG AA (4.5:1) in every variant, at rest, on hover and when pressed, on both
  * white and zinc-900.
@@ -538,7 +538,7 @@ export function announce(message: string) {
   --color--error-contrast: light-dark(oklch(100% 0 0), oklch(14.1% 0.005 285.823));
   --color--error-text: light-dark(oklch(44.4% 0.177 26.899), oklch(80.8% 0.114 19.571));
 
-  /* One focus colour for every component, with 3:1 or more against the page. */
+  /* One focus color for every component, with 3:1 or more against the page. */
   --color--focus: light-dark(oklch(51.1% 0.262 276.966), oklch(67.3% 0.182 276.935));
 }
 ```
@@ -762,4 +762,4 @@ describe("Button", () => {
 - [React Aria: Button](https://react-spectrum.adobe.com/react-aria/Button.html), for the pending state
 - [Primer: Button](https://primer.style/product/components/button/), for the loading state
 - [Base UI: Button](https://base-ui.com/react/components/button), for focusable disabled buttons
-- [Styleframe: Button](https://www.styleframe.dev/docs/theme/components/button), for the colour and variant vocabulary
+- [Styleframe: Button](https://www.styleframe.dev/docs/theme/components/button), for the color and variant vocabulary

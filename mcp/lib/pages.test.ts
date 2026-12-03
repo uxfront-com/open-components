@@ -131,11 +131,11 @@ describe("findSections", () => {
 		["User Experience > Every state > Loading", "Loading"],
 		// As search-docs writes a trail, starting with the page's title.
 		["Button › User Experience (UX) › Every state › Loading", "Loading"],
-		// By its abbreviation, in US spelling, singular, or as get-page's outline lists it.
+		// By its abbreviation, in British spelling, singular, or as get-page's outline lists it.
 		["DX", "Developer Experience (DX)"],
 		["UX > Every state > Loading", "Loading"],
-		["Colors", "Colours"],
-		["Forced colors", "Forced colours"],
+		["Colours", "Colors"],
+		["Forced colours", "Forced colors"],
 		["Toggle button", "Toggle buttons"],
 		["Loading (#loading)", "Loading"],
 		["Every state (#every-state) > Loading (#loading)", "Loading"],

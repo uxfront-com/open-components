@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Spinner from "~/reference/spinner/Spinner.vue";
 
-/** `::spinner-size-example`: Spinners that take their size and colour from the text around them. */
+/** `::spinner-size-example`: Spinners that take their size and color from the text around them. */
 </script>
 
 <template>

@@ -63,7 +63,7 @@ const FOCUSABLE =
 // only then the close button, which would make people tab back past it to start.
 // `data-autofocus` works the same in every framework, while React focuses an
 // `autoFocus` element as it renders, before the dialog opens, rather than marking it.
-// Browsers honour `autofocus` in a dialog too, so it counts as well.
+// Browsers honor `autofocus` in a dialog too, so it counts as well.
 function initialFocus(el: HTMLDialogElement) {
   return (
     el.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ??
@@ -313,14 +313,14 @@ onBeforeUnmount(hide);
   .dialog [data-slot="close"] {
     grid-column: 2;
     grid-row: 1;
-    /* Centred on the title's first line, and lined up with the edge of the content. */
+    /* Centered on the title's first line, and lined up with the edge of the content. */
     margin-block: calc((1.375rem - 2rem) / 2);
     margin-inline-end: -0.5rem;
   }
   .dialog [data-slot="description"] {
     grid-column: 1 / -1;
     margin: 0;
-    /* The text colour at 70%, which has 4.5:1 against the panel. */
+    /* The text color at 70%, which has 4.5:1 against the panel. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .dialog > [data-slot="body"] {
@@ -368,7 +368,7 @@ onBeforeUnmount(hide);
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .dialog {
       --dialog--border-color: currentColor;

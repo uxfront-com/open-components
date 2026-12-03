@@ -54,7 +54,7 @@ import "~/reference/button/tokens.css";
 </template>
 
 <style scoped>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .popover-anatomy {
 	color-scheme: light;
 }

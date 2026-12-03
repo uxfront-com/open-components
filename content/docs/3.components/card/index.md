@@ -197,7 +197,7 @@ defineSlots<{
   .card > [data-slot="header"] > [data-slot="eyebrow"] {
     order: -1;
     margin: 0;
-    /* The text colour at 70%, which has 4.5:1 against the page. */
+    /* The text color at 70%, which has 4.5:1 against the page. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     font-size: 0.75rem;
     font-weight: 500;
@@ -227,7 +227,7 @@ defineSlots<{
     gap: 0.5rem;
   }
   .card > [data-slot="footer"] {
-    /* The text colour at 70%, which has 4.5:1 against the page. */
+    /* The text color at 70%, which has 4.5:1 against the page. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     font-size: 0.75rem;
   }
@@ -272,7 +272,7 @@ defineSlots<{
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength, on
+  /* With more contrast, the border is drawn in the text color at full strength, on
      hover too, so this repeats the hover rule's selector, which it comes after. */
   @media (prefers-contrast: more) {
     .card,
@@ -281,7 +281,7 @@ defineSlots<{
     }
   }
 
-  /* Forced colors mode keeps the border in a system colour, and the focus ring in Highlight. */
+  /* Forced colors mode keeps the border in a system color, and the focus ring in Highlight. */
   @media (forced-colors: active) {
     .card > [data-slot="header"] > [data-slot="heading"] :deep(a[href]:focus-visible)::after {
       outline-color: Highlight;

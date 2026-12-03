@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "open-components",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The Open Components standard for UI components, in your agent: skills that build and review components rule by rule, and the MCP server that serves the contracts, every rule and the docs.",
   "author": {
     "name": "UXFront",

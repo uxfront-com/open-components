@@ -232,7 +232,7 @@ function update() {
 }
 
 // Without anchor positioning: the chosen side of the trigger, or the other side when it
-// doesn't fit, centred on the trigger and kept inside the viewport.
+// doesn't fit, centered on the trigger and kept inside the viewport.
 function place() {
   const el = tooltip.value;
   if (!el || !anchor) {
@@ -265,8 +265,8 @@ function place() {
   el.style.top = `${Math.max(0, Math.min(y, clientHeight - height)) - gap}px`;
 }
 
-// With an arrow: the side it opened on, from where its centre is, which its scale doesn't move,
-// and the arrow across from the trigger's centre, or as close as the rounded corners allow.
+// With an arrow: the side it opened on, from where its center is, which its scale doesn't move,
+// and the arrow across from the trigger's center, or as close as the rounded corners allow.
 function aim() {
   const el = tooltip.value;
   const part = arrowPart.value;
@@ -281,11 +281,11 @@ function aim() {
   const across = side.value === "top" || side.value === "bottom";
   const box = getComputedStyle(el);
   const length = Number.parseFloat(across ? box.width : box.height);
-  const centre = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
-  // Its centre stays a corner's radius and half its own diagonal from each end, so none of it
-  // overlaps the curve, measured, like the centre, from the outside of the border.
+  const center = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
+  // Its center stays a corner's radius and half its own diagonal from each end, so none of it
+  // overlaps the curve, measured, like the center, from the outside of the border.
   const clear = Number.parseFloat(box.borderTopLeftRadius) + Number.parseFloat(getComputedStyle(part).width) / Math.SQRT2;
-  const at = clear * 2 < length ? Math.max(clear, Math.min(centre, length - clear)) : length / 2;
+  const at = clear * 2 < length ? Math.max(clear, Math.min(center, length - clear)) : length / 2;
   // Its left and top start inside the border.
   part.style.left = across ? `${at - el.clientLeft}px` : "";
   part.style.top = across ? "" : `${at - el.clientTop}px`;
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
 
 @layer components {
   .tooltip {
-    /* The neutral fill and the text on it, which have 4.5:1 or more in both colour schemes. */
+    /* The neutral fill and the text on it, which have 4.5:1 or more in both color schemes. */
     --tooltip--background: var(--color--neutral);
     --tooltip--color: var(--color--neutral-contrast);
     /* The Button's text size, so the hint doesn't read smaller than the control it explains. */
@@ -350,7 +350,7 @@ onBeforeUnmount(() => {
     /* The arrow's width and height, before it's turned, when it has one. */
     --tooltip--arrow--size: 0.5rem;
 
-    /* Beside the trigger, centred on it, and on the other side when there's no room. */
+    /* Beside the trigger, centered on it, and on the other side when there's no room. */
     position: fixed;
     position-area: top;
     position-try-fallbacks: flip-block, flip-inline;
@@ -447,7 +447,7 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* Forced colors mode replaces the fill with the page's own colours, so the border marks its edge. */
+  /* Forced colors mode replaces the fill with the page's own colors, so the border marks its edge. */
   @media (forced-colors: active) {
     .tooltip {
       border-color: CanvasText;

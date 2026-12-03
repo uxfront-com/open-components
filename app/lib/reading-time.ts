@@ -34,7 +34,7 @@ export function readingTime(body: unknown): number {
 	return Math.max(1, Math.ceil(countWords(body) / WORDS_PER_MINUTE));
 }
 
-// The text below a node, each element's set apart from its neighbours', so the
+// The text below a node, each element's set apart from its neighbors', so the
 // last word of a cell and the first of the next don't run together.
 function textOf(node: BodyNode): string {
 	if (typeof node === "string") {

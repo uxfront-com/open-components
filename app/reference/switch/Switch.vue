@@ -30,7 +30,7 @@ function onChange(event: Event) {
   checked.value = (event.target as HTMLInputElement).checked;
 }
 
-// Space and a click on the label both click the <input>, so cancelling the click keeps a
+// Space and a click on the label both click the <input>, so canceling the click keeps a
 // read-only switch as it is, without a change event. It still takes focus, and its form
 // still sends it, unlike a disabled one.
 function onClick(event: MouseEvent) {
@@ -89,7 +89,7 @@ onMounted(() => {
     --switch--thumb--offset: 0.125rem;
     /* The thumb fills the track's height, inside its 1px border, less the offset on each side. */
     --switch--thumb--size: calc(var(--switch--track--height) - 2px - 2 * var(--switch--thumb--offset));
-    /* Off, the track is an outline and the thumb a dot, both in the text colour at 55%,
+    /* Off, the track is an outline and the thumb a dot, both in the text color at 55%,
        which has 3:1 against the page, like the Input's border. */
     --switch--track--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --switch--track--background-color: transparent;
@@ -164,7 +164,7 @@ onMounted(() => {
 
   /* States. Each one reads the <input>, so what people see and what assistive technologies
      report can't drift apart. Like every variable, they're set on the root, where a class
-     of yours can set them too. The thumb's colour follows the track's border unless a state
+     of yours can set them too. The thumb's color follows the track's border unless a state
      sets its own. */
   @media (hover: hover) {
     .switch:hover:where(:has(> [data-slot="control"]:not(:checked, :disabled, [aria-readonly="true"]))) {
@@ -176,7 +176,7 @@ onMounted(() => {
     outline-offset: 2px;
   }
   /* On, the track fills and the thumb moves to the end, so on and off differ by more
-     than colour. */
+     than color. */
   .switch:has(> [data-slot="control"]:checked) {
     --switch--track--border-color: var(--color--primary);
     --switch--track--background-color: var(--color--primary);
@@ -196,8 +196,8 @@ onMounted(() => {
     opacity: 0.5;
   }
   /* Read-only, the track's border is dashed, like the Input's, so it reads as something you
-     can't change. On, the dashes take the text colour, which stands out against the page
-     around the fill, unless the switch is invalid, where the error colour wins. */
+     can't change. On, the dashes take the text color, which stands out against the page
+     around the fill, unless the switch is invalid, where the error color wins. */
   .switch > [data-slot="control"][aria-readonly="true"] {
     cursor: default;
   }
@@ -224,7 +224,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the track and thumb are drawn in the text colour at full strength,
+  /* With more contrast, the track and thumb are drawn in the text color at full strength,
      hovered or not. */
   @media (prefers-contrast: more) {
     .switch,
@@ -234,7 +234,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode would paint the track and thumb's backgrounds over with the page's,
-     hiding the thumb and the on state, so they keep their colours and use system ones. */
+     hiding the thumb and the on state, so they keep their colors and use system ones. */
   @media (forced-colors: active) {
     .switch,
     .switch:hover {
@@ -252,7 +252,7 @@ onMounted(() => {
     }
     /* On, the read-only dashes and the invalid border are drawn in CanvasText, so they show
        around the Highlight fill. The read-only selector matches the one above, so it wins.
-       The invalid border keeps its second pixel, which tells it apart without colour. */
+       The invalid border keeps its second pixel, which tells it apart without color. */
     .switch:has(> [data-slot="control"][aria-readonly="true"]:checked:not([aria-invalid="true"], :disabled)),
     .switch:has(> [data-slot="control"][aria-invalid="true"]) {
       --switch--track--border-color: CanvasText;

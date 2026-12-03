@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Switch from "~/reference/switch/Switch.vue";
 
-/** `::switch-states-example`: each state, labelled and captioned. */
+/** `::switch-states-example`: each state, labeled and captioned. */
 </script>
 
 <template>

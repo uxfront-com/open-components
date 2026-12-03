@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Input from "~/reference/input/Input.vue";
 
-/** `::input-states-example`: each state, labelled and captioned. */
+/** `::input-states-example`: each state, labeled and captioned. */
 </script>
 
 <template>
