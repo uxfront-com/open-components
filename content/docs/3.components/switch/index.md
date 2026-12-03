@@ -7,7 +7,7 @@ navigation:
   title: Overview
 ---
 
-Switches turn a setting on or off, like Wi-Fi, dark mode or email notifications, and the change happens as soon as you flip one. They're small and familiar, which is why they're so easy to get wrong. Think of a switch whose only difference between on and off is its color, a label that flips between "On" and "Off" so you can't tell what the setting is, or a switch in a form that does nothing until you find the Save button at the bottom.
+Switches turn a setting on or off, like Wi-Fi, dark mode or email notifications, and the change happens as soon as you flip one. They're small and familiar. That's why they're so easy to get wrong. Think of a switch whose only difference between on and off is its color, a label that flips between "On" and "Off" so you can't tell what the setting is, or a switch in a form that does nothing until you find the Save button at the bottom.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,9 +31,9 @@ How agents read, build and check a switch, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation), which does its part of every rule in the [checklist](/docs/components/switch#checklist), so feel free to flip them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation). It does its part of every rule in the [checklist](/docs/components/switch#checklist), so you can flip them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
 
-The Switch is the control you flip. Its label, hint and error message are elements of their own, which you link to it by ID, just like the [Input](/docs/components/input)'s, and the [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
+The Switch is the control you flip. Its label, hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 
 ::switch-playground
 ::
@@ -53,9 +53,11 @@ The Switch is the control you flip. Its label, hint and error message are elemen
 
 Here's every rule in one place, along with where it comes from and how to check it. A switch meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Switch itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every switch a label that names its setting, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid switch: the Switch looks invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Switch, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every switch a label that names its setting, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid switch: the Switch looks invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**, **WAI-ARIA** and the **APG**. The rest are **Open Components** rules, which are our own, like applying a setting as soon as the switch is flipped. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44 × 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like using a native checkbox, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like applying a setting as soon as the switch is flipped.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44 × 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like using a native checkbox. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -66,7 +68,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Switch.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
