@@ -7,7 +7,7 @@ navigation:
   title: Overview
 ---
 
-Dialogs ask for someone's full attention, like confirming a delete, editing a profile or signing in, while the page waits behind them. So much of what a dialog does happens out of sight, in focus and in the accessibility tree, which is why it's so easy to get wrong. Think of a dialog that keyboard users can tab straight out of into the page behind it, one that a screen reader announces as nothing at all, or one that closes and throws focus back to the top of the page.
+Dialogs ask for someone's full attention, like confirming a delete, editing a profile or signing in, and the page waits behind them. So much of what a dialog does happens out of sight, in focus and in the accessibility tree. That's why it's so easy to get wrong. Think of a dialog that keyboard users can tab straight out of into the page behind it, one that a screen reader announces as nothing at all, or one that closes and throws focus back to the top of the page.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,7 +31,9 @@ How agents read, open and check a dialog, from its accessibility tree to its con
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/dialog#reference-implementation), which does its part of every rule in the [checklist](/docs/components/dialog#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each, apart from two names in Angular, which [Type-safe](/docs/components/dialog/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/dialog#reference-implementation), and it does its part of every rule in the [checklist](/docs/components/dialog#checklist). You can open them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each. Two names change in Angular, and [Type-safe](/docs/components/dialog/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
 
 The Dialog is modal: while it's open, nothing else on the page can be used. Showing more next to what opened it, without blocking the page, is what a [Popover](/docs/components/popover) is for.
 
@@ -54,9 +56,11 @@ The Dialog is modal: while it's open, nothing else on the page can be used. Show
 
 Here's every rule in one place, along with where it comes from and how to check it. A dialog meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Dialog itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus on an alert dialog's least destructive action: with no controls in its body, the Dialog focuses the first action, as long as you put that one first.
+The scope says who meets a rule. **Component** rules are met by the Dialog, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus on an alert dialog's least destructive action. With no controls in its body, the Dialog focuses the first action, as long as you put that one first.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from the **APG**'s dialog patterns and from **HTML**. The rest are **Open Components** rules, which are our own, like never closing a dialog without asking you. Where a rule goes further than WCAG asks at level AA, its basis says so: one comes from level **AAA**, reduced motion, and a rule that asks for more than its criterion says **beyond**, like using a native `<dialog>`, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from the **APG**'s dialog patterns and from **HTML**. The rest are our own **Open Components** rules, like never closing a dialog without asking you.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. One comes from level **AAA**: reduced motion. A rule that asks for more than its criterion says **beyond**, like using a native `<dialog>`. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
 
 The tests are in `Dialog.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have `showModal()` or `close()` yet, so the tests stand in for them, at the top of the file.
 
