@@ -32,7 +32,7 @@ useUxHead({
 });
 
 // What the site is, for search engines and AI search: the website and the
-// standard's source code with its two licences. The organisation that publishes
+// standard's source code with its two licenses. The organization that publishes
 // them is the Organization useUxHead renders, and they point at it by its @id.
 // Docus's nuxt-schema-org renders the WebSite node on every page, so the site's
 // details go into that node rather than a second one with the same @id.
@@ -147,12 +147,12 @@ const ux = [
 	},
 	{
 		title: "Adaptive",
-		text: "Respects motion, contrast, colour scheme and text size preferences.",
+		text: "Respects motion, contrast, color scheme and text size preferences.",
 	},
 ];
 
 const dx = [
-	{ title: "Consistent", text: "Sizes, colours, states and events share their names everywhere." },
+	{ title: "Consistent", text: "Sizes, colors, states and events share their names everywhere." },
 	{ title: "Type-safe", text: "Every prop, event and slot is typed and documented." },
 	{ title: "Composable", text: "Small parts build larger ones, with no hidden coupling." },
 	{ title: "Controllable", text: "Controlled or uncontrolled, with every state within reach." },

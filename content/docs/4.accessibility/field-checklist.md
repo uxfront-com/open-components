@@ -14,7 +14,7 @@ We build this list from the Field's checklists, so it always matches them. It le
 | Rule | Level | Requirement | WCAG 2.2 | Basis |
 | ---- | ----- | ----------- | -------- | ----- |
 | [`field/text-contrast`](/docs/components/field/ui#ui-checklist) | Must | The label, the hint and the error have a contrast of 4.5:1 against the page | [1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) (AA) | WCAG 1.4.3 (AA) |
-| [`field/error-in-text`](/docs/components/field/ui#ui-checklist) | Must | An error is a message in text, never a colour alone | [1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) (A) | WCAG 1.4.1 (A) |
+| [`field/error-in-text`](/docs/components/field/ui#ui-checklist) | Must | An error is a message in text, never a color alone | [1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) (A) | WCAG 1.4.1 (A) |
 | [`field/resizable`](/docs/components/field/ui#ui-checklist) | Must | Its text and spacing are set in `rem`, so they grow with the text size rather than clip | [1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (AA), [1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) (AA) | Open Components, beyond WCAG 1.4.4, 1.4.12 (AA) |
 
 ## UX rules

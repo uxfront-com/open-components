@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { checkPost, namesOf, tokenRules } from "./blog";
 
-// The content gate (blog.ts): it reads the pattern, the theme's colours and the
+// The content gate (blog.ts): it reads the pattern, the theme's colors and the
 // rule IDs from the Design Tokens page itself, never from a copy.
 const tokens = tokenRules(readFileSync("content/docs/2.foundations/1.design-tokens.md", "utf8"));
 const BLOG = "content/blog";
@@ -29,7 +29,7 @@ const post = (body: string, counterExamples: Array<string> = []) =>
 	].join("\n");
 
 describe("the content gate", () => {
-	it("reads the pattern, the colours and the rules from the Design Tokens page", () => {
+	it("reads the pattern, the colors and the rules from the Design Tokens page", () => {
 		expect(tokens.pattern.test("--color--primary-contrast")).toBe(true);
 		expect(tokens.colors).toContain("primary");
 		expect(tokens.rules).toContain("tokens/groups");
@@ -38,7 +38,7 @@ describe("the content gate", () => {
 	it("passes placeholders, a bare --, single dashes and a table", () => {
 		const source = post(
 			[
-				"A theme colour's label is `--color--{color}-contrast`, and a part's token `--{component}--{part}--{name}`.",
+				"A theme color's label is `--color--{color}-contrast`, and a part's token `--{component}--{part}--{name}`.",
 				"Groups are split by `--`, and words by `-`, like `-contrast`.",
 				"",
 				"| Token | Path |",

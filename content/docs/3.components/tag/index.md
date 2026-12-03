@@ -56,7 +56,7 @@ Here's every rule in one place, along with where it comes from and how to check 
 
 The scope says who meets a rule. **Component** rules are met by the Tag itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping labels short, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like the remove button's name: the Tag builds it from the label, as long as you give it one.
 
-The basis says where a rule comes from. Seven of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** and **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like keeping a status out of a tag. Where a rule goes further than WCAG asks at level AA, its basis says so: `tag/target-size` names level **AAA** for 44px on touch screens, and a rule that asks for more than its criterion says **beyond**, like a link tag that looks different from a plain one, where WCAG would let colour alone tell them apart.
+The basis says where a rule comes from. Seven of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** and **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like keeping a status out of a tag. Where a rule goes further than WCAG asks at level AA, its basis says so: `tag/target-size` names level **AAA** for 44px on touch screens, and a rule that asks for more than its criterion says **beyond**, like a link tag that looks different from a plain one, where WCAG would let color alone tell them apart.
 
 You'll find the rules for each layer on its page:
 
@@ -175,7 +175,7 @@ onMounted(() => {
 
 @layer components {
   .tag {
-    /* The same sizes as the Select's tags. The text colour is set here, since a tag on its
+    /* The same sizes as the Select's tags. The text color is set here, since a tag on its
        own isn't inside a field to inherit it from. */
     --tag--height: 1.5rem;
     --tag--padding: 0.5rem;
@@ -187,7 +187,7 @@ onMounted(() => {
     --tag--border-color: transparent;
     --tag--icon--size: 1em;
     /* A link tag has a border, at 3:1 against the page like the Input's, so it looks different
-       from a plain one without relying on colour. */
+       from a plain one without relying on color. */
     --tag--link--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --tag--hover--background: color-mix(in srgb, currentColor 16%, transparent);
 
@@ -351,7 +351,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, a link's border is drawn in the text colour at full strength. */
+  /* With more contrast, a link's border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .tag {
       --tag--link--border-color: currentColor;
@@ -359,7 +359,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode drops backgrounds and shadows, so every tag gets a real border in a
-     system colour, as the Select's tags do, focus is drawn in Highlight and a disabled tag
+     system color, as the Select's tags do, focus is drawn in Highlight and a disabled tag
      in GrayText. */
   @media (forced-colors: active) {
     .tag {
@@ -630,13 +630,13 @@ describe("Tag", () => {
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/)
 - [Understanding SC 2.5.8: Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), for 24 × 24px targets, and [SC 2.5.5: Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html), for 44px on touch screens
 - [Understanding SC 1.4.3: Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [SC 1.4.11: Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), for the label and the focus ring
-- [Understanding SC 1.4.1: Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), for a link tag that differs from a plain one by more than its colour
+- [Understanding SC 1.4.1: Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), for a link tag that differs from a plain one by more than its color
 - [Understanding SC 1.4.4: Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), for a tag that grows with its text
 - [Understanding SC 1.1.1: Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html), for icons hidden from assistive technologies
 - [Understanding SC 2.1.1: Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html), [SC 2.4.3: Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html) and [SC 2.4.7: Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), for reaching and seeing the link and the remove button
 - [Understanding SC 2.4.6: Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html), [SC 2.5.3: Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) and [SC 4.1.2: Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html), for a remove button named after its tag
-- [Carbon Design System: Tag usage](https://carbondesignsystem.com/components/tag/usage/), for tags that label, categorise and filter, its read-only, dismissible, selectable and operational tags, and its advice against tags as links to other pages
+- [Carbon Design System: Tag usage](https://carbondesignsystem.com/components/tag/usage/), for tags that label, categorize and filter, its read-only, dismissible, selectable and operational tags, and its advice against tags as links to other pages
 - [Carbon Design System: Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/), for read-only tags that aren't in the tab order, a close icon that's the only part to press, and `Enter` or `Space` to dismiss
-- [Atlassian Design System: Tag](https://atlassian.design/components/tag/usage), for a compact label that categorises content, a lozenge for status instead, removable tags, links and short labels that truncate
+- [Atlassian Design System: Tag](https://atlassian.design/components/tag/usage), for a compact label that categorizes content, a lozenge for status instead, removable tags, links and short labels that truncate
 - [GOV.UK Design System: Tag](https://design-system.service.gov.uk/components/tag/), for a tag that shows a status and is never interactive, which is our Badge
 - [Fluent 2: Tag](https://fluent2.microsoft.design/components/web/react/core/tag/usage), for optionally dismissible tags

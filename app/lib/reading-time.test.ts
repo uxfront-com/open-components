@@ -21,7 +21,7 @@ describe("countWords", () => {
 		expect(countWords(body)).toBe(4 + 4 + 5);
 	});
 
-	it("keeps the words of neighbouring elements apart", () => {
+	it("keeps the words of neighboring elements apart", () => {
 		const body = minimark(["table", {}, ["tr", {}, ["td", {}, "one"], ["td", {}, "two"]]]);
 		expect(countWords(body)).toBe(2);
 	});

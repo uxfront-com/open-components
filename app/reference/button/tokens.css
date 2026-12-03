@@ -1,5 +1,5 @@
 /*
- * The theme tokens the button reads, which are three per colour plus the focus
+ * The theme tokens the button reads, which are three per color plus the focus
  * ring. The values come from the Tailwind CSS palette, and every pairing passes
  * WCAG AA (4.5:1) in every variant, at rest, on hover and when pressed, on both
  * white and zinc-900.
@@ -37,6 +37,6 @@
   --color--error-contrast: light-dark(oklch(100% 0 0), oklch(14.1% 0.005 285.823));
   --color--error-text: light-dark(oklch(44.4% 0.177 26.899), oklch(80.8% 0.114 19.571));
 
-  /* One focus colour for every component, with 3:1 or more against the page. */
+  /* One focus color for every component, with 3:1 or more against the page. */
   --color--focus: light-dark(oklch(51.1% 0.262 276.966), oklch(67.3% 0.182 276.935));
 }

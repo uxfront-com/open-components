@@ -164,7 +164,7 @@ onMounted(() => {
     margin: 0;
   }
   .radio-group > [data-slot="hint"] {
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .radio-group > [data-slot="error"] {

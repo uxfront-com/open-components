@@ -17,7 +17,7 @@ import type { EmbedTheme } from "~/lib/inkline-embed";
  * A live example from Inkline, whose components follow this standard, embedded
  * from its deployed preview above the code that renders it. It shows the
  * example in the framework picked in the Framework select, follows the docs'
- * colour mode and takes the height of its content. The page's markdown inside
+ * color mode and takes the height of its content. The page's markdown inside
  * it, a `::framework-switcher` with the code in every framework, is its default
  * slot, shown under the frame. Nest the switcher with as many colons as the
  * example, since remark-mdc only gives `#react` and the other slots to a
@@ -59,7 +59,7 @@ const label = computed(
 const theme = computed(() => embedTheme(colorMode.value));
 
 const frame = ref<HTMLIFrameElement>();
-// The framework and the colour mode are only known once mounted, so the frame
+// The framework and the color mode are only known once mounted, so the frame
 // waits for them, rather than loading the default twice.
 const mounted = ref(false);
 const reported = ref<number>();

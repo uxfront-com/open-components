@@ -142,11 +142,11 @@ onMounted(() => {
     --button--font-size: 0.875rem;
     --button--icon--size: 1rem;
     --button--radius: 0.5rem;
-    /* Set per colour, from the theme tokens. */
+    /* Set per color, from the theme tokens. */
     --button--fill: var(--color--neutral);
     --button--fill-contrast: var(--color--neutral-contrast);
     --button--text: var(--color--neutral-text);
-    /* The state layer lays the label's colour over the background (8% on hover, 12% when pressed). */
+    /* The state layer lays the label's color over the background (8% on hover, 12% when pressed). */
     --button--state: 0%;
 
     position: relative;
@@ -208,7 +208,7 @@ onMounted(() => {
     --button--radius: 0.75rem;
   }
 
-  /* Colours */
+  /* Colors */
   .button[data-color="primary"] {
     --button--fill: var(--color--primary);
     --button--fill-contrast: var(--color--primary-contrast);
@@ -265,7 +265,7 @@ onMounted(() => {
     padding-inline: 0;
     background-image: none;
     color: var(--button--text);
-    /* Underlined at rest, so it doesn't rely on colour alone to stand out from the text around it. */
+    /* Underlined at rest, so it doesn't rely on color alone to stand out from the text around it. */
     text-decoration-line: underline;
     text-underline-offset: 0.25em;
   }
@@ -358,7 +358,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, borders are drawn in the label's colour at full strength. */
+  /* With more contrast, borders are drawn in the label's color at full strength. */
   @media (prefers-contrast: more) {
     .button[data-variant="outline"],
     .button[data-variant="subtle"] {
@@ -366,14 +366,14 @@ onMounted(() => {
     }
   }
 
-  /* Forced colors mode drops backgrounds and gradients, so mark states with system colours. */
+  /* Forced colors mode drops backgrounds and gradients, so mark states with system colors. */
   @media (forced-colors: active) {
     .button:focus-visible {
       outline-color: Highlight;
     }
     .button[aria-pressed="true"],
     .button[aria-expanded="true"] {
-      /* We set a system colour pair ourselves, so opt out, or the browser puts a
+      /* We set a system color pair ourselves, so opt out, or the browser puts a
          Canvas backplate behind the label. */
       forced-color-adjust: none;
       background-color: Highlight;

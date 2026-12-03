@@ -90,7 +90,7 @@ onMounted(() => {
     --radio--font-size: 0.875rem;
     /* The indicator is the size of the Input's icons. */
     --radio--indicator--size: 1rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see every option. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see every option. */
     --radio--indicator--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --radio--indicator--fill: transparent;
     --radio--dot--color: var(--color--primary-contrast);
@@ -166,7 +166,7 @@ onMounted(() => {
       --radio--indicator--border-color: color-mix(in srgb, currentColor 80%, transparent);
     }
   }
-  /* Checked is filled as well as dotted, so it differs from unchecked by more than a colour. */
+  /* Checked is filled as well as dotted, so it differs from unchecked by more than a color. */
   .radio:has(> [data-slot="control"]:checked) {
     --radio--indicator--border-color: var(--color--primary);
     --radio--indicator--fill: var(--color--primary);
@@ -198,7 +198,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the ring is drawn in the text colour at full strength. */
+  /* With more contrast, the ring is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .radio,
     .radio:hover {
@@ -207,7 +207,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode drops backgrounds and shadows, which draw the dot, so the
-     browser draws its own radio, in the user's colours. */
+     browser draws its own radio, in the user's colors. */
   @media (forced-colors: active) {
     .radio > [data-slot="control"] {
       appearance: auto;

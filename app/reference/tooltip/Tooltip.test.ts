@@ -256,7 +256,7 @@ describe("Tooltip", () => {
     const onKeydown = (event: KeyboardEvent) => event.key === "Escape" && escapes();
     render({ render: () => h("div", { role: "dialog", "aria-label": "Edit project", onKeydown }, [tooltip({ label: "Visible to everyone" })]) });
     document.addEventListener("keydown", onKeydown);
-    // Its default action is cancelled too, which is what keeps a native <dialog> open.
+    // Its default action is canceled too, which is what keeps a native <dialog> open.
     let escape: KeyboardEvent | undefined;
     const record = (event: KeyboardEvent) => event.key === "Escape" && (escape = event);
     window.addEventListener("keydown", record, true);
@@ -306,7 +306,7 @@ describe("Tooltip", () => {
     render(tooltip({ label: "Visible to everyone" }));
     const button = screen.getByRole("button");
 
-    // A touch that turns into a scroll is cancelled, and never focuses anything.
+    // A touch that turns into a scroll is canceled, and never focuses anything.
     button.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
     button.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch", bubbles: true }));
     await user.tab();

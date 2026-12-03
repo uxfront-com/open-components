@@ -5,7 +5,7 @@ import type { TextareaProps } from "~/reference/textarea/Textarea.vue";
 import "~/reference/button/tokens.css";
 
 /**
- * Pick a size, rows, height and state, and see the reference Textarea, labelled,
+ * Pick a size, rows, height and state, and see the reference Textarea, labeled,
  * and its code, in the framework picked in the Framework select.
  *
  * ```md
@@ -219,7 +219,7 @@ const code = computed(() => {
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .textarea-playground {
 	color-scheme: light;
 }

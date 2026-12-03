@@ -37,7 +37,7 @@ import "~/reference/button/tokens.css";
 </template>
 
 <style>
-/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' colour mode. */
+/* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .button-anatomy {
 	color-scheme: light;
 }
@@ -113,7 +113,7 @@ import "~/reference/button/tokens.css";
 
 /* The button, focused. */
 .anatomy-button {
-	/* How far its parts sit below its top, which centres them. At this size, an icon
+	/* How far its parts sit below its top, which centers them. At this size, an icon
      is as tall as a line of the label. */
 	--anatomy--rise: calc((var(--button--height) - var(--button--icon--size)) / 2);
 
