@@ -7,7 +7,7 @@ navigation:
   title: Overview
 ---
 
-Selects let people pick one option, or several, out of a list that's too long to show on the page, like a country, a time zone or the labels on an issue. They're also the form control teams most often rebuild from scratch, usually to make the list look like the rest of the product, and that's where they go wrong. Think of a custom dropdown a screen reader reads as a plain button with no value, a form that submits nothing because the choice never reached it, or a list that opens off the bottom of a phone's screen when the phone has a perfectly good picker of its own.
+Selects let people pick one option, or several, out of a list that's too long to show on the page, like a country, a time zone or the labels on an issue. They're also the form control teams most often rebuild from scratch, usually to make the list look like the rest of the product. That's where they go wrong. Think of a custom dropdown a screen reader reads as a plain button with no value, a form that submits nothing since the choice never reached it, or a list that opens off the bottom of a phone's screen when the phone already has a perfectly good picker.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -31,7 +31,9 @@ How agents read, operate and check a select, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/select#reference-implementation), which does its part of every rule in the [checklist](/docs/components/select#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Select with the same API in each, apart from a few names in React, Solid and Angular, which [Type-safe](/docs/components/select/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/select/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/select#reference-implementation). It does its part of every rule in the [checklist](/docs/components/select#checklist), so you can open the examples as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Select with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/select/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/select/ax#deterministic).
 
 The Select builds on the [Popover](/docs/components/popover) for where its panel opens, how it flips and how it closes, and on the [Field](/docs/components/field) for its label, hint and error. Most of the examples turn off the native picker, so you'll see the panel and the tags on a phone too.
 
@@ -58,9 +60,11 @@ The Select builds on the [Popover](/docs/components/popover) for where its panel
 
 Here's every rule in one place, along with where it comes from and how to check it. A select meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Select itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Select in a Dialog: the Select keeps `Escape` to its panel, as long as you render it inside the Dialog.
+The scope says who meets a rule. **Component** rules are met by the Select, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Select in a Dialog: the Select keeps `Escape` to its panel, as long as you render it inside the Dialog.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from **HTML**, **WAI-ARIA** and the **APG**. The rest are **Open Components** rules, which are our own, like not picking a first option nobody looked at. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**.
+
+The rest are our own **Open Components** rules, like not picking a first option nobody looked at. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
 
 You'll find the rules for each layer on its page:
 
@@ -71,11 +75,11 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: the keyboard model, focus staying on the control, and the native `<select>` doing the form's work. It announces through the Button's `announce.ts`, so copy that from the [Button](/docs/components/button#reference-implementation) too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying on the control, and the native `<select>` doing the form's work. It announces through the Button's `announce.ts`, so copy that from the [Button](/docs/components/button#reference-implementation) too.
 
-The panel, the options, the tags and the styles they share are in files of their own, since the [Combobox](/docs/components/combobox) draws them with the same code: `SelectPanel.vue` draws the panel, `SelectTags.vue` the tags, `listbox.ts` holds the list's types, how the keys walk it and where the panel goes, and `select.css` styles all of them, along with the field. Copy them along with `Select.vue`.
+The panel, the options, the tags and the styles they share are in separate files, since the [Combobox](/docs/components/combobox) draws them with the same code. `SelectPanel.vue` draws the panel and `SelectTags.vue` the tags. `listbox.ts` holds the list's types, how the keys walk it and where the panel goes, and `select.css` styles all of them, along with the field. Copy them along with `Select.vue`.
 
-The tests are in `Select.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. The tests stand in for what jsdom lacks, which [Unit tests](/docs/components/select/ax#unit-tests) explains, and they also mount the Field and the Dialog.
+The tests are in `Select.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. The tests stand in for what jsdom lacks, as [Unit tests](/docs/components/select/ax#unit-tests) explains. They also mount the Field and the Dialog.
 
 ::code-collapse
 :::code-group
