@@ -31,7 +31,7 @@ How agents read, build and check a spinner, from the text around it to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/spinner#reference-implementation), which does its part of every rule in the [checklist](/docs/components/spinner#checklist), and is the same one the [Button](/docs/components/button/ux#loading) shows while it's loading. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Spinner with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/spinner/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/spinner#reference-implementation). It does its part of every rule in the [checklist](/docs/components/spinner#checklist), and it's the same one the [Button](/docs/components/button/ux#loading) shows while it's loading. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Spinner with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/spinner/ax#deterministic).
 
 | Aspect   | Spinner                                                                                       |
 | -------- | --------------------------------------------------------------------------------------------- |
@@ -49,9 +49,11 @@ Every example on this page runs on our [reference implementation](/docs/componen
 
 Here's every rule in one place, along with where it comes from and how to check it. A spinner meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Spinner itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens and components that show it, like saying what's loading, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Spinner takes the color of the text around it, as long as that text passes.
+The scope says who meets a rule. **Component** rules are met by the Spinner, so they're the ones to check when you build or review one. **Usage** rules are met by the screens and components that show it, like saying what's loading, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Spinner takes the color of the text around it, as long as that text passes.
 
-The basis says where a rule comes from. A few rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them. The rest are **Open Components** rules, which are our own, like showing one spinner per wait. Where a rule goes further than WCAG asks at level AA, its basis says so: the reduced-motion rule comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**, like announcing how a wait went, which WCAG only asks for when there's a message to announce.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and a few rules rest on it and name the success criteria behind them. The rest are our own **Open Components** rules, like showing one spinner per wait.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. The reduced-motion rule comes from level **AAA**. A rule that asks for more than its criterion says **beyond**, like announcing how a wait went. WCAG only asks for that when there's a message to announce.
 
 You'll find the rules for each layer on its page:
 
@@ -62,7 +64,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, powers every example on it and is what the [Button](/docs/components/button#reference-implementation) shows while it's loading. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: hidden from assistive technologies, drawn in `currentColor`, `1em` by default and pulsing with reduced motion.
+Our Vue 3 reference implementation does its part of every rule on this page, powers every example on it and is what the [Button](/docs/components/button#reference-implementation) shows while it's loading. You can copy it into your design system and change how it looks. Keep how it behaves: hidden from assistive technologies, drawn in `currentColor`, `1em` by default and pulsing with reduced motion.
 
 The tests are in `Spinner.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue` and `@testing-library/jest-dom`.
 

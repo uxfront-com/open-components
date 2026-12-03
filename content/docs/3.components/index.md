@@ -11,7 +11,7 @@ Open Components is an open standard for UI components, and this page lists the g
 
 Every component has an Overview, with its At a glance table, its checklist and a tested reference implementation, then a page per layer. The User Interface (UI) is how it looks, the User Experience (UX) is how it behaves for every person and input, the Developer Experience (DX) is how developers use it, and the Agentic Experience (AX) is how agents read, build and check it.
 
-If you're new here, the [Button](/docs/components/button) is the best place to start, since it sets the sizes, colors and states the other components share. The [Roadmap](/docs/getting-started/roadmap) lists the components we're writing next.
+If you're new here, the [Button](/docs/components/button) is the best place to start. It sets the sizes, colors and states the other components share. The [Roadmap](/docs/getting-started/roadmap) lists the components we're writing next.
 
 ## Actions and forms
 

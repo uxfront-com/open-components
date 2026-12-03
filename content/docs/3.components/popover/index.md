@@ -8,7 +8,7 @@ navigation:
   title: Overview
 ---
 
-Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link, while the rest of the page keeps working. They sit between a tooltip, which only hints, and a dialog, which takes over the page, so they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
+Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link. The rest of the page keeps working. They sit between a tooltip that only hints and a dialog that takes over the page. That's why they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -32,9 +32,11 @@ How agents read, open and check a popover, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/popover#reference-implementation), which does its part of every rule in the [checklist](/docs/components/popover#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular, which [Type-safe](/docs/components/popover/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/popover#reference-implementation). It does its part of every rule in the [checklist](/docs/components/popover#checklist), so you can open them as you read.
 
-The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer, and the [Combobox](/docs/components/combobox) builds on the ones it settles for placement and closing, as the Dropdown Menu on our [Roadmap](/docs/getting-started/roadmap) will.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular. [Type-safe](/docs/components/popover/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
+
+The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer. The [Combobox](/docs/components/combobox) builds on the ones it settles for placement and closing, and so will the Dropdown Menu on our [Roadmap](/docs/getting-started/roadmap).
 
 ::popover-playground
 ::
@@ -56,9 +58,11 @@ The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) an
 
 Here's every rule in one place, along with where it comes from and how to check it. A popover meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Popover itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like pointing its trigger at it with `popovertarget`, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus going back to the trigger: the Popover gives it back, as long as the trigger points at it.
+The scope says who meets a rule. **Component** rules are met by the Popover, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like pointing its trigger at it with `popovertarget`, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus going back to the trigger: the Popover gives it back, as long as the trigger points at it.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from **HTML** and **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like closing only the layer on top. Where a rule goes further than WCAG asks at level AA, its basis says so: one comes from level **AAA**, reduced motion, and a rule that asks for more than its criterion says **beyond**, like using the `popover` attribute, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML** and **WAI-ARIA**. The rest are our own **Open Components** rules, like closing only the layer on top.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. One comes from level **AAA**, reduced motion. A rule that asks for more than its criterion says **beyond**, like using the `popover` attribute. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -69,9 +73,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
 
-The tests are in `Popover.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have the Popover API yet, so the tests stand in for it, at the top of the file. They also mount the Dialog and the Tooltip, for the `Escape` tests.
+The tests are in `Popover.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have the Popover API yet. The tests stand in for it, at the top of the file. They also mount the Dialog and the Tooltip, for the `Escape` tests.
 
 ::code-collapse
 :::code-group

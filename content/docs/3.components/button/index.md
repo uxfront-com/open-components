@@ -31,7 +31,7 @@ How agents read, build and check a button, from its accessibility tree to its co
 
 ## At a glance
 
-The examples on this page run on the Button from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick, so feel free to try things out as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Button with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/button/ax#deterministic).
+The examples on this page run on the Button from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can try things out as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Button with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/button/ax#deterministic).
 
 ::inkline-example{example="button/ButtonPlayground" title="Button playground" controls :height="691"}
 ::
@@ -53,9 +53,11 @@ The examples on this page run on the Button from [Inkline](https://inkline.io), 
 
 Here's every rule in one place, along with where it comes from and how to check it. A button meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Button itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping one primary action per view, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like naming an icon-only button: the Button keeps its label as hidden text, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Button, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping one primary action per view, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like naming an icon-only button: the Button keeps its label as hidden text, as long as you give it one.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are **Open Components** rules, which are our own, like never changing a button's size between states. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44 × 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like the underline on `link` buttons, which WCAG would let you swap for a 3:1 contrast with the text around it.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are our own **Open Components** rules, like never changing a button's size between states.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44 × 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like the underline on `link` buttons. WCAG would let you swap that underline for a 3:1 contrast with the text around it.
 
 You'll find the rules for each layer on its page:
 
@@ -66,7 +68,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy and its link example. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it, and `tokens.css` goes in your theme.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy and its link example. You can copy it into your design system and change how it looks. Keep how it behaves.
+
+It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it. `tokens.css` goes in your theme.
 
 The tests are in `Button.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
