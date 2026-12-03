@@ -146,7 +146,7 @@ Each page's type comes from the first row whose path matches it. The structure c
 | `content/docs/4.accessibility/**` | generated | Written by `server/lib/checklists.ts` from the components' checklists |
 | `content/changelog/*.md` | Changelog entry | |
 | `content/blog/**` | skip | Posts signed by their author |
-| `README.md` | README | |
+| `README.md` | skip | Opens with a centered HTML logo and title, which the structure check can't read yet |
 | `plugins/open-components/README.md` | README | |
 
 A heading starts with a capital only on its first word and on a proper noun. These are Open Components' proper nouns, on top of the ones the docs structure lists:

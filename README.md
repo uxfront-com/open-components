@@ -1,13 +1,20 @@
-# Open Components
+<p align="center">
+    <a href="https://opencomponents.dev/">
+        <img src="./public/favicon.svg" alt="Open Components" width=72 height=72>
+    </a>
+</p>
 
-Open Components is the standard for perfect UI components. Its guidelines are for building UI components with a perfect user experience, developer experience and agentic experience, whether humans or AI agents write them.
-
-Open Components is part of [UXFront](https://uxfront.com), written and maintained by [@alexgrozav](https://github.com/alexgrozav).
+<h1 align="center">Open Components</h1>
 
 <p align="center">
+    Open Components is the standard for perfect UI components: guidelines for building UI components with a perfect user experience, developer experience and agentic experience, whether humans or AI agents write them.<br/><br/> Open Components is part of <a href="https://uxfront.com">UXFront</a>, written and maintained by <a href="https://github.com/alexgrozav">@alexgrozav</a>.
+    <br/>
+    <br/>
+    <br/>
     <a href="https://opencomponents.dev">
         <img src="./.github/assets/homepage.jpg" width="1009" alt="Open Components - The standard for perfect UI components" />
     </a>
+    <br/>
     <br/>
     <br/>
     <a href="https://opencomponents.dev">Homepage</a>
