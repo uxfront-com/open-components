@@ -32,7 +32,9 @@ How agents read, build and check a checkbox group, from its accessibility tree t
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox-group#checklist). You can check and uncheck them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/checkbox-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox-group#checklist). You can check and uncheck them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox-group/ax#deterministic).
 
 The Checkbox Group is a `<fieldset>` of Checkboxes, so every rule on the [Checkbox](/docs/components/checkbox#checklist) page holds for each of its boxes. This page covers what a group adds on top. Its hint and error message are separate elements, and you link them to the group by ID, like the [Input](/docs/components/input)'s.
 
@@ -59,7 +61,9 @@ Here's every rule in one place, along with where it comes from and how to check 
 
 The scope says who meets a rule. **Component** rules are met by the Checkbox Group, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing a legend that asks the question, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid group: the Checkbox Group marks its boxes invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many rules rest on it and name the success criteria behind them. A few come from **HTML** or the **APG**. The rest are our own **Open Components** rules, like stacking options in a column. Where a rule goes further than WCAG asks at level AA, its basis says so with **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many rules rest on it and name the success criteria behind them. A few come from **HTML** or the **APG**.
+
+The rest are our own **Open Components** rules, like stacking options in a column. Where a rule goes further than WCAG asks at level AA, its basis says so with **beyond**.
 
 You'll find the rules for each layer on its page:
 

@@ -32,7 +32,9 @@ How agents read, build and check a checkbox, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/checkbox#checklist), so you can check and uncheck them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/checkbox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/checkbox#checklist), so you can check and uncheck them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox/ax#deterministic).
 
 The Checkbox is one box with its label. Its hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. A list of options that people check any number of is a group, with a `<fieldset>` and a `<legend>`. The [Checkbox Group](/docs/components/checkbox-group) builds one out of Checkboxes.
 

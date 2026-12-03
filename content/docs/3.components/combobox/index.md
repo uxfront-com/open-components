@@ -8,7 +8,9 @@ navigation:
   title: Overview
 ---
 
-Comboboxes let people type into a text field to narrow a long list of suggestions and pick one, like a country, a city or the people to share a file with. They're also where a text field, a popover and a list most often fall out of step. Think of a list that picks the first match when people press `Enter`, so "Fra" quietly becomes France, a screen reader that hears nothing while the list empties as people type, or a phone's keyboard that slides up over the half of the list people were about to tap.
+Comboboxes let people type into a text field to narrow a long list of suggestions and pick one, like a country, a city or the people to share a file with. They're also where a text field, a popover and a list most often fall out of step.
+
+Think of a list that picks the first match when people press `Enter`, so "Fra" quietly becomes France, a screen reader that hears nothing while the list empties as people type, or a phone's keyboard that slides up over the half of the list people were about to tap.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -64,7 +66,9 @@ Here's every rule in one place, along with where it comes from and how to check 
 
 The scope says who meets a rule. **Component** rules are met by the Combobox, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Combobox in a Dialog: the Combobox keeps `Escape` to itself, as long as you render it inside the Dialog.
 
-The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like never picking an option people didn't choose. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**.
+
+The rest are our own **Open Components** rules, like never picking an option people didn't choose. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
 
 You'll find the rules for each layer on its page:
 

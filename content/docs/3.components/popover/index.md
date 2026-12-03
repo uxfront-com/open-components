@@ -8,7 +8,9 @@ navigation:
   title: Overview
 ---
 
-Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link. The rest of the page keeps working. They sit between a tooltip that only hints and a dialog that takes over the page. That's why they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
+Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link. The rest of the page keeps working.
+
+They sit between a tooltip that only hints and a dialog that takes over the page. That's why they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
 
 This page walks you through building one the right way. We'll look at:
 

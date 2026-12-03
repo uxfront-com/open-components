@@ -34,7 +34,9 @@ How agents read, build and check a tag, from its accessibility tree to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag#checklist), so you can tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tag#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag#checklist), so you can tab through them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic).
 
 A tag says what something is about, like a topic, a category or a value someone picked, and people can remove it or follow it to a page about it. That's where it ends and the Badge, on our [Roadmap](/docs/getting-started/roadmap), begins: a badge marks a status or a count, like "New" or "3", and nobody acts on it. A tag looks like the [Select](/docs/components/select)'s tags, size for size, and its remove button and its link work like the [Button](/docs/components/button)'s.
 

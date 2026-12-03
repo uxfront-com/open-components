@@ -7,7 +7,9 @@ navigation:
   title: Overview
 ---
 
-Selects let people pick one option, or several, out of a list that's too long to show on the page, like a country, a time zone or the labels on an issue. They're also the form control teams most often rebuild from scratch, usually to make the list look like the rest of the product. That's where they go wrong. Think of a custom dropdown a screen reader reads as a plain button with no value, a form that submits nothing since the choice never reached it, or a list that opens off the bottom of a phone's screen when the phone already has a perfectly good picker.
+Selects let people pick one option, or several, out of a list that's too long to show on the page, like a country, a time zone or the labels on an issue.
+
+They're also the form control teams most often rebuild from scratch, usually to make the list look like the rest of the product. That's where they go wrong. Think of a custom dropdown a screen reader reads as a plain button with no value, a form that submits nothing since the choice never reached it, or a list that opens off the bottom of a phone's screen when the phone already has a perfectly good picker.
 
 This page walks you through building one the right way. We'll look at:
 

@@ -12,8 +12,8 @@ Textareas are where people write more than a line, and they're often built as an
 
 ## New
 
-- The Textarea has the Input's sizes, padding and states, so the two line up in a form, and a textarea of one row is exactly as tall as an input.
+- The Textarea has the Input's sizes, padding and states, so the two line up in a form. A textarea of one row is exactly as tall as an input.
 - Its height starts at `rows` and never goes below it. People resize it on the block axis, or it grows with its text, up to `maxRows`.
 - Its count lets people type and paste past a limit, says by how much, and is announced to screen readers once they pause, rather than on every keystroke.
-- `Enter` always starts a new line, and its checklist covers how forms use it too, like stating a limit in the hint and never making `Enter` send a message.
+- `Enter` always starts a new line. Its checklist covers how forms use it too, like stating a limit in the hint and never making `Enter` send a message.
 - It comes with its own contract, live examples and a tested reference implementation.

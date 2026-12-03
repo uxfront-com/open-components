@@ -34,7 +34,9 @@ How agents read, build and check a tag group, from its accessibility tree to its
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag-group#checklist), so you can tab through them and remove a few tags as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tag-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag-group#checklist), so you can tab through them and remove a few tags as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag-group/ax#deterministic).
 
 A tag group is a named list of [Tags](/docs/components/tag). It only owns what sits between them: the list that names and counts them, the space between them, where focus goes when one is removed, what screen readers hear about it and what shows once none are left. Each tag is the shipped Tag, unchanged, so its look, its link and its remove button work exactly as the Tag page says.
 
