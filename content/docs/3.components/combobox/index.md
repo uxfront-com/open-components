@@ -32,9 +32,11 @@ How agents read, operate and check a combobox, from its accessibility tree to it
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/combobox#reference-implementation), which does its part of every rule in the [checklist](/docs/components/combobox#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Combobox with the same API in each, apart from a few names in React, Solid and Angular, which [Type-safe](/docs/components/combobox/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/combobox/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/combobox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/combobox#checklist), so you can open the examples as you read.
 
-The Combobox builds on the [Select](/docs/components/select) for its panel, its options, its groups, its tags and the tokens that style them, on the [Popover](/docs/components/popover) for where the panel opens and how it flips, on the [Input](/docs/components/input) for how the text field looks and on the [Field](/docs/components/field) for its label, hint and error. It's a component of its own, rather than a mode of the Select, since typing changes what `Space`, letters, `Home` and `End` do, brings up the on-screen keyboard and can produce a value that isn't an option.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Combobox with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/combobox/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/combobox/ax#deterministic).
+
+The Combobox builds on the [Select](/docs/components/select) for its panel, its options, its groups, its tags and the tokens that style them. It builds on the [Popover](/docs/components/popover) for where the panel opens and how it flips, on the [Input](/docs/components/input) for how the text field looks and on the [Field](/docs/components/field) for its label, hint and error. It's a separate component, not a mode of the Select, since typing changes what `Space`, letters, `Home` and `End` do. Typing also brings up the on-screen keyboard and can produce a value that isn't an option.
 
 ::combobox-playground
 ::
@@ -60,9 +62,9 @@ The Combobox builds on the [Select](/docs/components/select) for its panel, its 
 
 Here's every rule in one place, along with where it comes from and how to check it. A combobox meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Combobox itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Combobox in a Dialog: the Combobox keeps `Escape` to itself, as long as you render it inside the Dialog.
+The scope says who meets a rule. **Component** rules are met by the Combobox, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Combobox in a Dialog: the Combobox keeps `Escape` to itself, as long as you render it inside the Dialog.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from **HTML**, **WAI-ARIA** and the **APG**. The rest are **Open Components** rules, which are our own, like never picking an option people didn't choose. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like never picking an option people didn't choose. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
 
 You'll find the rules for each layer on its page:
 
@@ -73,11 +75,11 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: the keyboard model, focus staying in the text, nothing picked while people type and the native `<select>` doing the form's work.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying in the text, nothing picked while people type and the native `<select>` doing the form's work.
 
-It draws its panel, options and tags with the Select's own files, `SelectPanel.vue`, `SelectTags.vue`, `listbox.ts` and `select.css`, so copy those from the [Select](/docs/components/select#reference-implementation) too, along with the Button's `announce.ts`, which it announces through. That's why one class restyles both components, and why fixing the panel once fixes it in both.
+It draws its panel, options and tags with the Select's own files: `SelectPanel.vue`, `SelectTags.vue`, `listbox.ts` and `select.css`. Copy those from the [Select](/docs/components/select#reference-implementation) too, along with the Button's `announce.ts`, which the Combobox announces through. Since the two share those files, one class restyles both components, and fixing the panel once fixes it in both.
 
-The tests are in `Combobox.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. The tests stand in for what jsdom lacks, which [Unit tests](/docs/components/combobox/ax#unit-tests) explains, and they also mount the Field and the Dialog.
+The tests are in `Combobox.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. The tests stand in for what jsdom lacks, as [Unit tests](/docs/components/combobox/ax#unit-tests) explains. They also mount the Field and the Dialog.
 
 ::code-collapse
 :::code-group
@@ -2156,8 +2158,8 @@ describe("Combobox", () => {
 - [Understanding SC 1.4.10: Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), for fitting a 320px screen
 - [GOV.UK accessible-autocomplete](https://github.com/alphagov/accessible-autocomplete), for waiting 1400ms after typing before announcing the results, and for saying when there are none
 - [React Aria: ComboBox](https://react-aria.adobe.com/ComboBox) and [useFilter](https://react-aria.adobe.com/useFilter), for `allowsCustomValue`, opening on input rather than on focus, `multiple` on the combobox, and matching any part of a label, ignoring case and accents
-- [Ark UI: Combobox](https://ark-ui.com/docs/components/combobox) and [Tags Input](https://ark-ui.com/docs/components/tags-input), for the name `allowCustomValue`, `multiple` on the combobox, and a Tags Input of its own, with tags people can edit
+- [Ark UI: Combobox](https://ark-ui.com/docs/components/combobox) and [Tags Input](https://ark-ui.com/docs/components/tags-input), for the name `allowCustomValue`, `multiple` on the combobox, and a separate Tags Input, with tags people can edit
 - [Material UI: Autocomplete](https://mui.com/material-ui/react-autocomplete/), for `freeSolo` and the "Creatable" pattern, a last option like 'Add "YOUR SEARCH"'
 - [Base UI: Combobox](https://base-ui.com/react/components/combobox), for several values shown as chips in the field
-- [Mantine: TagsInput](https://mantine.dev/core/tags-input/), for a Tags Input that's a component of its own, which splits values on a comma and on paste
+- [Mantine: TagsInput](https://mantine.dev/core/tags-input/), for a separate Tags Input component that splits values on a comma and on paste
 - [Fluent UI: Combobox](https://storybooks.fluentui.dev/react/?path=/docs/components-combobox--docs), for `freeform`, another name for keeping typed text
