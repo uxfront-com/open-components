@@ -8,7 +8,9 @@ navigation:
   title: Overview
 ---
 
-Tag groups hold the tags that belong together, like an issue's labels, a post's topics or the filters on a search, and lay them out in rows that people can scan, follow and clear one by one. The tags themselves are the easy part, since the [Tag](/docs/components/tag) settles how each one looks and works. What goes wrong is what happens between them. Think of a row of labels that a screen reader reads as loose words, with no sign of how many there are, a thumb that lands on the tag in the row below, or a remove button that takes focus with it when its tag goes, so keyboard users find themselves back at the top of the page.
+Tag groups hold the tags that belong together, like an issue's labels, a post's topics or the filters on a search. They lay them out in rows that people can scan, follow and clear one by one.
+
+The tags are the easy part, since the [Tag](/docs/components/tag) settles how each one looks and works. What goes wrong is what happens between them. Think of a row of labels that a screen reader reads as loose words, with no sign of how many there are, a thumb that lands on the tag in the row below, or a remove button that takes focus with it when its tag goes. Keyboard users then find themselves back at the top of the page.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -32,9 +34,11 @@ How agents read, build and check a tag group, from its accessibility tree to its
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/tag-group#checklist), so feel free to tab through them and remove a few tags as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tag-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag-group#checklist), so you can tab through them and remove a few tags as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag-group/ax#deterministic).
 
-A tag group is a named list of [Tags](/docs/components/tag), and it only owns what sits between them: the list that names and counts them, the space between them, where focus goes when one is removed, what screen readers hear about it and what shows once none are left. Each tag is the shipped Tag, unchanged, so its look, its link and its remove button work exactly as the Tag page says. Nobody selects a tag in a group. A filter that turns on and off is a [toggle button](/docs/components/button/ux#toggle-buttons), and picking from a set is a [Checkbox Group](/docs/components/checkbox-group).
+A tag group is a named list of [Tags](/docs/components/tag). It only owns what sits between them: the list that names and counts them, the space between them, where focus goes when one is removed, what screen readers hear about it and what shows once none are left. Each tag is the shipped Tag, unchanged, so its look, its link and its remove button work exactly as the Tag page says.
+
+Nobody selects a tag in a group. A filter that turns on and off is a [toggle button](/docs/components/button/ux#toggle-buttons), and picking from a set is a [Checkbox Group](/docs/components/checkbox-group).
 
 ::tag-group-playground
 ::
@@ -54,9 +58,11 @@ A tag group is a named list of [Tags](/docs/components/tag), and it only owns wh
 
 Here's every rule in one place, along with where it comes from and how to check it. A tag group meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it. Its tags meet the [Tag's rules](/docs/components/tag#checklist) too, since each one is a Tag.
 
-The scope says who meets a rule. **Component** rules are met by the Tag Group itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping a group short, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like the list's name: the Tag Group puts it on the list, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Tag Group, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping a group short, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like the list's name: the Tag Group puts it on the list, as long as you give it one.
 
-The basis says where a rule comes from. Eight of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them. The rest are **Open Components** rules, which are our own, like keeping a group free of selection. Where a rule goes further than WCAG asks at level AA, its basis says so: `tag-group/row-gap` names level **AAA** for 44px on touch screens, and a rule that asks for more than its criterion says **beyond**, like naming the list, where WCAG would accept a list with no name.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and eight of the rules rest on it and name the success criteria behind them. The rest are our own **Open Components** rules, like keeping a group free of selection.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. `tag-group/row-gap` names level **AAA** for 44px on touch screens. A rule that asks for more than its criterion says **beyond**, like naming the list. WCAG would accept a list with no name.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +73,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: the named list, the tab stops and where focus goes after a removal. It renders the [Tag](/docs/components/tag#reference-implementation)'s reference implementation and announces through the Button's `announce.ts`, so copy those too, from the Tag and the [Button](/docs/components/button#reference-implementation), along with the Button's `tokens.css`.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the named list, the tab stops and where focus goes after a removal.
+
+It renders the [Tag](/docs/components/tag#reference-implementation)'s reference implementation and announces through the Button's `announce.ts`. Copy those too, from the Tag and the [Button](/docs/components/button#reference-implementation), along with the Button's `tokens.css`.
 
 The tests are in `TagGroup.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -823,17 +831,17 @@ describe("TagGroup", () => {
 
 - [HTML Standard: the ul element](https://html.spec.whatwg.org/multipage/grouping-content.html#the-ul-element) and [the li element](https://html.spec.whatwg.org/multipage/grouping-content.html#the-li-element), for a group of tags marked up as a list
 - [WAI-ARIA 1.2: list](https://www.w3.org/TR/wai-aria-1.2/#list) and [aria-labelledby](https://www.w3.org/TR/wai-aria-1.2/#aria-labelledby), for a named list and its count
-- [WAI-ARIA Authoring Practices Guide: Grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/), for layout grids that group interactive elements behind one tab stop, which we chose not to use
+- [WAI-ARIA Authoring Practices Guide: Grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/), for layout grids that group interactive elements behind one tab stop, a pattern we chose not to use
 - [Scott O'Hara: "Fixing" Lists](https://www.scottohara.me/blog/2019/01/12/lists-and-safari.html), for Safari dropping a list's role when its bullets are removed, and `role="list"` to keep it
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/)
 - [Understanding SC 1.3.1: Info and Relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html), for tags that belong together marked up as a list
-- [Understanding SC 1.4.10: Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), for tags that wrap rather than scroll sideways
+- [Understanding SC 1.4.10: Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), for tags that wrap instead of scrolling sideways
 - [Understanding SC 2.5.8: Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [SC 2.5.5: Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html), for rows far enough apart that the tags' hit areas never cover each other
 - [Understanding SC 2.1.1: Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) and [SC 2.4.3: Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html), for reaching every tag and keeping focus in place when one is removed
 - [Understanding SC 4.1.3: Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), for announcing a removal through a live region
 - [Understanding SC 1.4.3: Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), for the empty state's text, and [SC 1.4.11: Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), for the focus ring on it and on the list
 - [Understanding SC 2.4.7: Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), for the focus ring on the empty state and the list after a removal
-- [Understanding SC 1.4.4: Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and [SC 1.4.12: Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html), for rows that grow with the text and wrap rather than overflow
+- [Understanding SC 1.4.4: Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and [SC 1.4.12: Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html), for rows that grow with the text and wrap instead of overflowing
 - [Understanding SC 2.3.3: Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), for a removal animation that only runs for people who haven't asked for less motion
 - [Understanding SC 4.1.2: Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html), for a list and its tags that agents and assistive technologies find by role and name
 - [React Aria: TagGroup](https://react-aria.adobe.com/TagGroup), for a tag group's name, its selection, its removal and its empty state, and [its source](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/tag/useTagGroup.ts), for the `grid` role it renders, with `Backspace` and `Delete` to remove a tag
