@@ -2,7 +2,7 @@
 
 Open Components is a standard for UI components, with guidelines for their user experience (UX), developer experience (DX) and agentic experience (AX). This repository holds the standard, as markdown in `content/docs/`, and the static Nuxt site that publishes it at https://opencomponents.dev, along with the MCP server at https://mcp.opencomponents.dev/mcp (`mcp/`) and the agent plugin (`plugins/open-components/`).
 
-Most changes here are to the guidelines themselves, so how they read matters as much as what they say. [Writing the docs](#writing-the-docs) covers the voice, style and format. [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) explains how every part of the site works, so read the section on the part you're changing.
+Most changes here are to the guidelines themselves, so how they read matters as much as what they say. [Writing the docs](#writing-the-docs) covers what the UXFront docs structure leaves to this repository. [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) explains how every part of the site works, so read the section on the part you're changing.
 
 Before you plan, build or write docs here, read the [UXFront vision](https://raw.githubusercontent.com/uxfront-com/.github/main/VISION.md). It says how Open Components, Unframework, Styleframe and Inkline connect, what each layer owns and what each docs site keeps, so you'll know whether a change belongs in the standard or in another project, and when to link rather than repeat.
 
@@ -128,58 +128,105 @@ A merge to `main` deploys production through Cloudflare Workers Builds: the stat
 
 ## Writing the docs
 
-The [Button](./content/docs/3.components/button/index.md) page, split into an Overview and a page per part in `3.components/button/`, is the model for every page, so read the sections you're about to mirror before you write. It's long, about 35,000 tokens, so read it a section at a time.
+Every page here follows the UXFront [docs structure](https://github.com/uxfront-com/.github/blob/main/DOCS.md), the same as the Unframework, Styleframe and Inkline sites. It gives each page type its outline, so it says how a page opens, which sections it has and what they're called. This section adds only what's Open Components' own: which type each page is, the headings the code reads and how a component page is built.
 
-### Voice
+The [Button](./content/docs/3.components/button/index.md) is the model for every component page. Its overview page and its four layer pages are in `3.components/button/`. Read the sections you're about to mirror before you write. The Button is long, about 35,000 tokens, so read it a section at a time.
 
-Write the way a senior colleague would walk you through it: warm, plain and sure of the facts, never a spec or a sales pitch.
+### Page types
 
-- Talk to the reader as "you", and about the project as "we" and "our".
-- Explain why, every time. A recommendation comes with its reason, and the reason can go in the next sentence. About half the time, it reads better that way. A sentence that carries two reasons is hard to follow, so give the second one a sentence too:
+Each page's type comes from the first row whose path matches it. The structure check reads this table, and the docs structure gives each type's outline:
 
-  > Keyboard users can't hover, so the tooltip opens the moment its trigger gets focus, without the delay a pointer gets. It closes again when focus moves on. That's why the trigger has to be focusable, like a Button or a link.
+| Path | Page type | Note |
+| --- | --- | --- |
+| `content/docs/1.getting-started/1.introduction.md` | Introduction | |
+| `content/docs/1.getting-started/*.md` | Reference | The Roadmap, the MCP server and the agent plugin |
+| `content/docs/2.foundations/*.md` | Concept | |
+| `content/docs/3.components/index.md` | Index | |
+| `content/docs/3.components/**` | product:Component | [Component pages](#component-pages) |
+| `content/docs/4.accessibility/**` | generated | Written by `server/lib/checklists.ts` from the components' checklists |
+| `content/changelog/*.md` | Changelog entry | |
+| `content/blog/**` | skip | Posts signed by their author |
+| `README.md` | README | |
+| `plugins/open-components/README.md` | README | |
 
-- Join a reason to its claim with "so" or "since". Leave out "because", so every page gives its reasons the same way.
+A heading starts with a capital only on its first word and on a proper noun. These are Open Components' proper nouns, on top of the ones the docs structure lists:
 
-- Ground it in what people experience. Screen readers announce, voice control users say "click Save", and keyboard users lose their place. Open a page with what the component does for people, then "Think of…" and three concrete ways it goes wrong.
-- Outside the checklist, leave "must" to the rules. "We recommend…" is for the values we chose. "You can" offers an option, and "Keep in mind that…" names a limit. Anything else is a plain instruction with its reason. Leave out softeners like "Try to keep…", "It's best to…" and "You'll want to…". They make an instruction sound optional and don't say why.
-- Keep the standard apart from our implementation. Rules live in the checklist, and the values we chose, like a 2px focus offset, are "what we recommend". The reference implementation "does its part of every rule", but never "meets every rule", since it can't meet usage rules on its own.
-- Keep the prose framework-agnostic. No `defineProps`, `v-if` or `$el`, and events "fire" rather than "emit". Only mention Vue where the reference implementation's code is shown.
-- Say things plainly. Sentences that sound wise but say little read as machine-written, so cut them:
+| Proper noun |
+| --- |
+| Button |
+| Card |
+| Checkbox |
+| Checkbox Group |
+| Combobox |
+| Dialog |
+| Field |
+| Input |
+| Popover |
+| Radio Group |
+| Select |
+| Spinner |
+| Switch |
+| Tag |
+| Tag Group |
+| Tags Input |
+| Textarea |
+| Tooltip |
+| Escape |
+| Claude Code |
+| Codex |
+| GitHub Copilot |
+| VS Code |
+| Cursor |
+| Kiro |
+| Hermes Agent |
+| OpenClaw |
+| OpenHands |
 
-  | Instead of                                                     | Write                                                                    |
-  | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-  | In a way, semantics are the agent's API.                       | A real button has a role, a name and states, so an agent can find it.    |
-  | `Input.test.ts` holds its tests.                               | The tests are in `Input.test.ts`.                                        |
-  | …along with a contract they can hold the code to.              | …and on a contract they can check the code against.                      |
-  | Every state is designed.                                       | Each state has a look of its own.                                        |
+The code reads these headings by their text, so they keep it, capitals included. The four layers' names are the titles of a component's layer pages, and headings on its whole page. Rename one only together with the file that reads it:
 
-- Only make claims that are true, and give the number and its source: "at least 24 × 24px ([WCAG 2.5.8](…))", not "large enough".
+| Kept heading | Read by |
+| --- | --- |
+| UI Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| UX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| DX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| AX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| Checklist | `server/lib/contract.ts:55` and `mcp/lib/standard.ts:220` |
+| Described | `server/lib/contract.ts:12` |
+| Prompts | `mcp/lib/prompts.test.ts:68` |
+| Reference implementation | `mcp/lib/standard.ts:258` and `scripts/check-mcp.mjs:472` |
+| FAQ | `server/lib/raw.ts:112` |
+| Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:128` |
+| User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:472` |
+| User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:472` |
+| Developer Experience (DX) | `mcp/lib/pages.test.ts:96` and `plugins/open-components/skills/build-component/SKILL.md:27` |
+| Agentic Experience (AX) | `mcp/lib/pages.test.ts:97` |
 
-### Style
+### Wording the standard
 
-- Use American spelling in prose, like color, behavior, recognize and summarize. Code keeps its own: `color`, `forced-colors`.
-- Leave out the Oxford comma: "React, Vue, Svelte, Angular, Solid, Astro and Vanilla".
-- Use contractions, like it's, don't, you'll and we'd.
-- Don't use em dashes, semicolons or exclamation marks in prose. A comma, a colon or a new sentence does the job. The one exception is the `**Part** — description` items in an Anatomy list.
-- Write "like", "such as" or "for example" rather than "e.g.", "i.e." or "etc.", and leave out filler like "simply", "easily", "seamless", "robust", "leverage" and "ensure".
+A few words carry a distinction the standard makes on purpose, so keep them the same on every page:
+
 - Write "the Button" for our component and its page, and "a button" for buttons in general.
-- Use code formatting for props and values (`variant="link"`), elements (`<button>`), attributes, keys (`Enter`, `Space`), CSS, tokens, rule IDs (`button/keep-focus`) and file names. Put interface text in quotes: "Save changes".
-- Write "…" as one character, sizes as "24 × 24px", ratios as "4.5:1" and percentages as "8%".
+- Keep the standard apart from our implementation. Rules live in the checklist, and "must" stays there. The values we chose, like a 2px focus offset, are "what we recommend". The reference implementation "does its part of every rule", but never "meets every rule", since it can't meet usage rules alone.
+- Keep the prose framework-agnostic. No `defineProps`, `v-if` or `$el`, and events "fire". Mention Vue only where the reference implementation's code is shown.
 - Cite WCAG right after the claim, linking its Understanding page: `([WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html))`, or `([WCAG 1.3.2](…), [2.4.3](…))` for more than one. Name the APG, the HTML Standard and other design systems in the text, and list everything you drew on under `## Sources`, with what you took from it.
-- Write headings in sentence case, apart from the layers' names, like "User Experience (UX)". Guidance headings are imperatives, like "Name every button" or "Don't submit forms by accident".
+- Use code formatting for rule IDs, like `button/keep-focus`, and for tokens, like `--button--icon--size`.
 
-### Format
+Some parts of a page are read by code, so a change to their wording is a change to the standard or to a check, never a voice edit:
 
-- Keep paragraphs to two to four sentences.
-- Give every list an intro sentence ending in a colon. List items are full sentences with periods, while table cells are fragments without them.
-- Put long code in a code block rather than inline, like commands, config and anything that would wrap. Each command gets a block of its own.
-- Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
-- Write the same API in every framework, in each one's idiom: React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet, Astro a named slot, and Angular puts the component on the native element (`<button appButton>`). Vanilla writes out the markup from the DOM contract.
+- The checklist tables are the standard. The contract at `/raw/<path>.yaml` and the pages in `content/docs/4.accessibility/` are built from them.
+- Code blocks show `app/reference/<component>/` exactly, and `pnpm check-reference` compares them. The YAML under `### Described` is the contract, and the prompts under `### Prompts` are mirrored in `mcp/lib/prompts.ts` and the plugin's skills.
+- Component lines, like `::framework-switcher`, `:::card{...}` and `:::accordion-item{label="..."}`, are read by the site and the MCP server. An accordion item's `label` is an FAQ question.
+- The `**Part** — description` items in an Anatomy list keep their dash. It's the one em dash the docs allow.
+
+### Examples
+
+Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
+
+Write the same API in every framework, in each one's idiom. React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet and Astro a named slot. Angular puts the component on the native element (`<button appButton>`), and Vanilla writes out the markup from the DOM contract.
 
 ### Component pages
 
-Every component page follows the Button's outline, with the same headings, so readers, agents and the plugin's skills find the same thing in the same place:
+A component page is a page type only Open Components has. Every one follows the Button's outline, with the same headings, so readers, agents and the plugin's skills find the same thing in the same place:
 
 ```md
 ---
@@ -222,4 +269,4 @@ Write checklist rows like this:
 
 ### Changelog entries
 
-Write them like the docs, with a couple of sentences on what's new and why it matters, then a few short points under `## New`, `## Improved` or `## Fixed`. Leave the details to the page the entry links to. [`content/changelog/input.md`](./content/changelog/input.md) is a good model, and [The changelog](./.github/CONTRIBUTING.md#the-changelog) has the frontmatter.
+A changelog entry follows the Changelog entry outline in the docs structure, and [`content/changelog/input.md`](./content/changelog/input.md) is its model. Leave the details to the page the entry links to. [The changelog](./.github/CONTRIBUTING.md#the-changelog) has the frontmatter.
