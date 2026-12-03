@@ -31,7 +31,9 @@ How agents read, operate and check a select, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/select#reference-implementation). It does its part of every rule in the [checklist](/docs/components/select#checklist), so you can open the examples as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Select with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/select/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/select/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/select#reference-implementation). It does its part of every rule in the [checklist](/docs/components/select#checklist), so you can open the examples as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Select with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/select/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/select/ax#deterministic).
 
 The Select builds on the [Popover](/docs/components/popover) for where its panel opens, how it flips and how it closes, and on the [Field](/docs/components/field) for its label, hint and error. Most of the examples turn off the native picker, so you'll see the panel and the tags on a phone too.
 
@@ -60,7 +62,9 @@ Here's every rule in one place, along with where it comes from and how to check 
 
 The scope says who meets a rule. **Component** rules are met by the Select, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving it a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like a Select in a Dialog: the Select keeps `Escape` to its panel, as long as you render it inside the Dialog.
 
-The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like not picking a first option nobody looked at. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML**, **WAI-ARIA** and the **APG**.
+
+The rest are our own **Open Components** rules, like not picking a first option nobody looked at. Where a rule goes further than WCAG asks at level AA, its basis says so: reduced motion comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**.
 
 You'll find the rules for each layer on its page:
 
