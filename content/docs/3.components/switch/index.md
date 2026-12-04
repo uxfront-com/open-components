@@ -31,13 +31,15 @@ How agents read, build and check a switch, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation). It does its part of every rule in the [checklist](/docs/components/switch#checklist), so you can flip them as you read.
+The examples on this page run on the Switch from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can flip them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
 
-The Switch is the control you flip. Its label, hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
+The Switch is the control you flip. Its label, hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. The [Field](/docs/components/field) puts them together for you.
 
-::switch-playground
+The code under each example links them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way. Inkline's examples put the label text and the control in one `<label>` instead, apart from the one under [Label every switch](/docs/components/switch/ux#label-every-switch).
+
+::inkline-example{example="switch/SwitchPlayground" title="Switch playground" controls :height="510"}
 ::
 
 | Aspect   | Switch                                                                                          |
@@ -70,7 +72,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Switch.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
