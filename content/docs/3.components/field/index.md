@@ -1,11 +1,16 @@
 ---
 title: Field
 description: How to build a field that labels, describes and explains the errors of any form control, works for everyone, feels familiar to every developer and can be checked by your agents.
+seo:
+  title: "Accessible Field - Guidelines"
+  description: "How to build a field that labels, describes and explains the errors of any form control, works for everyone and can be checked by your agents."
 navigation:
   title: Overview
 ---
 
-A field is what turns a form control into a question people can answer. Its label says what to fill in, its hint how, and its error message what went wrong and how to fix it. Each of them is an element of its own, linked to the control by ID, which is why they so often come apart. Think of a label that does nothing when you click it, a hint that screen readers never read because nothing points to it, or an error in red that no one hears about, since its control was never marked invalid.
+A field is what turns a form control into a question people can answer. Its label says what to fill in, its hint how, and its error message what went wrong and how to fix it.
+
+Each of them is a separate element, linked to the control by ID. That's why they so often come apart. Think of a label that does nothing when you click it, a hint that screen readers never read since nothing points to it, or an error in red that no one hears about, since its control was never marked invalid.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +34,11 @@ How agents read, fill in and check a field, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/field#reference-implementation), which does its part of every rule in the [checklist](/docs/components/field#checklist), so feel free to fill them in as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/field/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/field#reference-implementation). It does its part of every rule in the [checklist](/docs/components/field#checklist). You can fill them in as you read.
 
-The Field holds one control: an [Input](/docs/components/input), a [Textarea](/docs/components/textarea), a [Checkbox](/docs/components/checkbox), a [Switch](/docs/components/switch), a [Checkbox Group](/docs/components/checkbox-group) or a [Radio Group](/docs/components/radio-group). It renders the label, hint and error message around it, gives it its `id`, and sets its `aria-describedby`, `aria-invalid`, `required` and `disabled` for you. The controls themselves don't change, so everything their own pages say still holds inside a Field.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/field/ax#deterministic).
+
+The Field holds one control: an [Input](/docs/components/input), a [Textarea](/docs/components/textarea), a [Checkbox](/docs/components/checkbox), a [Switch](/docs/components/switch), a [Checkbox Group](/docs/components/checkbox-group), a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select). It renders the label, hint and error message around it, gives it its `id`, and sets its `aria-describedby`, `aria-invalid`, `required` and `disabled` for you. The controls don't change. Everything their own pages say still holds inside a Field.
 
 ::field-playground
 ::
@@ -43,7 +50,7 @@ The Field holds one control: an [Input](/docs/components/input), a [Textarea](/d
 | Name        | Its `<label>`, linked with `for`, or a Checkbox's own label, or a group's legend                       |
 | Description | The hint, then the error, through the control's `aria-describedby`                                     |
 | States      | Required, disabled and invalid, which it sets on the control                                            |
-| Controls    | Input, Textarea, Checkbox, Switch, Checkbox Group, Radio Group and native text controls                |
+| Controls    | Input, Textarea, Checkbox, Switch, Checkbox Group, Radio Group, Select and native text controls        |
 | Sizes       | `xs`, `sm`, `md`, `lg` and `xl`, which it passes on to the control, unless it's a native one              |
 | Pattern     | None in the APG, since a native [`<label>`](https://html.spec.whatwg.org/multipage/forms.html#the-label-element) and `aria-describedby` cover it |
 | WCAG 2.2    | 1.3.1, 1.4.1, 1.4.3, 2.4.6, 3.3.1, 3.3.2, 3.3.3, 4.1.2 and 4.1.3, among others                          |
@@ -52,9 +59,9 @@ The Field holds one control: an [Input](/docs/components/input), a [Textarea](/d
 
 Here's every rule in one place, along with where it comes from and how to check it. A field meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Field itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing an error message that says how to fix what's wrong, so they're the ones to check when you review a screen. **Both** rules need the two to work together.
+The scope says who meets a rule. **Component** rules are met by the Field, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing an error message that says how to fix what's wrong, so they're the ones to check when you review a screen. **Both** rules need the two to work together.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**. The rest are **Open Components** rules, which are our own, like building every ID from what you pass rather than generating it. Where a rule asks for more than its criterion, its basis says **beyond**, like marking required and optional fields in words.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. A few come from **HTML**, and the rest are our own **Open Components** rules, like building every ID from what you pass instead of generating one. Where a rule asks for more than its criterion, its basis says **beyond**, like marking required and optional fields in words.
 
 You'll find the rules for each layer on its page:
 
@@ -65,9 +72,11 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
 
-The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it, so add a control of yours that names itself, like a toggle button group, to `kindOf()`.
+It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+
+The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it. If a control of yours names itself, like a toggle button group, add it to `kindOf()`.
 
 The tests are in `Field.test.ts`, and mount the real controls too. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -75,7 +84,8 @@ The tests are in `Field.test.ts`, and mount the real controls too. To run them, 
 :::code-group
 ```vue [Field.vue]
 <script lang="ts">
-import { Comment, Fragment, Text, cloneVNode, defineComponent, h, isVNode, onMounted, type PropType, type SlotsType, type VNode } from "vue";
+import { Comment, Fragment, Text, cloneVNode, defineComponent, h, isVNode, onMounted } from "vue";
+import type { PropType, SlotsType, VNode } from "vue";
 import Checkbox from "../checkbox/Checkbox.vue";
 import CheckboxGroup from "../checkbox-group/CheckboxGroup.vue";
 import RadioGroup from "../radio-group/RadioGroup.vue";
@@ -102,7 +112,7 @@ export interface FieldProps {
  * What the Field renders around a control depends on what it is, which it reads from
  * the control's component, so none of the controls needs to know about the Field:
  *
- * - `text`: an Input, a Textarea or a native <input>, <textarea> or <select>. The label
+ * - `text`: an Input, a Textarea, a Select, a Combobox or a native <input>, <textarea> or <select>. The label
  *   above it, the hint between them, the error after it.
  * - `checkbox`: a Checkbox, which its own <label> names. The hint and error after it.
  * - `switch`: a Switch. The label before it on the same row, the hint and error under it.
@@ -113,19 +123,31 @@ export interface FieldProps {
 export type FieldControl = "text" | "checkbox" | "switch" | "checkbox-group" | "radio-group";
 
 /** The one control in the default slot, leaving out comments and blank text. */
-function controls(nodes: VNode[] = []): VNode[] {
+function controls(nodes: Array<VNode> = []): Array<VNode> {
   return nodes.flatMap((node) => {
-    if (node.type === Fragment && Array.isArray(node.children)) return controls(node.children.filter(isVNode));
-    if (node.type === Comment || (node.type === Text && !String(node.children).trim())) return [];
+    if (node.type === Fragment && Array.isArray(node.children)) {
+      return controls(node.children.filter(isVNode));
+    }
+    if (node.type === Comment || (node.type === Text && !String(node.children).trim())) {
+      return [];
+    }
     return [node];
   });
 }
 
 function kindOf(control: VNode): FieldControl {
-  if (control.type === Checkbox) return "checkbox";
-  if (control.type === Switch) return "switch";
-  if (control.type === CheckboxGroup) return "checkbox-group";
-  if (control.type === RadioGroup) return "radio-group";
+  if (control.type === Checkbox) {
+    return "checkbox";
+  }
+  if (control.type === Switch) {
+    return "switch";
+  }
+  if (control.type === CheckboxGroup) {
+    return "checkbox-group";
+  }
+  if (control.type === RadioGroup) {
+    return "radio-group";
+  }
   return "text";
 }
 
@@ -145,16 +167,18 @@ export default defineComponent({
     size: String as PropType<FieldProps["size"]>,
   },
   slots: Object as SlotsType<{
-    /** One control: an Input, a Textarea, a Checkbox, a Switch, a Checkbox Group, a Radio Group or a native text control. */
-    default?: () => VNode[];
+    /** One control: an Input, a Textarea, a Checkbox, a Switch, a Checkbox Group, a Radio Group, a Select, a Combobox or a native text control. */
+    default?: () => Array<VNode>;
   }>,
   setup(props, { slots }) {
     // What the last render found in the slot, which the development checks read once it
     // has mounted, since calling the slot outside a render wouldn't track what it reads.
-    let found: VNode[] = [];
+    let found: Array<VNode> = [];
 
     onMounted(() => {
-      if (!import.meta.env.DEV) return;
+      if (!import.meta.env.DEV) {
+        return;
+      }
       const control = found[0];
       if (found.length !== 1 || !control) {
         console.warn(`[Field] needs exactly one control, and has ${found.length}: give each control a Field of its own.`);
@@ -176,7 +200,9 @@ export default defineComponent({
     return () => {
       found = controls(slots.default?.());
       const control = found[0];
-      if (!control) return null;
+      if (!control) {
+        return null;
+      }
       const kind = kindOf(control);
       const own = control.props ?? {};
       const size = props.size ?? own.size ?? "md";
@@ -293,7 +319,7 @@ export default defineComponent({
     margin: 0;
   }
   .field > [data-slot="hint"] {
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Radio Group's hint. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Radio Group's hint. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .field > [data-slot="error"] {
@@ -573,7 +599,9 @@ describe("Field", () => {
     expect(screen.getByRole("checkbox", { name: "I agree to the terms" })).toBeDisabled();
     expect(screen.getByRole("switch", { name: "Price alerts" })).toBeDisabled();
     expect(screen.getByRole("group", { name: "How can we contact you?" })).toBeDisabled();
-    for (const box of within(screen.getByRole("group")).getAllByRole("checkbox")) expect(box).toBeDisabled();
+    for (const box of within(screen.getByRole("group")).getAllByRole("checkbox")) {
+      expect(box).toBeDisabled();
+    }
     await user.tab();
     expect(document.body).toHaveFocus();
   });
@@ -655,7 +683,7 @@ describe("Field", () => {
 
   it("warns in development when it has no id, a label a control doesn't take, a native checkbox, or more than one control", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const warns = (props: Record<string, unknown>, ...children: ReturnType<typeof h>[]) => {
+    const warns = (props: Record<string, unknown>, ...children: Array<ReturnType<typeof h>>) => {
       warn.mockClear();
       render(Field, { props, slots: { default: () => children } });
       return warn.mock.calls.filter(([message]) => String(message).startsWith("[Field]")).map(([message]) => String(message));

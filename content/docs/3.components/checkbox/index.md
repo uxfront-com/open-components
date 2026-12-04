@@ -1,11 +1,14 @@
 ---
 title: Checkbox
 description: How to build a checkbox that people can check with a click on its label, that says what it means and when it's mixed, that forms send the way they expect, and that agents can check.
+seo:
+  title: "Accessible Checkbox - Guidelines"
+  description: "How to build a checkbox that people can check with a click on its label, that says when it's mixed, that forms send as expected and that agents can check."
 navigation:
   title: Overview
 ---
 
-Checkboxes let people say yes or no to one thing, like agreeing to the terms, or asking for a newsletter. The browser has had one built in for as long as there have been forms, but its box is hard to style, so many teams rebuild it, and that's where it goes wrong. Think of a box so small you keep missing it, a label that does nothing when you click it, or a "Select all" that screen readers announce as unchecked when half its options are checked.
+Checkboxes let people say yes or no to one thing, like agreeing to the terms, or asking for a newsletter. The browser has had one built in for as long as there have been forms. Its box is hard to style, so many teams rebuild it, and that's where it goes wrong. Think of a box so small you keep missing it, a label that does nothing when you click it, or a "Select all" that screen readers announce as unchecked when half its options are checked.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +32,11 @@ How agents read, build and check a checkbox, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox#checklist), so feel free to check and uncheck them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/checkbox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/checkbox#checklist), so you can check and uncheck them as you read.
 
-The Checkbox is one box with its label. Its hint and error message are elements of their own, which you link to it by ID, like the [Input](/docs/components/input)'s. A list of options that people check any number of is a group, with a `<fieldset>` and a `<legend>`, which the [Checkbox Group](/docs/components/checkbox-group) builds out of Checkboxes.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox/ax#deterministic).
+
+The Checkbox is one box with its label. Its hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. A list of options that people check any number of is a group, with a `<fieldset>` and a `<legend>`. The [Checkbox Group](/docs/components/checkbox-group) builds one out of Checkboxes.
 
 ::checkbox-playground
 ::
@@ -51,9 +56,11 @@ The Checkbox is one box with its label. Its hint and error message are elements 
 
 Here's every rule in one place, along with where it comes from and how to check it. A checkbox meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Checkbox itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing a label that says what checking the box means, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid checkbox: the Checkbox looks invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Checkbox, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing a label that says what checking the box means, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid checkbox: the Checkbox looks invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are **Open Components** rules, which are our own, like keeping a checkbox's label positive. Where a rule goes further than WCAG asks at level AA, its basis says so: a rule that asks for more than its criterion says **beyond**, like the 24 × 24px hit area around every box, where WCAG would also accept a smaller box with enough space around it.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are our own **Open Components** rules, like keeping a checkbox's label positive.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. A rule that asks for more than its criterion says **beyond**, like the 24 × 24px hit area around every box. WCAG would also accept a smaller box with enough space around it.
 
 You'll find the rules for each layer on its page:
 
@@ -64,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Checkbox.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -77,7 +84,7 @@ import { nextTick, onMounted, useAttrs, useTemplateRef, watchEffect } from "vue"
 export interface CheckboxProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   disabled?: boolean;
-  /** Shows a state people can focus and send with the form, but not change. HTML ignores `readonly` on a checkbox, so it's `aria-readonly`, and a click is cancelled. */
+  /** Shows a state people can focus and send with the form, but not change. HTML ignores `readonly` on a checkbox, so it's `aria-readonly`, and a click is canceled. */
   readonly?: boolean;
 }
 
@@ -110,10 +117,12 @@ const controlAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([key
 
 const input = useTemplateRef<HTMLInputElement>("input");
 
-// A cancelled click puts back the checked and indeterminate states, and fires no
+// A canceled click puts back the checked and indeterminate states, and fires no
 // change, whether it came from the box, its label or Space.
 function onClick(event: MouseEvent) {
-  if (readonly) event.preventDefault();
+  if (readonly) {
+    event.preventDefault();
+  }
 }
 
 // Bound before your own listeners, so a `change` listener of yours already sees the new state.
@@ -132,7 +141,9 @@ async function onChange(event: Event) {
 // once it has rendered, which also keeps it out of the server's markup.
 watchEffect(
   () => {
-    if (input.value) input.value.indeterminate = indeterminate.value;
+    if (input.value) {
+      input.value.indeterminate = indeterminate.value;
+    }
   },
   { flush: "post" },
 );
@@ -186,7 +197,7 @@ onMounted(() => {
     /* Set per size. The box grows with the text. */
     --checkbox--box--size: 1.125rem;
     --checkbox--box--radius: 0.25rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see the box. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see the box. */
     --checkbox--box--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --checkbox--box--fill: var(--color--primary);
     --checkbox--indicator--color: var(--color--primary-contrast);
@@ -239,7 +250,7 @@ onMounted(() => {
     --checkbox--font-size: 1rem;
   }
 
-  /* Parts. The box and its check are centred in the first line, or in the hit area
+  /* Parts. The box and its check are centered in the first line, or in the hit area
      when that's taller, and so is the label's first line, however long it runs. */
   .checkbox > [data-slot="box"],
   .checkbox > [data-slot="indicator"] {
@@ -252,12 +263,12 @@ onMounted(() => {
   .checkbox > [data-slot="box"] {
     /* Above the hit area, which is positioned too, so the box still gets its own hover and press. */
     position: relative;
-    /* The browser's own box can't be sized or coloured the same way everywhere. */
+    /* The browser's own box can't be sized or colored the same way everywhere. */
     appearance: none;
     border: 1px solid var(--checkbox--box--border-color);
     border-radius: var(--checkbox--box--radius);
     background-color: transparent;
-    /* Inputs don't inherit the text colour, which the border is mixed from. */
+    /* Inputs don't inherit the text color, which the border is mixed from. */
     color: inherit;
     cursor: inherit;
   }
@@ -302,14 +313,14 @@ onMounted(() => {
   .checkbox > [data-slot="box"]:indeterminate + [data-slot="indicator"] > [data-mark="dash"] {
     display: inline;
   }
-  /* Read-only: dashed, like a read-only Input, with the check in the text colour and no
+  /* Read-only: dashed, like a read-only Input, with the check in the text color and no
      fill, so it reads as a state you can see but not change. :read-only can't tell it
      apart, since it matches every checkbox. */
   .checkbox:has(> [data-slot="box"][aria-readonly="true"]) {
     cursor: default;
   }
   .checkbox > [data-slot="box"][aria-readonly="true"] {
-    /* The container's border colour, which more contrast still strengthens. */
+    /* The container's border color, which more contrast still strengthens. */
     --checkbox--box--border-color: inherit;
     border-style: dashed;
     background-color: transparent;
@@ -328,7 +339,7 @@ onMounted(() => {
     cursor: not-allowed;
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .checkbox,
     .checkbox:hover {
@@ -337,7 +348,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode keeps borders but drops backgrounds and shadows, so mark the
-     checked box and its states with system colours. */
+     checked box and its states with system colors. */
   @media (forced-colors: active) {
     .checkbox > [data-slot="box"]:is(:checked, :indeterminate) {
       --checkbox--box--border-color: Highlight;
@@ -378,7 +389,8 @@ onMounted(() => {
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import Checkbox from "./Checkbox.vue";
 
 const terms = () => "I agree to the terms";
@@ -502,7 +514,7 @@ describe("Checkbox", () => {
   it("binds checked with v-model, or keeps its own state without it, starting from checked", async () => {
     const user = userEvent.setup();
     const agreed = ref(false);
-    const seen: boolean[] = [];
+    const seen: Array<boolean> = [];
     render({
       render: () => [
         h(

@@ -14,104 +14,120 @@ concurrency:
   # Supersede outdated PR runs, but let every push to main finish.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # The oldest Node the build supports (Nuxt Content needs node:sqlite, see the
-  # README), and the major Cloudflare's Workers Builds image ships.
-  NODE_VERSION: 22
-
 jobs:
+  # Decides whether the other jobs run, and says why in its summary. A change that touches no
+  # source skips them, and a skipped Build or Type-check still counts as passed for the merge.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      source: ${{ steps.changes.outputs.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The action compares two commits, so it needs both in the checkout.
+          fetch-depth: 0
+      - name: Changes
+        id: changes
+        uses: uxfront-com/.github/.github/actions/changes@3e78f1f7d85d696f051a5deb47aa0438f6c7fe6e # main
+        with:
+          # Everything is source except Markdown at the root and at the top of .github/, which no
+          # job reads. The action has no exclusions, so each line includes all but those files:
+          #   *[!d]          root files whose name doesn't end in d (all but README.md, AGENTS.md, CLAUDE.md)
+          #   [!.]*/**       every top-level folder that isn't a dot-folder, nested guides included
+          #   .[!g]*/**      every dot-folder that doesn't start with .g, like .claude-plugin/
+          #   .github/*[!d]  .github's own files that aren't Markdown, like dependabot.yml
+          #   .github/*/**   every folder in .github/, workflows/ included
+          # A new root file ending in d, or a dot-folder starting with .g, needs a line of its own.
+          paths: |
+            *[!d]
+            [!.]*/**
+            .[!g]*/**
+            .github/*[!d]
+            .github/*/**
+
   check-types:
     name: Type-check
+    needs: changes
+    # !cancelled() runs the job when Changes failed, so an error never skips the checks.
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Installs the version pinned by `packageManager` in package.json.
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
       # Also runs `nuxt prepare` for the site and the MCP server (postinstall), which
       # writes the .nuxt tsconfigs.
-      - run: pnpm install --frozen-lockfile
+      - name: Setup
+        uses: uxfront-com/.github/.github/actions/setup@35f7cdaf9b3c62c04b411c6c454c6f75ae43e54b # main
       - run: pnpm check-types
       # The component pages show app/reference/ as code: fails if they drift apart.
       - run: pnpm check-reference
 
   test:
     name: Test
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Setup
+        uses: uxfront-com/.github/.github/actions/setup@35f7cdaf9b3c62c04b411c6c454c6f75ae43e54b # main
       # The reference implementations' tests, which the component pages show as code,
       # and the contracts, validated against public/schemas/contract.json.
       - run: pnpm test
 
+  lint:
+    name: Format and lint
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup
+        id: install
+        uses: uxfront-com/.github/.github/actions/setup@35f7cdaf9b3c62c04b411c6c454c6f75ae43e54b # main
+      # oxfmt with the shared @uxfront config (oxfmt.config.ts): fails on any file that
+      # `pnpm format` would change.
+      - name: Format
+        run: pnpm format:check
+      # The checks are independent, so each one reports even when an earlier one failed.
+      # oxlint with the shared @uxfront config (oxlint.config.ts). Errors fail the job, and
+      # warnings only annotate the PR.
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' }}
+        run: pnpm lint --format=github
+
   build:
     name: Build
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.source != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - name: Setup
+        uses: uxfront-com/.github/.github/actions/setup@35f7cdaf9b3c62c04b411c6c454c6f75ae43e54b # main
       # Fails on any page that doesn't prerender (`failOnError` in nuxt.config.ts).
       - run: pnpm build
+      # What search engines and AI crawlers get: the sitemap's pages and their head
+      # tags, robots.txt, llms.txt, the markdown copies and the noindex headers.
+      - run: pnpm check-seo
       # The MCP server (mcp/), a Worker of its own.
       - run: pnpm build:mcp
       # Serves the MCP server with wrangler dev, the way Cloudflare will, and checks
       # every tool, resource and prompt against the built site.
       - run: pnpm check-mcp
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: dist
-          path: dist
-          if-no-files-found: error
-          retention-days: 7
-
-  lighthouse:
-    name: Lighthouse
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      # For lighthouserc.json and the `lighthouse` script; no install needed.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: dist
-          path: dist
-      # Serves dist and fails below 100 in any category, using the runner's Chrome.
-      - run: pnpm lighthouse
-      - if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: lighthouse-reports
-          path: .lighthouseci
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 14

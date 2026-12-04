@@ -1,11 +1,13 @@
 ---
 title: Tooltip
 description: How to build a tooltip that shows a short hint on hover and keyboard focus, that people can reach, read and dismiss, and that agents can check.
+seo:
+  title: "Accessible Tooltip - Guidelines"
 navigation:
   title: Overview
 ---
 
-Tooltips show a short hint next to the element it's about, like the name of an icon-only button or what an action will do, when people hover or focus it. They're small, and they're everywhere, which is why they so often get in the way. Think of a tooltip that only opens for a mouse, so keyboard users never see it, one that vanishes as you move the pointer towards it to read it, or one with a link inside that nobody can ever click.
+Tooltips show a short hint next to the element it's about, like the name of an icon-only button or what an action will do, when people hover or focus it. They're small, and they're everywhere. That's why they so often get in the way. Think of a tooltip that only opens for a mouse, so keyboard users never see it, one that vanishes as you move the pointer towards it to read it, or one with a link inside that nobody can ever click.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,7 +31,9 @@ How agents read, build and check a tooltip, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tooltip#reference-implementation), which does its part of every rule in the [checklist](/docs/components/tooltip#checklist), so hover or tab to the examples as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/tooltip#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tooltip#checklist), so you can hover or tab to them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
 
 The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadmap), the components that sit on top of the page. The rules it settles for opening in the top layer and closing with `Escape` are the ones the [Popover](/docs/components/popover) and the [Dialog](/docs/components/dialog) follow too, and the Dropdown Menu will.
 
@@ -52,9 +56,11 @@ The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadma
 
 Here's every rule in one place, along with where it comes from and how to check it. A tooltip meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Tooltip itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like never hiding something people need in a tooltip, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Tooltip uses the theme's neutral pair, as long as your theme's pair passes.
+The scope says who meets a rule. **Component** rules are met by the Tooltip, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like never hiding something people need in a tooltip, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like contrast: the Tooltip uses the theme's neutral pair, as long as your theme's pair passes.
 
-The basis says where a rule comes from. A third of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, most often [1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html), and a few come from **HTML** or **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like opening one tooltip at a time. Where a rule goes further than WCAG asks at level AA, its basis says so: the reduced-motion rule comes from level **AAA**, and a rule that asks for more than its criterion says **beyond**, like keeping a disabled trigger focusable.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and a third of the rules rest on it and name the success criteria behind them, most often [1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). A few come from **HTML** or **WAI-ARIA**. The rest are our own **Open Components** rules, like opening one tooltip at a time.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. The reduced-motion rule comes from level **AAA**. A rule that asks for more than its criterion says **beyond**, like keeping a disabled trigger focusable.
 
 You'll find the rules for each layer on its page:
 
@@ -65,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
+Our Vue 3 reference implementation does its part of every rule on this page and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
 
 It's one component, with no dependencies. The tests are in `Tooltip.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -166,7 +172,9 @@ const anchored = () => globalThis.CSS?.supports?.("position-area: top") ?? false
 function show() {
   clearTimeout(opening);
   clearTimeout(closing);
-  if (state.value === "open") return;
+  if (state.value === "open") {
+    return;
+  }
   closeOpen?.();
   closeOpen = hide;
   state.value = "open";
@@ -183,13 +191,17 @@ function show() {
   }
   // The arrow follows it on every frame while it's open: the browser moves an anchored tooltip
   // after a scroll handler runs, and a flip or a layout shift can move it with no scroll at all.
-  if (arrow) nextTick(follow);
+  if (arrow) {
+    nextTick(follow);
+  }
 }
 
 // It stops once the tooltip has closed, since show() queues it for the next tick, and a tooltip
 // that opens and closes in the same task, like with focus() and then blur(), is closed by then.
 function follow() {
-  if (state.value !== "open") return;
+  if (state.value !== "open") {
+    return;
+  }
   aim();
   frame = requestAnimationFrame(follow);
 }
@@ -197,13 +209,17 @@ function follow() {
 function hide() {
   clearTimeout(opening);
   clearTimeout(closing);
-  if (state.value === "closed") return;
+  if (state.value === "closed") {
+    return;
+  }
   state.value = "closed";
   tooltip.value?.hidePopover?.();
   document.removeEventListener("keydown", onKeydown, true);
   removeEventListener("scroll", update, { capture: true });
   removeEventListener("resize", update);
-  if (frame !== undefined) cancelAnimationFrame(frame);
+  if (frame !== undefined) {
+    cancelAnimationFrame(frame);
+  }
   frame = undefined;
   if (closeOpen === hide) {
     closeOpen = undefined;
@@ -216,12 +232,16 @@ function hide() {
 function closeSoon() {
   clearTimeout(closing);
   closing = setTimeout(() => {
-    if (!hovered && !focused) hide();
+    if (!hovered && !focused) {
+      hide();
+    }
   }, GRACE);
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape") {
+    return;
+  }
   // Escape closes the tooltip and goes no further, so a dialog or popover around it stays
   // open. It's only listened for while a tooltip is open, so otherwise it's theirs.
   event.stopPropagation();
@@ -236,54 +256,74 @@ const trigger = computed<TooltipTrigger>(() => ({
   style: anchorName.value ? { "anchor-name": anchorName.value } : {},
   onPointerenter(event) {
     // A tap never opens it: touch screens have no hover, and nothing would close it.
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch") {
+      return;
+    }
     anchor = event.currentTarget as HTMLElement;
     hovered = true;
     clearTimeout(closing);
-    if (state.value === "open") return;
-    if (closeOpen || warm) return show();
+    if (state.value === "open") {
+      return;
+    }
+    if (closeOpen || warm) {
+      return show();
+    }
     clearTimeout(opening);
     opening = setTimeout(show, delay);
   },
   onPointerleave(event) {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch") {
+      return;
+    }
     hovered = false;
     clearTimeout(opening);
     closeSoon();
   },
   onPointerdown(event) {
     touched = event.pointerType === "touch";
-    if (touched) document.addEventListener("keydown", untouch, { capture: true, once: true });
+    if (touched) {
+      document.addEventListener("keydown", untouch, { capture: true, once: true });
+    }
   },
   onFocus(event) {
     focused = true;
     anchor = event.currentTarget as HTMLElement;
     // A tap focuses the trigger too, which shouldn't open it any more than the tap does.
-    if (!touched) show();
+    if (!touched) {
+      show();
+    }
   },
   onBlur() {
     focused = false;
     touched = false;
-    if (!hovered) hide();
+    if (!hovered) {
+      hide();
+    }
   },
 }));
 
 function update() {
-  if (!anchored()) place();
-  if (arrow) aim();
+  if (!anchored()) {
+    place();
+  }
+  if (arrow) {
+    aim();
+  }
 }
 
 // Without anchor positioning: the chosen side of the trigger, or the other side when it
-// doesn't fit, centred on the trigger and kept inside the viewport.
+// doesn't fit, centered on the trigger and kept inside the viewport.
 function place() {
   const el = tooltip.value;
-  if (!el || !anchor) return;
+  if (!el || !anchor) {
+    return;
+  }
   // Its margin is the gap, which `left` and `top` place it outside of.
-  const gap = parseFloat(getComputedStyle(el).marginTop) || 0;
+  const gap = Number.parseFloat(getComputedStyle(el).marginTop) || 0;
   const a = anchor.getBoundingClientRect();
   // Its exact size, without the scale it grows in from, which getBoundingClientRect() would include.
-  const width = parseFloat(getComputedStyle(el).width);
-  const height = parseFloat(getComputedStyle(el).height);
+  const width = Number.parseFloat(getComputedStyle(el).width);
+  const height = Number.parseFloat(getComputedStyle(el).height);
   const { clientWidth, clientHeight } = document.documentElement;
   const rtl = getComputedStyle(anchor).direction === "rtl";
   const sides = { top: "top", bottom: "bottom", start: rtl ? "right" : "left", end: rtl ? "left" : "right" } as const;
@@ -295,7 +335,9 @@ function place() {
     right: a.right + gap + width <= clientWidth,
   };
   let side: keyof typeof opposite = sides[placement];
-  if (!fits[side] && fits[opposite[side]]) side = opposite[side];
+  if (!fits[side] && fits[opposite[side]]) {
+    side = opposite[side];
+  }
   const across = side === "top" || side === "bottom";
   const x = across ? a.left + (a.width - width) / 2 : side === "left" ? a.left - gap - width : a.right + gap;
   const y = across ? (side === "top" ? a.top - gap - height : a.bottom + gap) : a.top + (a.height - height) / 2;
@@ -303,12 +345,14 @@ function place() {
   el.style.top = `${Math.max(0, Math.min(y, clientHeight - height)) - gap}px`;
 }
 
-// With an arrow: the side it opened on, from where its centre is, which its scale doesn't move,
-// and the arrow across from the trigger's centre, or as close as the rounded corners allow.
+// With an arrow: the side it opened on, from where its center is, which its scale doesn't move,
+// and the arrow across from the trigger's center, or as close as the rounded corners allow.
 function aim() {
   const el = tooltip.value;
   const part = arrowPart.value;
-  if (!el || !part || !anchor) return;
+  if (!el || !part || !anchor) {
+    return;
+  }
   const a = anchor.getBoundingClientRect();
   const t = el.getBoundingClientRect();
   const x = t.left + t.width / 2;
@@ -316,12 +360,12 @@ function aim() {
   side.value = y < a.top ? "top" : y > a.bottom ? "bottom" : x < a.left ? "left" : "right";
   const across = side.value === "top" || side.value === "bottom";
   const box = getComputedStyle(el);
-  const length = parseFloat(across ? box.width : box.height);
-  const centre = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
-  // Its centre stays a corner's radius and half its own diagonal from each end, so none of it
-  // overlaps the curve, measured, like the centre, from the outside of the border.
-  const clear = parseFloat(box.borderTopLeftRadius) + parseFloat(getComputedStyle(part).width) / Math.SQRT2;
-  const at = clear * 2 < length ? Math.max(clear, Math.min(centre, length - clear)) : length / 2;
+  const length = Number.parseFloat(across ? box.width : box.height);
+  const center = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
+  // Its center stays a corner's radius and half its own diagonal from each end, so none of it
+  // overlaps the curve, measured, like the center, from the outside of the border.
+  const clear = Number.parseFloat(box.borderTopLeftRadius) + Number.parseFloat(getComputedStyle(part).width) / Math.SQRT2;
+  const at = clear * 2 < length ? Math.max(clear, Math.min(center, length - clear)) : length / 2;
   // Its left and top start inside the border.
   part.style.left = across ? `${at - el.clientLeft}px` : "";
   part.style.top = across ? "" : `${at - el.clientTop}px`;
@@ -372,7 +416,7 @@ onBeforeUnmount(() => {
 
 @layer components {
   .tooltip {
-    /* The neutral fill and the text on it, which have 4.5:1 or more in both colour schemes. */
+    /* The neutral fill and the text on it, which have 4.5:1 or more in both color schemes. */
     --tooltip--background: var(--color--neutral);
     --tooltip--color: var(--color--neutral-contrast);
     /* The Button's text size, so the hint doesn't read smaller than the control it explains. */
@@ -386,7 +430,7 @@ onBeforeUnmount(() => {
     /* The arrow's width and height, before it's turned, when it has one. */
     --tooltip--arrow--size: 0.5rem;
 
-    /* Beside the trigger, centred on it, and on the other side when there's no room. */
+    /* Beside the trigger, centered on it, and on the other side when there's no room. */
     position: fixed;
     position-area: top;
     position-try-fallbacks: flip-block, flip-inline;
@@ -483,7 +527,7 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* Forced colors mode replaces the fill with the page's own colours, so the border marks its edge. */
+  /* Forced colors mode replaces the fill with the page's own colors, so the border marks its edge. */
   @media (forced-colors: active) {
     .tooltip {
       border-color: CanvasText;
@@ -500,7 +544,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
-import Tooltip, { type TooltipProps } from "./Tooltip.vue";
+import Tooltip from "./Tooltip.vue";
+import type { TooltipProps, TooltipTrigger } from "./Tooltip.vue";
 
 // A trigger with a name of its own, like an icon-only Button's visually hidden label.
 function tooltip(props: TooltipProps & Record<string, unknown>, name = "Settings") {
@@ -572,16 +617,16 @@ describe("Tooltip", () => {
 
   // An id can hold characters a CSS name can't, like "form.email:1", which would drop the anchor.
   it("names its anchor from a generated ID, whatever id you pass", async () => {
-    let bound: Record<string, any> = {};
+    let bound: Partial<TooltipTrigger> = {};
     render(
       h(Tooltip, { label: "Visible to everyone", id: "form.email:1" }, {
-        default: ({ trigger }: { trigger: Record<string, any> }) => ((bound = trigger), h("button", trigger, "Settings")),
+        default: ({ trigger }: { trigger: TooltipTrigger }) => ((bound = trigger), h("button", trigger, "Settings")),
       }),
     );
     await nextTick();
 
     expect(bound["aria-describedby"]).toBe("form.email:1");
-    expect(bound.style["anchor-name"]).toMatch(/^--tooltip-v-[\w-]+$/);
+    expect(bound.style?.["anchor-name"]).toMatch(/^--tooltip-v-[\w-]+$/);
   });
 
   it("leaves generated IDs out of the server's markup, so hydration can't leave the trigger pointing at nothing", async () => {
@@ -752,7 +797,7 @@ describe("Tooltip", () => {
     const onKeydown = (event: KeyboardEvent) => event.key === "Escape" && escapes();
     render({ render: () => h("div", { role: "dialog", "aria-label": "Edit project", onKeydown }, [tooltip({ label: "Visible to everyone" })]) });
     document.addEventListener("keydown", onKeydown);
-    // Its default action is cancelled too, which is what keeps a native <dialog> open.
+    // Its default action is canceled too, which is what keeps a native <dialog> open.
     let escape: KeyboardEvent | undefined;
     const record = (event: KeyboardEvent) => event.key === "Escape" && (escape = event);
     window.addEventListener("keydown", record, true);
@@ -802,7 +847,7 @@ describe("Tooltip", () => {
     render(tooltip({ label: "Visible to everyone" }));
     const button = screen.getByRole("button");
 
-    // A touch that turns into a scroll is cancelled, and never focuses anything.
+    // A touch that turns into a scroll is canceled, and never focuses anything.
     button.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
     button.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch", bubbles: true }));
     await user.tab();

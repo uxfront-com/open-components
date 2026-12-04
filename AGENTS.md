@@ -2,133 +2,231 @@
 
 Open Components is a standard for UI components, with guidelines for their user experience (UX), developer experience (DX) and agentic experience (AX). This repository holds the standard, as markdown in `content/docs/`, and the static Nuxt site that publishes it at https://opencomponents.dev, along with the MCP server at https://mcp.opencomponents.dev/mcp (`mcp/`) and the agent plugin (`plugins/open-components/`).
 
-Most changes here are to the guidelines themselves, so how they read matters as much as what they say. [Writing the docs](#writing-the-docs) covers the voice, style and format. [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) explains how every part of the site works, so read the section on the part you're changing.
+Most changes here are to the guidelines themselves, so how they read matters as much as what they say. [Writing the docs](#writing-the-docs) covers what the UXFront docs structure leaves to this repository. [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) explains how every part of the site works, so read the section on the part you're changing.
+
+Before you plan, build or write docs here, read the [UXFront vision](https://raw.githubusercontent.com/uxfront-com/.github/main/VISION.md). It says how Open Components, Unframework, Styleframe and Inkline connect, what each layer owns and what each docs site keeps, so you'll know whether a change belongs in the standard or in another project, and when to link rather than repeat.
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `content/docs/` | The standard. Numbered files and folders set the sidebar order |
+| `content/docs/4.accessibility/` | The accessibility checklists, generated from the components' Checklist tables |
+| `content/changelog/` | One entry per release of something readers will notice |
+| `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
+| `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
+| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference, or for the Button and the Switch, embed Inkline's |
+| `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
+| `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
+| `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
+| `plugins/open-components/` | The agent plugin: its manifest, `mcp.json` and one skill per MCP prompt |
+| `app/pages/index.vue` | The homepage, built on the `@uxfront/*` kit |
+
+It's one pnpm package, not a monorepo, and it's private, so nothing here goes to npm. `pnpm build` writes the site to `dist/`, and `pnpm build:mcp` writes the MCP server's Worker to `mcp/.output/`. Neither is committed.
 
 ## Commands
 
+Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and takes about a minute and a half after `pnpm install`:
+
 ```bash
+pnpm format:check && pnpm lint && pnpm check-types && pnpm check-reference && pnpm test && pnpm build && pnpm check-seo && pnpm build:mcp && pnpm check-mcp   # the gate
+```
+
+Two things stay with CI. Lighthouse runs from `.github/workflows/lighthouse.yml`, nightly on `main` and on a pull request only when that file changes, so after a homepage change, run `pnpm build`, then `pnpm lighthouse` yourself. Cloudflare Workers Builds builds each branch's previews.
+
+CI's `Changes` job skips the other jobs when a change touches only Markdown at the root or at the top of `.github/`, since none of them reads those files, and runs them for anything else. Its `paths` list in `.github/workflows/ci.yml` leaves out root files whose name ends in `d` and dot-folders that start with `.g`, so if you add one, add a line for it there.
+
+While you work, the narrower commands are quicker:
+
+```bash
+pnpm install          # also runs nuxt prepare for the site and mcp/ (postinstall)
 pnpm dev              # the site, on http://localhost:3000
 pnpm dev:mcp          # the MCP server (mcp/port.mjs picks its port)
 pnpm check-types      # vue-tsc on the site, the MCP server and the plugin
 pnpm check-reference  # the component pages show app/reference/ as it is
+pnpm lint             # oxlint with the shared @uxfront config (oxlint.config.ts)
+pnpm format           # oxfmt with the shared @uxfront config (oxfmt.config.ts)
 pnpm test             # Vitest: reference tests, contracts, MCP server, agent plugin
 pnpm build            # nuxt generate → dist
 pnpm build:mcp        # nuxt build mcp → mcp/.output
 pnpm check-mcp        # after both builds: every tool, resource and prompt against dist
-pnpm lighthouse       # after pnpm build: fails below 100 in any category
+pnpm check-seo        # after pnpm build: the sitemap's pages, robots.txt, llms.txt and the noindex headers (site-checks.config.mjs)
+pnpm lighthouse       # after pnpm build: fails below 95 in any category
 ```
 
 Building needs Node 22.13 or later. Which checks to run depends on what you changed:
 
-| You changed                                      | Run                                                        |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| Anything                                         | `pnpm check-types` and `pnpm test`                         |
-| A docs page or `app/reference/`                  | `pnpm check-reference` too                                 |
-| `mcp/`, or the headings and contracts it reads   | `pnpm build`, `pnpm build:mcp`, then `pnpm check-mcp`      |
-| The homepage                                     | `pnpm build`, then `pnpm lighthouse`                       |
+| You changed | Run |
+| --- | --- |
+| Anything | `pnpm check-types`, `pnpm lint` and `pnpm test` |
+| A docs page or `app/reference/` | `pnpm check-reference` too |
+| `mcp/`, or the headings and contracts it reads | `pnpm build`, `pnpm build:mcp`, then `pnpm check-mcp` |
+| The homepage | `pnpm build`, then `pnpm lighthouse` |
+| A page's frontmatter, or `nuxt.config.ts` | `pnpm build`, then `pnpm check-seo` |
 
-## Where things live
+A few things catch people out:
 
-| Path                                         | What it holds                                                                    |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| `content/docs/`                              | The standard. Numbered files and folders set the sidebar order                   |
-| `content/changelog/`                         | One entry per release of something readers will notice                           |
-| `app/reference/<component>/`                 | The tested Vue 3 reference implementations, which every page shows as code       |
-| `app/components/content/<component>/`        | The live examples, anatomy and playground, which render the reference            |
-| `app/data/frameworks.ts`                     | The frameworks, their order and their `::framework-switcher` slot names          |
-| `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows       |
-| `mcp/`                                       | The MCP server, a Nuxt app and Cloudflare Worker of its own                      |
-| `plugins/open-components/`                   | The agent plugin: its manifest, `mcp.json` and one skill per MCP prompt          |
-| `app/pages/index.vue`                        | The homepage, built on the `@uxfront/*` kit                                      |
+- `pnpm check-mcp` compares the server with `dist/`, so build both from the same commit first.
+- A content change can pass `pnpm build` and still break the MCP server, since `nuxt build mcp` only warns. `pnpm test` fails on it.
+- Type errors about missing `#imports` or `.nuxt/tsconfig.json` mean `nuxt prepare` didn't run. Run `pnpm install` again.
+
+## Rules
+
+- Name CSS variables as token paths, with a double dash between groups and single dashes inside a name: `--color--primary-contrast`, `--button--icon--size`. A part or a state always gets its own group, while CSS property names stay whole, as in `--button--font-size`. The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page is the source of truth.
+- Examples never use inline styles: they set variables from a class.
+- The MCP server's logic lives in `mcp/lib/` as pure functions, so Vitest can test it. Tools are read-only and report bad input with `createError()`, and the server stays stateless.
+- The homepage scores 100 in every Lighthouse category. Don't add render-blocking resources, and load heavy code with dynamic `import()`.
+- Never edit the accessibility checklists in `content/docs/4.accessibility/` by hand: `pnpm test server/lib/checklists.test.ts -u` writes them from the components' Checklist tables.
+- Never edit `plugins/schemas/` by hand: it's the Agent Plugins schemas, copied from agent-plugins.org.
+- `plugins/open-components/LICENSE` is `content/LICENSE` under a header of its own, since clients copy the plugin's folder alone. `pnpm test` fails when they differ.
 
 ## Things that change together
 
 Most of the site is generated from the docs, so a change in one place often needs a change in another. Where a check catches the drift, it's named here.
 
 - **Reference implementations and their pages.** Every file in `app/reference/<component>/` is shown in a code block titled with its name, like ```` ```vue [Button.vue] ````, under the page's `## Reference implementation`. Change both, and `pnpm check-reference` confirms they match.
-- **Checklists.** Rules are rows of the tables under `### UI rules`, `### UX rules`, `### DX rules` and `### AX rules` (on a split page, `## UI Checklist` and so on, on each layer's page after its sections and before its FAQ: the join turns them back into `### UI rules`), with the columns Rule, Level, Scope, Requirement, Basis and Check, named exactly that. Every rule ID is unique, every rule has a Basis and every Check is one `mcp/lib/rules.ts` knows, or `pnpm test` fails.
-- **Contracts.** A contract is the YAML block under a page's `### Described`. When it gains a field, add it to `public/schemas/contract.json` in the same change, since `pnpm test` validates every contract against it.
 - **Prompts.** The prompts on the pages (the Button's `### Prompts` on its AX page, the Design Tokens' `### Prompts`), the MCP prompts in `mcp/lib/prompts.ts` and the plugin's skills ask for the same things. `prompts.test.ts` checks the first two, so change all three together.
 - **Skills.** The plugin's skills name tools, pages, section headings, frameworks and rule IDs, and `pnpm test` checks that they all exist. Renaming a heading a skill reads, like "Developer Experience (DX)", fails it.
 - **The plugin's version.** Clients cache the plugin by its `version`, so bump it in `plugins/open-components/plugin.json` and in `.claude-plugin/marketplace.json` whenever the plugin changes.
 - **MCP tools and prompts.** A new tool is named in the instructions in `mcp/nuxt.config.ts`, in `TOOLS` in `scripts/check-mcp.mjs` and on the MCP Server page. A new prompt goes in `PROMPTS` and `filled` there, and gets a skill in the plugin.
-- **A component that ships.** Its Roadmap row becomes `:roadmap-check{shipped}`, and it gets a changelog entry.
-- **Replaced theme components.** `app/components/app/AppHeaderBody.vue`, `app/components/docs/DocsPageHeaderLinks.vue` and `app/components/docs/DocsAsideLeftBody.vue` replace the layer's and Docus's own, `app/components/docs/DocsNavigation.vue` renders the sidebar's and the menu's navigation in place of Nuxt UI's `UContentNavigation`, and `app/components/UContentSurround.vue` replaces Nuxt UI's links to the previous and next pages, so both list the component pages by name (`app/lib/navigation.ts`). Keep them in step with the originals.
 
-## Markdown conventions
+What's about one area is in its own guide: the checklists, contracts and shipped components in [`content/AGENTS.md`](./content/AGENTS.md), and the replaced theme components in [`app/AGENTS.md`](./app/AGENTS.md).
 
-The MCP server reads the same markdown as the site, and knows less MDC syntax than Docus does. Content it can't read doesn't fail the build, but `pnpm test` fails on most of it, so keep to these:
+Two changes collide on the files above, and on these, so keep them in one pull request or merge one before the other starts:
 
-- Every page has a `title` and a `description`, and a file name that's unique across `content/docs/` once its number is dropped. The parts of a split page, below, count as one page.
-- Number the folders and the pages outside `3.components/` to order them in the sidebar, and leave component folders without one, like `3.components/card/`, so the sidebar lists them by name. It sorts file names as text, which would put a `10.` before a `2.`, and two component branches open at once would reach for the same number.
-- Every component page is split into parts, like the Button's in `3.components/button/`, which stays the model: its Overview in `index.md`, with link cards to the parts, and a page per layer, numbered to set their order inside the folder. A part's `title` is the heading it has on the whole page, its `before` names the Overview's section it goes before, and its headings sit a level higher. After its sections come its rules table, under `## UI Checklist` and so on, then its questions, if it has any, under `## FAQ`. Agents still read one page, which `server/lib/raw.ts` joins back together with one Checklist and one FAQ, and links from before the split go on to the right part (`app/middleware/split-pages.global.ts`). [The docs](./.github/CONTRIBUTING.md#the-docs) has the details.
-- Headings are plain text and inline code, with no links, emphasis, HTML, components or `{#id}`.
-- Use block components, `:roadmap-check` and `{external=""}` on links, and nothing else inline, like `:badge[New]`.
-- Link to generated files, like `/raw/…` and `/llms.txt`, with `{external=""}`, or the router shows the 404 page.
-- Link within the docs by absolute path, even on the same page, as in `/docs/components/button#checklist`.
-- Put headings above a `::framework-switcher`, never inside it. Inside a live example, nest the switcher with the same number of colons as the example (`::`), or its slots go to the example.
-- Avoid Nuxt UI callouts like `::tip` and `::note`, whose text fails contrast in light mode.
+- One component: its folder in `content/docs/3.components/`, `app/reference/<component>/` and `app/components/content/<component>/`.
+- The Roadmap, `content/docs/1.getting-started/2.roadmap.md`, which every shipped component ticks, and `content/changelog/`, where two entries on one day need distinct times.
+- The numbers that order the docs outside `content/docs/3.components/`.
+- `public/schemas/contract.json`, `server/lib/contract.ts` and `mcp/lib/rules.ts`.
+- Entries in `nuxt.config.ts`, the sources in `app/app.css` and `app/data/frameworks.ts`.
+- `.github/CONTRIBUTING.md`, `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
 
-## Code conventions
+## Releases
 
-- Name CSS variables as token paths, with a double dash between groups and single dashes inside a name: `--color--primary-contrast`, `--button--icon--size`. A part or a state always gets its own group, while CSS property names stay whole, as in `--button--font-size`. The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page is the source of truth.
-- Reference components put their styles in `@layer components`, after `@layer theme, base, components, utilities;`, so a plain class can override their variables. Examples never use inline styles: they set variables from a class.
-- Reference implementations explain the why in their comments, like the props' doc comments in `Button.vue`. Tests use Testing Library, find elements by role and name, and are named as sentences, like `"is a button, named by its label, that never submits by accident"`.
-- The MCP server's logic lives in `mcp/lib/` as pure functions, so Vitest can test it. Tools are read-only and report bad input with `createError()`, and the server stays stateless.
-- The homepage scores 100 in every Lighthouse category. Don't add render-blocking resources, and load heavy code with dynamic `import()`.
+A merge to `main` deploys production through Cloudflare Workers Builds: the static site, and the MCP server's Worker, `opencomponents-mcp`, when its watched paths changed ([Deploying to Cloudflare](./.github/CONTRIBUTING.md#deploying-to-cloudflare)). Clients install the agent plugin straight from `main`, so a merged plugin change is live once its version is bumped.
+
+- Nothing goes to npm, and there are no changesets. A change readers should know about, like a new page or component or a changed rule, gets an entry in `content/changelog/` ([Changelog entries](#changelog-entries), and [The changelog](./.github/CONTRIBUTING.md#the-changelog) for its frontmatter).
+- Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge. A skipped required check counts as passed, so gate a job with a job-level `if:` that starts with `!cancelled()`, never with `on.<event>.paths`, which leaves the check pending.
+- Only the maintainers merge and set the Cloudflare build variables, like `NUXT_PUBLIC_AMPLITUDE_API_KEY`, which never goes in a file or a log.
+
+## Commits and pull requests
+
+- Titles follow Conventional Commits, usually scoped to `docs`, and read as a sentence: `feat(docs): add the Input, with a tested reference implementation` or `fix(docs): keep the guidelines' text framework-agnostic`.
+- The PR body follows [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). Under "What changed", say in prose what changed and why, in the same voice as the docs. Tick what you ran, and say why next to anything you didn't, like "(No homepage changes.)".
+- Scopes are `docs` (most changes), `changelog`, `home` and `deps`. Use none for a change across the site, the MCP server and the plugin.
+
+## Where to look next
+
+- [`content/AGENTS.md`](./content/AGENTS.md), before you change anything in `content/`: the Markdown conventions and what changes with a page.
+- [`app/AGENTS.md`](./app/AGENTS.md), before you change a reference implementation, a live example or a theme component, with the probes.
+- [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md), the section on the part you're changing, from deploying and the homepage to the MCP server, the plugin and analytics.
+- [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md), when you open a pull request.
+- [`README.md`](./README.md), for what the project offers its readers.
+- The [Design Tokens](./content/docs/2.foundations/1.design-tokens.md) page, before you name a CSS variable or a token.
+- The [Button](./content/docs/3.components/button/index.md) page, before you write or review a component page.
+- `plugins/open-components/skills/`, for component and review work: the plugin's skills for the standard's users, `build-component` and `adopt-token-paths` for building to it, and `review-component` and `review-usage` for reviewing against it.
 
 ## Writing the docs
 
-The [Button](./content/docs/3.components/button/index.md) page, split into an Overview and a page per part in `3.components/button/`, is the model for every page, so read the sections you're about to mirror before you write. It's long, about 35,000 tokens, so read it a section at a time.
+Every page here follows the UXFront [docs structure](https://github.com/uxfront-com/.github/blob/main/DOCS.md), the same as the Unframework, Styleframe and Inkline sites. It gives each page type its outline, so it says how a page opens, which sections it has and what they're called. This section adds only what's Open Components' own: which type each page is, the headings the code reads and how a component page is built.
 
-### Voice
+The [Button](./content/docs/3.components/button/index.md) is the model for every component page. Its overview page and its four layer pages are in `3.components/button/`. Read the sections you're about to mirror before you write. The Button is long, about 35,000 tokens, so read it a section at a time.
 
-Write the way a senior colleague would walk you through it: warm, plain and sure of the facts, never a spec or a sales pitch.
+### Page types
 
-- Talk to the reader as "you", and about the project as "we" and "our".
-- Explain why, every time. A recommendation comes with its reason, joined by "so", "since", "because" or "which":
+Each page's type comes from the first row whose path matches it. The structure check reads this table, and the docs structure gives each type's outline:
 
-  > Hover styles only apply to pointers that can actually hover (`@media (hover: hover)`), otherwise a tap would leave the button looking hovered.
+| Path | Page type | Note |
+| --- | --- | --- |
+| `content/docs/1.getting-started/1.introduction.md` | Introduction | |
+| `content/docs/1.getting-started/*.md` | Reference | The Roadmap, the MCP server and the agent plugin |
+| `content/docs/2.foundations/*.md` | Concept | |
+| `content/docs/3.components/index.md` | Index | |
+| `content/docs/3.components/**` | product:Component | [Component pages](#component-pages) |
+| `content/docs/4.accessibility/**` | generated | Written by `server/lib/checklists.ts` from the components' checklists |
+| `content/changelog/*.md` | Changelog entry | |
+| `content/blog/**` | skip | Posts signed by their author |
+| `README.md` | skip | Opens with a centered HTML logo and title, which the structure check can't read yet |
+| `plugins/open-components/README.md` | README | |
 
-- Ground it in what people experience. Screen readers announce, voice control users say "click Save", and keyboard users lose their place. Open a page with what the component does for people, then "Think of…" and three concrete ways it goes wrong.
-- Outside the checklist, recommend rather than command: "We recommend…", "Try to keep…", "It's best to…", "Keep in mind that…", "You'll want to…".
-- Keep the standard apart from our implementation. Rules live in the checklist, and the values we chose, like a 2px focus offset, are "what we recommend". The reference implementation "does its part of every rule", but never "meets every rule", since it can't meet usage rules on its own.
-- Keep the prose framework-agnostic. No `defineProps`, `v-if` or `$el`, and events "fire" rather than "emit". Only mention Vue where the reference implementation's code is shown.
-- Say things plainly. Sentences that sound wise but say little read as machine-written, so cut them:
+A heading starts with a capital only on its first word and on a proper noun. These are Open Components' proper nouns, on top of the ones the docs structure lists:
 
-  | Instead of                                                     | Write                                                                    |
-  | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-  | In a way, semantics are the agent's API.                       | A real button has a role, a name and states, so an agent can find it.    |
-  | `Input.test.ts` holds its tests.                               | The tests are in `Input.test.ts`.                                        |
-  | …along with a contract they can hold the code to.              | …and on a contract they can check the code against.                      |
-  | Every state is designed.                                       | Each state has a look of its own.                                        |
+| Proper noun |
+| --- |
+| Button |
+| Card |
+| Checkbox |
+| Checkbox Group |
+| Combobox |
+| Dialog |
+| Field |
+| Input |
+| Popover |
+| Radio Group |
+| Select |
+| Spinner |
+| Switch |
+| Tag |
+| Tag Group |
+| Tags Input |
+| Textarea |
+| Tooltip |
+| Escape |
+| Claude Code |
+| Codex |
+| GitHub Copilot |
+| VS Code |
+| Cursor |
+| Kiro |
+| Hermes Agent |
+| OpenClaw |
+| OpenHands |
 
-- Only make claims that are true, and give the number and its source: "at least 24 × 24px ([WCAG 2.5.8](…))", not "large enough".
+The code reads these headings by their text, so they keep it, capitals included. The four layers' names are the titles of a component's layer pages, and headings on its whole page. Rename one only together with the file that reads it:
 
-### Style
+| Kept heading | Read by |
+| --- | --- |
+| UI Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| UX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| DX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| AX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| Checklist | `server/lib/contract.ts:55` and `mcp/lib/standard.ts:220` |
+| Described | `server/lib/contract.ts:12` |
+| Prompts | `mcp/lib/prompts.test.ts:68` |
+| Reference implementation | `mcp/lib/standard.ts:258` and `scripts/check-mcp.mjs:472` |
+| FAQ | `server/lib/raw.ts:112` |
+| Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:128` |
+| User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:472` |
+| User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:472` |
+| Developer Experience (DX) | `mcp/lib/pages.test.ts:96` and `plugins/open-components/skills/build-component/SKILL.md:27` |
+| Agentic Experience (AX) | `mcp/lib/pages.test.ts:97` |
 
-- Use British spelling in prose, like colour, behaviour, recognise and summarise. Code keeps its own: `color`, `forced-colors`.
-- Leave out the Oxford comma: "React, Vue, Svelte, Angular, Solid, Astro and Vanilla".
-- Use contractions, like it's, don't, you'll and we'd.
-- Don't use em dashes, semicolons or exclamation marks in prose. A comma, a colon or a new sentence does the job. The one exception is the `**Part** — description` items in an Anatomy list.
-- Write "like", "such as" or "for example" rather than "e.g.", "i.e." or "etc.", and leave out filler like "simply", "easily", "seamless", "robust", "leverage" and "ensure".
+### Wording the standard
+
+A few words carry a distinction the standard makes on purpose, so keep them the same on every page:
+
 - Write "the Button" for our component and its page, and "a button" for buttons in general.
-- Use code formatting for props and values (`variant="link"`), elements (`<button>`), attributes, keys (`Enter`, `Space`), CSS, tokens, rule IDs (`button/keep-focus`) and file names. Put interface text in quotes: "Save changes".
-- Write "…" as one character, sizes as "24 × 24px", ratios as "4.5:1" and percentages as "8%".
+- Keep the standard apart from our implementation. Rules live in the checklist, and "must" stays there. The values we chose, like a 2px focus offset, are "what we recommend". The reference implementation "does its part of every rule", but never "meets every rule", since it can't meet usage rules alone.
+- Keep the prose framework-agnostic. No `defineProps`, `v-if` or `$el`, and events "fire". Mention Vue only where the reference implementation's code is shown.
 - Cite WCAG right after the claim, linking its Understanding page: `([WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html))`, or `([WCAG 1.3.2](…), [2.4.3](…))` for more than one. Name the APG, the HTML Standard and other design systems in the text, and list everything you drew on under `## Sources`, with what you took from it.
-- Write headings in sentence case, apart from the layers' names, like "User Experience (UX)". Guidance headings are imperatives, like "Name every button" or "Don't submit forms by accident".
+- Use code formatting for rule IDs, like `button/keep-focus`, and for tokens, like `--button--icon--size`.
 
-### Format
+Some parts of a page are read by code, so a change to their wording is a change to the standard or to a check, never a voice edit:
 
-- Keep paragraphs to two to four sentences.
-- Give every list an intro sentence ending in a colon. List items are full sentences with full stops, while table cells are fragments without them.
-- Put long code in a code block rather than inline, like commands, config and anything that would wrap. Each command gets a block of its own.
-- Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
-- Write the same API in every framework, in each one's idiom: React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet, Astro a named slot, and Angular puts the component on the native element (`<button appButton>`). Vanilla writes out the markup from the DOM contract.
+- The checklist tables are the standard. The contract at `/raw/<path>.yaml` and the pages in `content/docs/4.accessibility/` are built from them.
+- Code blocks show `app/reference/<component>/` exactly, and `pnpm check-reference` compares them. The YAML under `### Described` is the contract, and the prompts under `### Prompts` are mirrored in `mcp/lib/prompts.ts` and the plugin's skills.
+- Component lines, like `::framework-switcher`, `:::card{...}` and `:::accordion-item{label="..."}`, are read by the site and the MCP server. An accordion item's `label` is an FAQ question.
+- The `**Part** — description` items in an Anatomy list keep their dash. It's the one em dash the docs allow.
+
+### Examples
+
+Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
+
+Write the same API in every framework, in each one's idiom. React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet and Astro a named slot. Angular puts the component on the native element (`<button appButton>`), and Vanilla writes out the markup from the DOM contract.
 
 ### Component pages
 
-Every component page follows the Button's outline, with the same headings, so readers, agents and the plugin's skills find the same thing in the same place:
+A component page is a page type only Open Components has. Every one follows the Button's outline, with the same headings, so readers, agents and the plugin's skills find the same thing in the same place:
 
 ```md
 ---
@@ -142,7 +240,7 @@ What it lets people do. Why it's often wrong. Think of <three concrete failures>
 This page walks you through building one the right way. We'll look at: <UI, UX, DX and AX, one line each>
 <The reference implementation, the checklist and the Framework select>
 
-::button-playground
+::<component>-playground
 ::
 
 ## At a glance                  (an Aspect table: element, role, name, keyboard, states, …)
@@ -165,15 +263,10 @@ Write checklist rows like this:
 
 - The Rule is `<component>/<kebab-case>`, like `button/keep-focus`. Rule IDs are cited in reviews, commits, skills and agents' reports, so never rename one that has shipped.
 - The Level is Must or Should, and the Scope is Component, Usage or Both.
-- The Requirement says what's true once the rule is met, in the present tense, without "must" and without a full stop: "No state changes the button's size or position".
+- The Requirement says what's true once the rule is met, in the present tense, without "must" and without a period: "No state changes the button's size or position".
 - The Basis is where the rule comes from, like `WCAG 1.4.3, 1.4.11 (AA)`, `HTML`, `WAI-ARIA`, `APG` or `Open Components`, with `beyond` for a rule that asks for more than its criterion, as in `Open Components, beyond WCAG 1.4.1 (A)`.
 - The Check is one or more of `Unit test`, ``axe `button-name` ``, `Type check`, `Stylelint`, `Visual regression test`, `Keyboard`, `ARIA snapshot`, `Screen reader`, `Emulation`, `200% zoom`, `Contrast checker` and `Review`. Every rule with a `Unit test` check has a test in the reference implementation.
 
 ### Changelog entries
 
-Write them like the docs, with a couple of sentences on what's new and why it matters, then a few short points under `## New`, `## Improved` or `## Fixed`. Leave the details to the page the entry links to. [`content/changelog/input.md`](./content/changelog/input.md) is a good model, and [The changelog](./.github/CONTRIBUTING.md#the-changelog) has the frontmatter.
-
-## Commits and pull requests
-
-- Titles follow Conventional Commits, usually scoped to `docs`, and read as a sentence: `feat(docs): add the Input, with a tested reference implementation` or `fix(docs): keep the guidelines' text framework-agnostic`.
-- The PR body follows [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md). Under "What changed", say in prose what changed and why, in the same voice as the docs. Tick what you ran, and say why next to anything you didn't, like "(No homepage changes.)".
+A changelog entry follows the Changelog entry outline in the docs structure, and [`content/changelog/input.md`](./content/changelog/input.md) is its model. Leave the details to the page the entry links to. [The changelog](./.github/CONTRIBUTING.md#the-changelog) has the frontmatter.

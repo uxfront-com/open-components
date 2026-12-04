@@ -1,6 +1,6 @@
 ---
 title: The Radio Group
-description: A new component page, on a radio group that asks one clear question, lets people pick one answer with a pointer or the arrow keys, says what's wrong when they skip it, and that agents can check.
+description: A new component page, on a radio group that asks one clear question, lets people answer with a pointer or the arrow keys and says what's wrong if they skip it.
 date: 2026-10-18T12:00:00Z
 category: Components
 link:
@@ -12,8 +12,8 @@ Radio groups let people pick one answer out of a few, and they're easy to get su
 
 ## New
 
-- The Radio Group is built on native radios in a `<fieldset>`, named by its `<legend>`, so the browser handles the keyboard: one `Tab` stop per group, and arrow keys that move, check and wrap round.
-- Its radios have the Input's heights, so a radio lines up with an input beside it, and their labels are part of what people press, so every radio is at least 24 × 24px.
+- The Radio Group is built on native radios in a `<fieldset>`, named by its `<legend>`. That means the browser handles the keyboard: one `Tab` stop per group, and arrow keys that move, check and wrap around.
+- Its radios have the Input's heights, so a radio lines up with an input beside it. Their labels are part of what people press, so every radio is at least 24 × 24px.
 - Its radios stack, one per line, apart from two short options, like "Yes" and "No", which can sit side by side with `orientation="horizontal"`.
-- Its invalid look comes from `aria-invalid` on the group, which takes the `radiogroup` role so screen readers can announce it, and its error message sits above the radios, where people read it before they choose again.
+- Its invalid look comes from `aria-invalid` on the group. The group takes the `radiogroup` role so screen readers can announce it. Its error message sits above the radios, where people read it before they choose again.
 - It comes with its own contract, live examples and a tested reference implementation.

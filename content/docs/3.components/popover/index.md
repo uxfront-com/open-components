@@ -1,11 +1,16 @@
 ---
 title: Popover
 description: How to build a popover that shows more next to what opened it, leaves the rest of the page working, opens and closes the way people expect and can be checked by your agents.
+seo:
+  title: "Accessible Popover - Guidelines"
+  description: "How to build a popover that shows more next to what opened it, leaves the rest of the page working and can be checked by your agents."
 navigation:
   title: Overview
 ---
 
-Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link, while the rest of the page keeps working. They sit between a tooltip, which only hints, and a dialog, which takes over the page, so they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
+Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link. The rest of the page keeps working.
+
+They sit between a tooltip that only hints and a dialog that takes over the page. That's why they inherit the hard parts of both: focus, `Escape` and the top layer. Think of a popover that keyboard users can open but never reach, one whose `Escape` closes the dialog behind it as well, or one that opens off the edge of a phone's screen.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +34,11 @@ How agents read, open and check a popover, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/popover#reference-implementation), which does its part of every rule in the [checklist](/docs/components/popover#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular, which [Type-safe](/docs/components/popover/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/popover#reference-implementation). It does its part of every rule in the [checklist](/docs/components/popover#checklist), so you can open them as you read.
 
-The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer, and the Dropdown Menu and the Combobox on our [Roadmap](/docs/getting-started/roadmap) will build on the ones it settles for placement and closing.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular. [Type-safe](/docs/components/popover/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
+
+The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer. The [Combobox](/docs/components/combobox) builds on the ones it settles for placement and closing, and so will the Dropdown Menu on our [Roadmap](/docs/getting-started/roadmap).
 
 ::popover-playground
 ::
@@ -53,9 +60,11 @@ The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) an
 
 Here's every rule in one place, along with where it comes from and how to check it. A popover meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Popover itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like pointing its trigger at it with `popovertarget`, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus going back to the trigger: the Popover gives it back, as long as the trigger points at it.
+The scope says who meets a rule. **Component** rules are met by the Popover, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like pointing its trigger at it with `popovertarget`, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus going back to the trigger: the Popover gives it back, as long as the trigger points at it.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from **HTML** and **WAI-ARIA**. The rest are **Open Components** rules, which are our own, like closing only the layer on top. Where a rule goes further than WCAG asks at level AA, its basis says so: one comes from level **AAA**, reduced motion, and a rule that asks for more than its criterion says **beyond**, like using the `popover` attribute, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from **HTML** and **WAI-ARIA**. The rest are our own **Open Components** rules, like closing only the layer on top.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. One comes from level **AAA**, reduced motion. A rule that asks for more than its criterion says **beyond**, like using the `popover` attribute. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -66,9 +75,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
 
-The tests are in `Popover.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have the Popover API yet, so the tests stand in for it, at the top of the file. They also mount the Dialog and the Tooltip, for the `Escape` tests.
+The tests are in `Popover.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have the Popover API yet. The tests stand in for it, at the top of the file. They also mount the Dialog and the Tooltip, for the `Escape` tests.
 
 ::code-collapse
 :::code-group
@@ -146,7 +155,7 @@ let frame: number | undefined;
 // isn't mistaken for a popover that's still open.
 let showing = false;
 // The parts of a Dialog around it, which it listens on while it's open.
-let hostParts: Element[] = [];
+let hostParts: Array<Element> = [];
 
 // Why it's closing. The popover closes itself on its close button and on Escape, and
 // `null` means your code closed it, which fires no `close`. Every other close is the
@@ -180,7 +189,7 @@ function initialFocus(el: HTMLElement) {
 }
 
 // The buttons that point at it with `popovertarget`.
-const triggers = () => document.querySelectorAll<HTMLElement>(`[popovertarget="${id.replace(/["\\]/g, "\\$&")}"]`);
+const triggers = () => document.querySelectorAll<HTMLElement>(`[popovertarget="${id.replaceAll(/["\\]/g, String.raw`\$&`)}"]`);
 
 // The trigger is the button the browser says opened it, where it says so, or else the
 // first one that points at it. TypeScript doesn't know `source` yet.
@@ -203,7 +212,12 @@ function unanchor() {
 }
 
 function onBeforetoggle(event: Event) {
-  const el = popover.value!;
+  const el = popover.value;
+  // The browser fires `beforetoggle` at once, while the popover is still in the page, so this
+  // only keeps TypeScript sure of it.
+  if (!el) {
+    return;
+  }
   if ((event as ToggleEvent).newState === "open") {
     showing = true;
     // Opening it again from another trigger before the browser said it closed leaves the
@@ -213,7 +227,9 @@ function onBeforetoggle(event: Event) {
     unanchor();
     trigger = findTrigger(event);
     opener = document.activeElement as HTMLElement | null;
-    if (trigger && anchorName.value) trigger.style.setProperty("anchor-name", anchorName.value);
+    if (trigger && anchorName.value) {
+      trigger.style.setProperty("anchor-name", anchorName.value);
+    }
     return;
   }
   showing = false;
@@ -225,7 +241,9 @@ function onBeforetoggle(event: Event) {
 }
 
 function onToggle(event: Event) {
-  const el = popover.value!;
+  // The browser fires `toggle` a task after it hides the popover, so when the popover
+  // unmounts while it's open, this runs once it has gone, and its trigger still needs focus.
+  const el = popover.value;
   if ((event as ToggleEvent).newState === "open") {
     state.value = "open";
     open.value = true;
@@ -233,9 +251,13 @@ function onToggle(event: Event) {
     listen(true);
     // Focus moves in, so keyboard and screen reader users start in the popover, unless
     // the browser already focused an `autofocus` control in it.
-    if (!el.contains(document.activeElement)) initialFocus(el)?.focus();
+    if (el && !el.contains(document.activeElement)) {
+      initialFocus(el)?.focus();
+    }
     nextTick(update);
-    if (arrow) nextTick(follow);
+    if (arrow) {
+      nextTick(follow);
+    }
     return;
   }
   state.value = "closed";
@@ -247,19 +269,27 @@ function onToggle(event: Event) {
   // Safari, where a click doesn't focus a button, isn't the trigger. So the trigger gets it,
   // unless focus has already moved somewhere else, like into another popover.
   const active = document.activeElement;
-  if (returnFocus && (!active || active === document.body || el.contains(active))) (trigger ?? opener)?.focus();
+  if (returnFocus && (!active || active === document.body || el?.contains(active))) {
+    (trigger ?? opener)?.focus();
+  }
   returnFocus = false;
-  if (reason) emit("close", reason);
+  if (reason) {
+    emit("close", reason);
+  }
 }
 
 // Escape closes the popover and goes no further, so a dialog around it stays open, whether
 // focus is in the popover or on its trigger. It's handled on the popover itself, rather than
 // the document, so a tooltip inside it, which stops Escape on the document, and a control
-// that cancels it, close first and alone. Cancelling it also keeps the browser from closing
+// that cancels it, close first and alone. Canceling it also keeps the browser from closing
 // anything else on it. With a popover open inside this one, Escape is that one's.
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== "Escape" || event.defaultPrevented || !showing) return;
-  if (popover.value?.querySelector('[popover]:popover-open, .popover[data-state="open"]')) return;
+  if (event.key !== "Escape" || event.defaultPrevented || !showing) {
+    return;
+  }
+  if (popover.value?.querySelector('[popover]:popover-open, .popover[data-state="open"]')) {
+    return;
+  }
   event.preventDefault();
   event.stopPropagation();
   dismiss("escape");
@@ -271,7 +301,9 @@ function onKeydown(event: KeyboardEvent) {
 // Escape after the control that has focus and before the Dialog does.
 function onHostKeydown(event: KeyboardEvent) {
   const target = event.target as Node;
-  if (popover.value?.contains(target) || trigger?.contains(target)) return;
+  if (popover.value?.contains(target) || trigger?.contains(target)) {
+    return;
+  }
   onKeydown(event);
 }
 
@@ -279,12 +311,16 @@ function onHostKeydown(event: KeyboardEvent) {
 // take focus, none of its parts hears the key. So the Dialog does too, in the capture
 // phase, but only then: with no control focused, it takes the key from nobody.
 function onDialogKeydown(event: KeyboardEvent) {
-  if (event.target === event.currentTarget) onKeydown(event);
+  if (event.target === event.currentTarget) {
+    onKeydown(event);
+  }
 }
 
 // A Dialog that closes, like from its Done button, takes the popover with it.
 function onHostClose() {
-  if (showing) dismiss("closed");
+  if (showing) {
+    dismiss("closed");
+  }
 }
 
 function dismiss(why: PopoverCloseReason | null) {
@@ -299,11 +335,15 @@ function onPointerdown(event: PointerEvent) {
 }
 function onPointerup(event: PointerEvent) {
   const target = event.target as Node;
-  if (pressedOutside && !popover.value?.contains(target) && !trigger?.contains(target)) note("outside");
+  if (pressedOutside && !popover.value?.contains(target) && !trigger?.contains(target)) {
+    note("outside");
+  }
   pressedOutside = false;
 }
 function onPageKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape" && !event.defaultPrevented) note("escape");
+  if (event.key === "Escape" && !event.defaultPrevented) {
+    note("escape");
+  }
 }
 function onTriggerClick() {
   note("trigger");
@@ -318,11 +358,17 @@ function listen(on: boolean) {
   trigger?.[method]("keydown", onKeydown as EventListener);
   trigger?.[method]("click", onTriggerClick);
   const host = popover.value?.parentElement?.closest("dialog");
-  if (on) hostParts = [...(host?.children ?? [])];
-  for (const part of hostParts) part[method]("keydown", onHostKeydown as EventListener);
+  if (on) {
+    hostParts = [...(host?.children ?? [])];
+  }
+  for (const part of hostParts) {
+    part[method]("keydown", onHostKeydown as EventListener);
+  }
   host?.[method]("keydown", onDialogKeydown as EventListener, true);
   host?.[method]("close", onHostClose);
-  if (!on) hostParts = [];
+  if (!on) {
+    hostParts = [];
+  }
   if (!anchored()) {
     window[method]("scroll", update, { capture: true, passive: true } as AddEventListenerOptions);
     window[method]("resize", update);
@@ -339,9 +385,14 @@ watch(
   open,
   (value) => {
     const el = popover.value;
-    if (!el?.showPopover) return;
-    if (value && !showing) el.showPopover();
-    else if (!value && showing) dismiss(null);
+    if (!el?.showPopover) {
+      return;
+    }
+    if (value && !showing) {
+      el.showPopover();
+    } else if (!value && showing) {
+      dismiss(null);
+    }
   },
   { flush: "post" },
 );
@@ -351,29 +402,37 @@ watch(
 const anchored = () => globalThis.CSS?.supports?.("position-area: top") ?? false;
 
 function update() {
-  if (!anchored()) place();
-  if (arrow) aim();
+  if (!anchored()) {
+    place();
+  }
+  if (arrow) {
+    aim();
+  }
 }
 
 // The arrow follows it on every frame while it's open, since the browser moves an anchored
 // popover after a scroll handler runs, and a flip can move it with no scroll at all.
 function follow() {
-  if (state.value !== "open") return;
+  if (state.value !== "open") {
+    return;
+  }
   aim();
   frame = requestAnimationFrame(follow);
 }
 
 // Without anchor positioning: the chosen side of the trigger, or the other side when it
-// doesn't fit, centred on the trigger and kept inside the viewport.
+// doesn't fit, centered on the trigger and kept inside the viewport.
 function place() {
   const el = popover.value;
-  if (!el || !trigger) return;
+  if (!el || !trigger) {
+    return;
+  }
   // Its margin is the gap, which `left` and `top` place it outside of.
-  const gap = parseFloat(getComputedStyle(el).marginTop) || 0;
+  const gap = Number.parseFloat(getComputedStyle(el).marginTop) || 0;
   const a = trigger.getBoundingClientRect();
   // Its exact size, without the scale it grows in from, which getBoundingClientRect() would include.
-  const width = parseFloat(getComputedStyle(el).width);
-  const height = parseFloat(getComputedStyle(el).height);
+  const width = Number.parseFloat(getComputedStyle(el).width);
+  const height = Number.parseFloat(getComputedStyle(el).height);
   const { clientWidth, clientHeight } = document.documentElement;
   const rtl = getComputedStyle(trigger).direction === "rtl";
   const sides = { top: "top", bottom: "bottom", start: rtl ? "right" : "left", end: rtl ? "left" : "right" } as const;
@@ -385,10 +444,14 @@ function place() {
     right: a.right + gap + width <= clientWidth,
   };
   let at: keyof typeof opposite = sides[placement];
-  if (!fits[at] && fits[opposite[at]]) at = opposite[at];
+  if (!fits[at] && fits[opposite[at]]) {
+    at = opposite[at];
+  }
   // Beside a trigger with room on neither side, like on a phone, it goes below it or above it,
   // rather than over it.
-  else if (!fits[at] && (at === "left" || at === "right")) at = fits.bottom || !fits.top ? "bottom" : "top";
+  else if (!fits[at] && (at === "left" || at === "right")) {
+    at = fits.bottom || !fits.top ? "bottom" : "top";
+  }
   const across = at === "top" || at === "bottom";
   const x = across ? a.left + (a.width - width) / 2 : at === "left" ? a.left - gap - width : a.right + gap;
   const y = across ? (at === "top" ? a.top - gap - height : a.bottom + gap) : a.top + (a.height - height) / 2;
@@ -397,13 +460,15 @@ function place() {
 }
 
 // With an arrow: the side it opened on, from where its edges are against the trigger's, since
-// the screen's edge can push a side popover off the trigger's centre, and the scale it grows
-// in from only moves them inwards. Then the arrow across from the trigger's centre, or as
+// the screen's edge can push a side popover off the trigger's center, and the scale it grows
+// in from only moves them inwards. Then the arrow across from the trigger's center, or as
 // close as the rounded corners allow.
 function aim() {
   const el = popover.value;
   const part = arrowPart.value;
-  if (!el || !part || !trigger) return;
+  if (!el || !part || !trigger) {
+    return;
+  }
   const a = trigger.getBoundingClientRect();
   const p = el.getBoundingClientRect();
   const x = p.left + p.width / 2;
@@ -411,17 +476,21 @@ function aim() {
   side.value = p.right <= a.left ? "left" : p.left >= a.right ? "right" : p.bottom <= a.top ? "top" : "bottom";
   const across = side.value === "top" || side.value === "bottom";
   const box = getComputedStyle(el);
-  const length = parseFloat(across ? box.width : box.height);
-  const centre = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
-  const clear = parseFloat(box.borderTopLeftRadius) + parseFloat(getComputedStyle(part).width) / Math.SQRT2;
-  const offset = clear * 2 < length ? Math.max(clear, Math.min(centre, length - clear)) : length / 2;
+  const length = Number.parseFloat(across ? box.width : box.height);
+  const center = across ? a.left + a.width / 2 - (x - length / 2) : a.top + a.height / 2 - (y - length / 2);
+  const clear = Number.parseFloat(box.borderTopLeftRadius) + Number.parseFloat(getComputedStyle(part).width) / Math.SQRT2;
+  const offset = clear * 2 < length ? Math.max(clear, Math.min(center, length - clear)) : length / 2;
   part.style.left = across ? `${offset - el.clientLeft}px` : "";
   part.style.top = across ? "" : `${offset - el.clientTop}px`;
 }
 
 onMounted(() => {
-  for (const el of triggers()) expand(el, false);
-  if (open.value) popover.value?.showPopover?.();
+  for (const el of triggers()) {
+    expand(el, false);
+  }
+  if (open.value) {
+    popover.value?.showPopover?.();
+  }
 
   if (import.meta.env.DEV && !title.trim()) {
     console.warn("[Popover] has no title: give it one, since it's what names the popover.", popover.value);
@@ -429,7 +498,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if (showing) dismiss(null);
+  if (showing) {
+    dismiss(null);
+  }
   listen(false);
   expand(trigger, false);
   unanchor();
@@ -505,7 +576,7 @@ onBeforeUnmount(() => {
     /* The arrow's width and height, before it's turned, when it has one. */
     --popover--arrow--size: 0.75rem;
 
-    /* Beside the trigger, centred on it, and on the other side when there's no room. When
+    /* Beside the trigger, centered on it, and on the other side when there's no room. When
        neither side has room, it shrinks on one with about half the screen or more, and its
        body scrolls. */
     position: fixed;
@@ -629,14 +700,14 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .popover {
       --popover--border-color: currentColor;
     }
   }
 
-  /* Forced colors mode drops the shadow, so the border, in the system's text colour, marks its edge. */
+  /* Forced colors mode drops the shadow, so the border, in the system's text color, marks its edge. */
   @media (forced-colors: active) {
     .popover {
       border-color: CanvasText;
@@ -668,15 +739,17 @@ onBeforeUnmount(() => {
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type VNodeChild } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { VNodeChild } from "vue";
 import Dialog from "../dialog/Dialog.vue";
 import Tooltip from "../tooltip/Tooltip.vue";
-import Popover, { type PopoverProps } from "./Popover.vue";
+import Popover from "./Popover.vue";
+import type { PopoverProps } from "./Popover.vue";
 
 // jsdom has no Popover API, so these stand in for the parts the Popover relies on: showing
 // and hiding with `beforetoggle` and `toggle`, giving focus back to whatever had it before,
 // a `popovertarget` button toggling its popover, and the closes the browser makes itself,
-// after the event that caused them, for an Escape nobody cancelled and for a press that
+// after the event that caused them, for an Escape nobody canceled and for a press that
 // starts and ends outside. They can't put it in the top layer or place it, which the
 // checklist checks in a browser instead.
 const shown = new Set<HTMLElement>();
@@ -699,15 +772,20 @@ function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | 
     // where a click doesn't focus the button.
     const before = previous.get(el);
     if (focusPrevious && el.contains(document.activeElement)) {
-      if (before instanceof HTMLElement && before !== document.body) before.focus();
-      else (document.activeElement as HTMLElement).blur();
+      if (before instanceof HTMLElement && before !== document.body) {
+        before.focus();
+      } else {
+        (document.activeElement as HTMLElement).blur();
+      }
     }
   }
   // jsdom hides every popover, as browsers hide a closed one, but can't match :popover-open,
   // which shows an open one, so this stands in for it.
   el.style.display = newState === "open" ? "flex" : "";
   const fire = (old: string) => el.dispatchEvent(Object.assign(new Event("toggle"), { newState, oldState: old, source }));
-  if (!deferToggle) return fire(oldState);
+  if (!deferToggle) {
+    return fire(oldState);
+  }
   const pending = pendingToggle.get(el);
   clearTimeout(pending?.timer);
   const old = pending?.oldState ?? oldState;
@@ -722,16 +800,22 @@ function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | 
 
 beforeAll(() => {
   HTMLElement.prototype.showPopover = function (this: HTMLElement) {
-    if (!shown.has(this)) toggle(this, "open");
+    if (!shown.has(this)) {
+      toggle(this, "open");
+    }
   };
   HTMLElement.prototype.hidePopover = function (this: HTMLElement) {
-    if (shown.has(this)) toggle(this, "closed");
+    if (shown.has(this)) {
+      toggle(this, "closed");
+    }
   };
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.open = true;
   };
   HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     this.open = false;
     this.dispatchEvent(new Event("close"));
   };
@@ -739,11 +823,15 @@ beforeAll(() => {
   document.addEventListener("click", (event) => {
     const invoker = (event.target as Element).closest<HTMLElement>("[popovertarget]");
     const target = invoker && document.getElementById(invoker.getAttribute("popovertarget")!);
-    if (!target) return;
+    if (!target) {
+      return;
+    }
     queueMicrotask(() => (shown.has(target) ? toggle(target, "closed", invoker) : toggle(target, "open", invoker)));
   });
   window.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (event.key !== "Escape" || event.defaultPrevented) {
+      return;
+    }
     queueMicrotask(() => [...shown].at(-1)?.hidePopover());
   });
   let down: EventTarget | null = null;
@@ -760,9 +848,25 @@ beforeAll(() => {
   });
 });
 
+// Waits for every deferred `toggle` to fire, rather than for a fixed time. The click and
+// Escape stand-ins show or hide the popover in a microtask, which may not have run yet when
+// this starts, so it waits a task at a time until no `toggle` is left.
+async function toggled() {
+  do {
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  } while (pendingToggle.size);
+}
+
 afterEach(() => {
   shown.clear();
   deferToggle = false;
+  // A `toggle` still on its way would reach a popover the next test can't see.
+  for (const { timer } of pendingToggle.values()) {
+    clearTimeout(timer);
+  }
+  pendingToggle.clear();
 });
 
 const field = (id: string, text: string) => [h("label", { for: id }, text), h("input", { id })];
@@ -1175,7 +1279,7 @@ describe("Popover", () => {
     deferToggle = true;
     popover().hidePopover();
     first.click();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(first).toHaveAttribute("aria-expanded", "true");
     expect(second).toHaveAttribute("aria-expanded", "false");
     expect(second.style.getPropertyValue("anchor-name")).toBe("");
@@ -1185,7 +1289,7 @@ describe("Popover", () => {
     const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     second.dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(first).toHaveAttribute("aria-expanded", "false");
     expect(second).toHaveAttribute("aria-expanded", "false");
   });
@@ -1209,6 +1313,27 @@ describe("Popover", () => {
     expect(screen.getByRole("button", { name: "Filters" })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("gives focus back to its trigger when it unmounts while it's open, with the toggle a task late", async () => {
+    const shownPopover = ref(true);
+    render({
+      render: () => [
+        button("Filters", { popovertarget: "filters" }),
+        shownPopover.value ? h(Popover, { id: "filters", title: "Filters" }, () => field("open-only", "Open issues only")) : null,
+      ],
+    });
+    deferToggle = true;
+    const trigger = screen.getByRole("button", { name: "Filters" });
+    // As in Safari, where a click doesn't focus the button.
+    trigger.click();
+    await toggled();
+    expect(screen.getByRole("textbox", { name: "Open issues only" })).toHaveFocus();
+
+    shownPopover.value = false;
+    await nextTick();
+    await toggled();
+    expect(trigger).toHaveFocus();
+  });
+
   it("opens again when your code closes it and opens it again before the browser says it closed", async () => {
     deferToggle = true;
     const open = ref(false);
@@ -1228,7 +1353,7 @@ describe("Popover", () => {
     await nextTick();
     open.value = true;
     await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(shown.has(popover())).toBe(true);
     expect(popover()).toHaveAttribute("data-state", "open");
     expect(open.value).toBe(true);
@@ -1250,7 +1375,7 @@ describe("Popover", () => {
     await nextTick();
     open.value = false;
     await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(shown.has(popover())).toBe(false);
     expect(popover()).toHaveAttribute("data-state", "closed");
     expect(open.value).toBe(false);
@@ -1326,9 +1451,12 @@ describe("Popover", () => {
     const fallback = render(Popover, { props: { id: "hint", title: "Hint" } });
     expect(fallback.container.querySelector(".popover")).toHaveAttribute("data-placement", "bottom");
     // The close button is a Button, with parts of its own.
-    const parts = [...el.querySelectorAll("[data-slot]")]
+    const parts = el
+      .querySelectorAll("[data-slot]")
+      .values()
       .filter((part) => !part.parentElement?.closest('[data-slot="close"]'))
-      .map((part) => part.getAttribute("data-slot"));
+      .map((part) => part.getAttribute("data-slot"))
+      .toArray();
     expect(parts).toEqual(["header", "title", "close", "body", "arrow"]);
   });
 
@@ -1337,7 +1465,7 @@ describe("Popover", () => {
     const first = render(Popover, options).container.innerHTML;
     const { container, rerender } = render(Popover, options);
     // The anchor's name is generated once it mounts, so it's left out of the comparison.
-    const strip = (html: string) => html.replace(/ style="[^"]*"/g, "");
+    const strip = (html: string) => html.replaceAll(/ style="[^"]*"/g, "");
     expect(strip(container.innerHTML)).toBe(strip(first));
     expect(first).not.toMatch(/id="(?!filters)/);
 
@@ -1368,22 +1496,22 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "bottom"));
-    // Across from the trigger's centre, 50px in from the popover's left edge.
+    // Across from the trigger's center, 50px in from the popover's left edge.
     expect((arrow as HTMLElement).style.left).toBe("50px");
 
-    // Flipped above a trigger near the left edge, as close to its centre as the corner allows:
+    // Flipped above a trigger near the left edge, as close to its center as the corner allows:
     // the radius and half the arrow's diagonal, 8 + 12 / √2.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(0, 300, 10, 30);
     popover().getBoundingClientRect = () => new DOMRect(0, 170, 200, 120);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "top"));
-    expect(parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
+    expect(Number.parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
   });
 
-  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's centre", async () => {
+  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's center", async () => {
     const user = userEvent.setup();
     page({ placement: "start" });
     const arrow = popover().querySelector<HTMLElement>('[data-slot="arrow"]')!;
-    // Beside a trigger near the bottom of the screen, pushed up so its centre is above the
+    // Beside a trigger near the bottom of the screen, pushed up so its center is above the
     // trigger's, but wholly to its left.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(400, 700, 100, 30);
     popover().getBoundingClientRect = () => new DOMRect(180, 580, 200, 200);
@@ -1394,7 +1522,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "left"));
-    // Across from the trigger's centre, at 715, 135px down from the popover's top at 580.
+    // Across from the trigger's center, at 715, 135px down from the popover's top at 580.
     expect(arrow.style.top).toBe("135px");
   });
 
@@ -1405,7 +1533,9 @@ describe("Popover", () => {
     await openFrom(user);
     expect(popover()).toHaveAttribute("data-state", "open");
     expect(popover().querySelector('[data-slot="arrow"]')).toBeNull();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
     expect(popover()).not.toHaveAttribute("data-side");
   });
 
@@ -1428,7 +1558,7 @@ describe("Popover", () => {
     expect(anchor).toMatch(/^--popover-/);
     expect(popover().style.getPropertyValue("position-anchor")).toBe(anchor);
     // Its start is the trigger's right in right-to-left text: past its right edge, at 500.
-    expect(parseFloat(popover().style.left)).toBe(500);
+    expect(Number.parseFloat(popover().style.left)).toBe(500);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();
@@ -1451,7 +1581,7 @@ describe("Popover", () => {
     await openFrom(user);
     await nextTick();
     // Its end is the trigger's left: 200px wide, before its left edge at 400.
-    expect(parseFloat(popover().style.left)).toBe(200);
+    expect(Number.parseFloat(popover().style.left)).toBe(200);
     unmount();
 
     page();
@@ -1460,7 +1590,7 @@ describe("Popover", () => {
     size();
     await openFrom(user);
     await nextTick();
-    expect(parseFloat(popover().style.top)).toBe(640);
+    expect(Number.parseFloat(popover().style.top)).toBe(640);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();
@@ -1478,7 +1608,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await nextTick();
-    expect(parseFloat(popover().style.top)).toBe(336);
+    expect(Number.parseFloat(popover().style.top)).toBe(336);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();
@@ -1502,7 +1632,7 @@ describe("Popover", () => {
 ## Sources
 
 - [HTML Standard: the popover attribute](https://html.spec.whatwg.org/multipage/popover.html), for `popover="auto"`, `popovertarget`, light dismiss, the focusing steps and giving focus back
-- [HTML Standard: close requests](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers), for a cancelled `Escape` that closes nothing
+- [HTML Standard: close requests](https://html.spec.whatwg.org/multipage/interaction.html#close-requests-and-close-watchers), for a canceled `Escape` that closes nothing
 - [HTML Accessibility API Mappings](https://www.w3.org/TR/html-aam-1.0/), for the expanded state `popovertarget` gives a button, the details relation and the `group` role of a popover without one
 - [WAI-ARIA 1.2: dialog](https://www.w3.org/TR/wai-aria-1.2/#dialog) and [aria-haspopup](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup), for a non-modal dialog and its trigger
 - [WAI-ARIA Authoring Practices: Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), for a button that shows and hides content with `aria-expanded`

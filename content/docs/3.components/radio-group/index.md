@@ -1,11 +1,14 @@
 ---
 title: Radio Group
 description: How to build a radio group that asks one clear question, lets people pick one answer with a pointer or the arrow keys, says what's wrong when they skip it, and that agents can check.
+seo:
+  title: "Accessible Radio Group - Guidelines"
+  description: "How to build a radio group that asks one clear question, that lets people pick one answer with a pointer or the arrow keys and that agents can check."
 navigation:
   title: Overview
 ---
 
-Radio groups let people pick one option out of a few, like a delivery speed or a plan, while every option stays in view. They look like a list of circles with words beside them, which is why they're so often built from scratch. Think of radios that each have their own `name`, so people can check all of them at once, a question that's a heading rather than a legend, so screen readers never read it, or a group that turns red when people skip it, but doesn't tell screen reader users anything at all.
+Radio groups let people pick one option out of a few, like a delivery speed or a plan, and every option stays in view. They look like a list of circles with words beside them. That's why they're so often built from scratch. Think of radios that each have their own `name`, so people can check all of them at once, a question in a heading instead of a legend, so screen readers never read it, or a group that turns red when people skip it and tells screen reader users nothing.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +32,11 @@ How agents read, fill in and check a radio group, from its accessibility tree to
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/radio-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/radio-group#checklist), so feel free to click and arrow through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Radio Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/radio-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/radio-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/radio-group#checklist), so you can click and arrow through them as you read.
 
-The Radio Group is the question, and each Radio inside it is one answer. The group renders its legend, its hint and its error message, since a fieldset needs its legend inside it, and its radios share its name, its size and its value, so they can never disagree.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Radio Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/radio-group/ax#deterministic).
+
+The Radio Group is the question, and each Radio inside it is one answer. The group renders its legend, its hint and its error message, since a fieldset needs its legend inside it. Its radios share its name, its size and its value, so they can never disagree.
 
 ::radio-group-playground
 ::
@@ -51,9 +56,11 @@ The Radio Group is the question, and each Radio inside it is one answer. The gro
 
 Here's every rule in one place, along with where it comes from and how to check it. A radio group meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Radio Group itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like asking a question in the legend, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like labelling every radio: the Radio wraps its input in its label, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Radio Group, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like asking a question in the legend, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like labeling every radio: the Radio wraps its input in its label, as long as you give it one.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** or the **APG**. The rest are **Open Components** rules, which are our own, like checking a group when people submit rather than as they pass through it. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44px rows on touch screens, and a rule that asks for more than its criterion says **beyond**, like using native radios, where WCAG would let you rebuild them by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML** or the **APG**. The rest are our own **Open Components** rules, like checking a group when people submit, not as they pass through it.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44px rows on touch screens. A rule that asks for more than its criterion says **beyond**, like using native radios. WCAG would let you rebuild them by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -64,7 +71,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. It's two components, the Radio Group and the Radio, which reads its name, size, required state and value from the group it's in. Feel free to copy them into your design system and change how they look, but try to keep how they behave. They read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. It's two components, the Radio Group and the Radio. The Radio reads its name, size, required state and value from the group it's in.
+
+You can copy them into your design system and change how they look. Keep how they behave. They read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `RadioGroup.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -237,7 +246,7 @@ onMounted(() => {
     margin: 0;
   }
   .radio-group > [data-slot="hint"] {
-    /* The text colour at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the Input's placeholder. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .radio-group > [data-slot="error"] {
@@ -295,7 +304,9 @@ const group = inject(RadioGroupKey, undefined);
 // A bound group only gets that value on its next render, so until it's mounted the
 // radio checks itself, which is what the server renders and hydration matches.
 const starting = ref(checked && group?.value === undefined);
-if (starting.value) group?.select(value);
+if (starting.value) {
+  group?.select(value);
+}
 
 const attrs = useAttrs();
 // Classes and styles go on the root, which lays out the row, so a class can set its
@@ -353,7 +364,7 @@ onMounted(() => {
     --radio--font-size: 0.875rem;
     /* The indicator is the size of the Input's icons. */
     --radio--indicator--size: 1rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see every option. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see every option. */
     --radio--indicator--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --radio--indicator--fill: transparent;
     --radio--dot--color: var(--color--primary-contrast);
@@ -429,7 +440,7 @@ onMounted(() => {
       --radio--indicator--border-color: color-mix(in srgb, currentColor 80%, transparent);
     }
   }
-  /* Checked is filled as well as dotted, so it differs from unchecked by more than a colour. */
+  /* Checked is filled as well as dotted, so it differs from unchecked by more than a color. */
   .radio:has(> [data-slot="control"]:checked) {
     --radio--indicator--border-color: var(--color--primary);
     --radio--indicator--fill: var(--color--primary);
@@ -461,7 +472,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the ring is drawn in the text colour at full strength. */
+  /* With more contrast, the ring is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .radio,
     .radio:hover {
@@ -470,7 +481,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode drops backgrounds and shadows, which draw the dot, so the
-     browser draws its own radio, in the user's colours. */
+     browser draws its own radio, in the user's colors. */
   @media (forced-colors: active) {
     .radio > [data-slot="control"] {
       appearance: auto;
@@ -490,7 +501,8 @@ onMounted(() => {
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { createSSRApp, h, nextTick, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import { renderToString } from "vue/server-renderer";
 import Radio from "./Radio.vue";
 import RadioGroup from "./RadioGroup.vue";
@@ -640,7 +652,9 @@ describe("RadioGroup", () => {
       render: () => h("form", [h(RadioGroup, { name: "delivery", legend: "Delivery", required: true }, () => radios())]),
     });
 
-    for (const radio of screen.getAllByRole("radio")) expect(radio).toBeRequired();
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toBeRequired();
+    }
     expect(screen.getByRole("radiogroup").closest("form")!.checkValidity()).toBe(false);
   });
 
@@ -760,7 +774,9 @@ describe("RadioGroup", () => {
     expect(group).toHaveAttribute("aria-invalid", "true");
     expect(group).toHaveAttribute("aria-describedby", "delivery-hint delivery-error");
     expect(group).toHaveAccessibleDescription("Express arrives the next working day Choose how you'd like your order delivered");
-    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toHaveAttribute("aria-invalid");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toHaveAttribute("aria-invalid");
+    }
 
     await rerender({ error: undefined });
     expect(group).not.toHaveAttribute("aria-invalid");
@@ -800,7 +816,9 @@ describe("RadioGroup", () => {
     });
 
     expect(container.firstElementChild).toHaveAttribute("data-size", "lg");
-    for (const radio of container.querySelectorAll(".radio")) expect(radio).toHaveAttribute("data-size", "lg");
+    for (const radio of container.querySelectorAll(".radio")) {
+      expect(radio).toHaveAttribute("data-size", "lg");
+    }
   });
 
   it("mirrors its orientation as a data attribute, keeps its radios in their own part, and never sets aria-orientation", async () => {
@@ -869,7 +887,7 @@ describe("RadioGroup", () => {
 
 - [WAI-ARIA Authoring Practices: Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/), for the keyboard
 - [WAI-ARIA 1.2: `aria-invalid`](https://www.w3.org/TR/wai-aria-1.2/#aria-invalid) and [`radiogroup`](https://www.w3.org/TR/wai-aria-1.2/#radiogroup), for the roles `aria-invalid` is supported on
-- [HTML Accessibility API Mappings: fieldset accessible name computation](https://www.w3.org/TR/html-aam-1.0/#fieldset-element-accessible-name-computation), for naming a fieldset from its legend whatever its role, which `aria-labelledby` backs up
+- [HTML Accessibility API Mappings: fieldset accessible name computation](https://www.w3.org/TR/html-aam-1.0/#fieldset-element-accessible-name-computation), for naming a fieldset from its legend whatever its role, with `aria-labelledby` as a backup
 - [HTML Standard: the radio button state](https://html.spec.whatwg.org/multipage/input.html#radio-button-state-(type=radio)) and [the fieldset element](https://html.spec.whatwg.org/multipage/form-elements.html#the-fieldset-element)
 - [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/)
 - [Understanding SC 3.2.2: On Input](https://www.w3.org/WAI/WCAG22/Understanding/on-input.html), for not acting on a change

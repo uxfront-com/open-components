@@ -8,7 +8,7 @@ link:
   to: /docs/foundations/design-tokens
 ---
 
-Every component reads its colours, sizes and spacing from CSS variables, and their names are all that people, tools and agents have to go on. Our first Foundations page shows you how to name them, so that everyone reads them the same way.
+Every component reads its colors, sizes and spacing from CSS variables, and their names are all that people, tools and agents have to go on. Our first Foundations page shows you how to name them, so that everyone reads them the same way.
 
 ## New
 

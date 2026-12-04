@@ -1,11 +1,14 @@
 ---
 title: Checkbox Group
 description: How to build a group of checkboxes that people can pick any number of options from, that's named by its question, that says when they need to pick one, and that agents can check.
+seo:
+  title: "Accessible Checkbox Group - Guidelines"
+  description: "How to build a group of checkboxes that's named by its question, that people can pick any number of options from and that agents can check."
 navigation:
   title: Overview
 ---
 
-Checkbox groups let people pick any number of options from a short list, like the emails they'd like to get, or the days they're free. Each box on its own is a [Checkbox](/docs/components/checkbox), and what goes wrong is usually what holds them together. Think of boxes that a screen reader announces one by one, without the question they answer, a "Select all" box that stays unchecked when every option is checked, or a form that says "This field is required" until you've checked every single box.
+Checkbox groups let people pick any number of options from a short list, like the emails they'd like to get, or the days they're free. Each box is a [Checkbox](/docs/components/checkbox). What goes wrong is usually what holds them together. Think of boxes that a screen reader announces one by one, without the question they answer, a "Select all" box that stays unchecked when every option is checked, or a form that says "This field is required" until you've checked every single box.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +32,11 @@ How agents read, build and check a checkbox group, from its accessibility tree t
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox-group#checklist), so feel free to check and uncheck them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox-group/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/checkbox-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox-group#checklist). You can check and uncheck them as you read.
 
-The Checkbox Group is a `<fieldset>` of Checkboxes, so every rule on the [Checkbox](/docs/components/checkbox#checklist) page holds for each of its boxes, and this page covers what a group adds on top. Its hint and error message are elements of their own, which you link to it by ID, like the [Input](/docs/components/input)'s.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox-group/ax#deterministic).
+
+The Checkbox Group is a `<fieldset>` of Checkboxes, so every rule on the [Checkbox](/docs/components/checkbox#checklist) page holds for each of its boxes. This page covers what a group adds on top. Its hint and error message are separate elements, and you link them to the group by ID, like the [Input](/docs/components/input)'s.
 
 ::checkbox-group-playground
 ::
@@ -52,11 +57,13 @@ The Checkbox Group is a `<fieldset>` of Checkboxes, so every rule on the [Checkb
 
 ## Checklist
 
-Here's every rule in one place, along with where it comes from and how to check it. A checkbox group meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it. Each of its boxes is a Checkbox, so the [Checkbox's checklist](/docs/components/checkbox#checklist) applies to every one of them as well, and the rules below only cover what the group adds.
+Here's every rule in one place, along with where it comes from and how to check it. A checkbox group meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it. Each of its boxes is a Checkbox, so the [Checkbox's checklist](/docs/components/checkbox#checklist) applies to every one of them as well. The rules below only cover what the group adds.
 
-The scope says who meets a rule. **Component** rules are met by the Checkbox Group itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing a legend that asks the question, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid group: the Checkbox Group marks its boxes invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Checkbox Group, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like writing a legend that asks the question, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid group: the Checkbox Group marks its boxes invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. Many rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML** or the **APG**. The rest are **Open Components** rules, which are our own, like stacking options in a column. Where a rule goes further than WCAG asks at level AA, its basis says so with **beyond**.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many rules rest on it and name the success criteria behind them. A few come from **HTML** or the **APG**.
+
+The rest are our own **Open Components** rules, like stacking options in a column. Where a rule goes further than WCAG asks at level AA, its basis says so with **beyond**.
 
 You'll find the rules for each layer on its page:
 
@@ -67,7 +74,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It's built out of the [Checkbox](/docs/components/checkbox#reference-implementation), which it imports from `../checkbox/Checkbox.vue`, so copy `Checkbox.vue` too. Both read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme as well.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+
+It's built out of the [Checkbox](/docs/components/checkbox#reference-implementation) and imports it from `../checkbox/Checkbox.vue`, so copy `Checkbox.vue` too. Both read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme as well.
 
 The tests are in `CheckboxGroup.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -87,7 +96,7 @@ export interface CheckboxGroupOption {
 
 export interface CheckboxGroupProps {
   /** One checkbox per option, in this order. */
-  options: CheckboxGroupOption[];
+  options: Array<CheckboxGroupOption>;
   /** The name every checkbox shares, so the form sends the group as one field with a value per checked option. */
   name?: string;
   size?: "xs" | "sm" | "md" | "lg" | "xl";
@@ -105,7 +114,7 @@ defineOptions({ inheritAttrs: false });
 const { options, name, size = "md", orientation = "vertical", disabled = false, selectAll } = defineProps<CheckboxGroupProps>();
 
 /** The checked options' values, in the options' order, which `v-model:value` binds. Without it, the group keeps its own, and starts from `value`. */
-const value = defineModel<string[]>("value", { default: () => [] });
+const value = defineModel<Array<string>>("value", { default: () => [] });
 
 defineSlots<{
   /** The legend, which names the group. */
@@ -281,7 +290,8 @@ onMounted(() => {
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import CheckboxGroup from "./CheckboxGroup.vue";
 
 const options = [
@@ -349,12 +359,12 @@ describe("CheckboxGroup", () => {
 
   it("binds its value as a list with v-model, or keeps its own without it, starting from value", async () => {
     const user = userEvent.setup();
-    const picked = ref<string[]>(["mushrooms"]);
+    const picked = ref<Array<string>>(["mushrooms"]);
     render({
       render: () => [
         h(
           CheckboxGroup,
-          { name: "bound", options, value: picked.value, "onUpdate:value": (value: string[]) => (picked.value = value) },
+          { name: "bound", options, value: picked.value, "onUpdate:value": (value: Array<string>) => (picked.value = value) },
           () => "Bound",
         ),
         h(CheckboxGroup, { name: "unbound", options: [{ value: "yes", label: "Unbound option" }], value: ["yes"] }, () => "Unbound"),
@@ -418,7 +428,7 @@ describe("CheckboxGroup", () => {
 
   it("shows its select-all box checked, unchecked or mixed from its options, and checks or clears them all from it", async () => {
     const user = userEvent.setup();
-    const picked = ref<string[]>([]);
+    const picked = ref<Array<string>>([]);
     render({
       render: () =>
         h(
@@ -428,7 +438,7 @@ describe("CheckboxGroup", () => {
             options,
             selectAll: "All toppings",
             value: picked.value,
-            "onUpdate:value": (value: string[]) => (picked.value = value),
+            "onUpdate:value": (value: Array<string>) => (picked.value = value),
           },
           toppings,
         ),
@@ -489,7 +499,9 @@ describe("CheckboxGroup", () => {
     await user.click(screen.getByRole("checkbox", { name: "All toppings" }));
     await user.click(screen.getByText("Mushrooms"));
     expect(document.body).toHaveFocus();
-    for (const checkbox of screen.getAllByRole("checkbox")) expect(checkbox).toBeDisabled();
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeDisabled();
+    }
     expect(screen.getByRole("checkbox", { name: "Mushrooms" })).not.toBeChecked();
     expect([...new FormData(container.querySelector("form")!)]).toEqual([]);
   });
@@ -523,7 +535,9 @@ describe("CheckboxGroup", () => {
     const root = row.firstElementChild!;
     expect(root).toHaveAttribute("data-orientation", "horizontal");
     expect(root).toHaveAttribute("data-size", "lg");
-    for (const checkbox of root.querySelectorAll(".checkbox")) expect(checkbox).toHaveAttribute("data-size", "lg");
+    for (const checkbox of root.querySelectorAll(".checkbox")) {
+      expect(checkbox).toHaveAttribute("data-size", "lg");
+    }
   });
 
   it("renders the same markup every time, with its parts in a fixed order, across states", async () => {

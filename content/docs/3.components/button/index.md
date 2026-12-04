@@ -1,6 +1,8 @@
 ---
 title: Button
 description: How to build a button that looks right, works for everyone, feels familiar to every developer and can be checked by your agents.
+seo:
+  title: "Accessible Button - Guidelines"
 navigation:
   title: Overview
 ---
@@ -11,7 +13,7 @@ This page walks you through building one the right way. We'll look at:
 
 ::card-group
 :::card{to="/docs/components/button/ui" icon="i-lucide-palette" title="User Interface (UI)"}
-How a button looks, from its parts, variants and colours to its sizes, icons, states and tokens.
+How a button looks, from its parts, variants and colors to its sizes, icons, states and tokens.
 :::
 
 :::card{to="/docs/components/button/ux" icon="i-lucide-user" title="User Experience (UX)"}
@@ -29,9 +31,11 @@ How agents read, build and check a button, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/button#reference-implementation), which does its part of every rule in the [checklist](/docs/components/button#checklist), so feel free to try things out as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Button with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/button/ax#deterministic).
+The examples on this page run on the Button from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can try things out as you read.
 
-::button-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Button with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/button/ax#deterministic).
+
+::inkline-example{example="button/ButtonPlayground" title="Button playground" controls :height="691"}
 ::
 
 | Aspect   | Button                                                                                       |
@@ -42,7 +46,7 @@ Every example on this page runs on our [reference implementation](/docs/componen
 | Keyboard | `Enter` and `Space` activate it, while links only respond to `Enter`                         |
 | States   | Hover, active, focus, disabled, loading, pressed and expanded                                |
 | Variants | `solid`, `outline`, `soft`, `subtle`, `ghost` and `link`                                     |
-| Colours  | `primary`, `secondary`, `neutral`, `success`, `info`, `warning` and `error`                  |
+| Colors  | `primary`, `secondary`, `neutral`, `success`, `info`, `warning` and `error`                  |
 | Sizes    | `xs`, `sm`, `md`, `lg` and `xl`                                                              |
 | Pattern  | [WAI-ARIA APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)                      |
 | WCAG 2.2 | 1.4.3, 1.4.11, 2.1.1, 2.4.7, 2.5.2, 2.5.3, 2.5.8, 4.1.2 and 4.1.3, among others              |
@@ -51,9 +55,11 @@ Every example on this page runs on our [reference implementation](/docs/componen
 
 Here's every rule in one place, along with where it comes from and how to check it. A button meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Button itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping one primary action per view, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like naming an icon-only button: the Button keeps its label as hidden text, as long as you give it one.
+The scope says who meets a rule. **Component** rules are met by the Button, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like keeping one primary action per view, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like naming an icon-only button: the Button keeps its label as hidden text, as long as you give it one.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are **Open Components** rules, which are our own, like never changing a button's size between states. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44 × 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like the underline on `link` buttons, which WCAG would let you swap for a 3:1 contrast with the text around it.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** or the **APG**. The rest are our own **Open Components** rules, like never changing a button's size between states.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44 × 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like the underline on `link` buttons. WCAG would let you swap that underline for a 3:1 contrast with the text around it.
 
 You'll find the rules for each layer on its page:
 
@@ -64,7 +70,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it, and `tokens.css` goes in your theme.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy and its link example. You can copy it into your design system and change how it looks. Keep how it behaves.
+
+It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it. `tokens.css` goes in your theme.
 
 The tests are in `Button.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -148,7 +156,9 @@ function onClick(event: MouseEvent) {
 watch(
   () => loading,
   (isLoading) => {
-    if (isLoading) announce(loadingLabel);
+    if (isLoading) {
+      announce(loadingLabel);
+    }
   },
 );
 
@@ -213,11 +223,11 @@ onMounted(() => {
     --button--font-size: 0.875rem;
     --button--icon--size: 1rem;
     --button--radius: 0.5rem;
-    /* Set per colour, from the theme tokens. */
+    /* Set per color, from the theme tokens. */
     --button--fill: var(--color--neutral);
     --button--fill-contrast: var(--color--neutral-contrast);
     --button--text: var(--color--neutral-text);
-    /* The state layer lays the label's colour over the background (8% on hover, 12% when pressed). */
+    /* The state layer lays the label's color over the background (8% on hover, 12% when pressed). */
     --button--state: 0%;
 
     position: relative;
@@ -279,7 +289,7 @@ onMounted(() => {
     --button--radius: 0.75rem;
   }
 
-  /* Colours */
+  /* Colors */
   .button[data-color="primary"] {
     --button--fill: var(--color--primary);
     --button--fill-contrast: var(--color--primary-contrast);
@@ -336,7 +346,7 @@ onMounted(() => {
     padding-inline: 0;
     background-image: none;
     color: var(--button--text);
-    /* Underlined at rest, so it doesn't rely on colour alone to stand out from the text around it. */
+    /* Underlined at rest, so it doesn't rely on color alone to stand out from the text around it. */
     text-decoration-line: underline;
     text-underline-offset: 0.25em;
   }
@@ -429,7 +439,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, borders are drawn in the label's colour at full strength. */
+  /* With more contrast, borders are drawn in the label's color at full strength. */
   @media (prefers-contrast: more) {
     .button[data-variant="outline"],
     .button[data-variant="subtle"] {
@@ -437,14 +447,14 @@ onMounted(() => {
     }
   }
 
-  /* Forced colors mode drops backgrounds and gradients, so mark states with system colours. */
+  /* Forced colors mode drops backgrounds and gradients, so mark states with system colors. */
   @media (forced-colors: active) {
     .button:focus-visible {
       outline-color: Highlight;
     }
     .button[aria-pressed="true"],
     .button[aria-expanded="true"] {
-      /* We set a system colour pair ourselves, so opt out, or the browser puts a
+      /* We set a system color pair ourselves, so opt out, or the browser puts a
          Canvas backplate behind the label. */
       forced-color-adjust: none;
       background-color: Highlight;
@@ -475,7 +485,9 @@ onMounted(() => {
 let region: HTMLElement | undefined;
 
 export function prepareAnnouncer(): HTMLElement {
-  if (region?.isConnected) return region;
+  if (region?.isConnected) {
+    return region;
+  }
   region = document.createElement("div");
   region.setAttribute("role", "status");
   // Visually hidden, but not with display: none, which would take it out of the accessibility tree.
@@ -494,7 +506,7 @@ export function announce(message: string) {
 ```
 ```css [tokens.css]
 /*
- * The theme tokens the button reads, which are three per colour plus the focus
+ * The theme tokens the button reads, which are three per color plus the focus
  * ring. The values come from the Tailwind CSS palette, and every pairing passes
  * WCAG AA (4.5:1) in every variant, at rest, on hover and when pressed, on both
  * white and zinc-900.
@@ -532,7 +544,7 @@ export function announce(message: string) {
   --color--error-contrast: light-dark(oklch(100% 0 0), oklch(14.1% 0.005 285.823));
   --color--error-text: light-dark(oklch(44.4% 0.177 26.899), oklch(80.8% 0.114 19.571));
 
-  /* One focus colour for every component, with 3:1 or more against the page. */
+  /* One focus color for every component, with 3:1 or more against the page. */
   --color--focus: light-dark(oklch(51.1% 0.262 276.966), oklch(67.3% 0.182 276.935));
 }
 ```
@@ -540,7 +552,8 @@ export function announce(message: string) {
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { h, ref, type ComponentPublicInstance } from "vue";
+import { h, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import Button from "./Button.vue";
 
 const icon = () => h("svg");
@@ -755,4 +768,4 @@ describe("Button", () => {
 - [React Aria: Button](https://react-spectrum.adobe.com/react-aria/Button.html), for the pending state
 - [Primer: Button](https://primer.style/product/components/button/), for the loading state
 - [Base UI: Button](https://base-ui.com/react/components/button), for focusable disabled buttons
-- [Styleframe: Button](https://www.styleframe.dev/docs/theme/components/button), for the colour and variant vocabulary
+- [Styleframe: Button](https://www.styleframe.dev/docs/theme/components/button), for the color and variant vocabulary

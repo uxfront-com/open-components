@@ -1,5 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs, useTemplateRef, watch, type TextareaHTMLAttributes } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  ref,
+  useAttrs,
+  useTemplateRef,
+  watch,
+} from "vue";
+import type { TextareaHTMLAttributes } from "vue";
 import { announce, prepareAnnouncer } from "../button/announce";
 
 export interface TextareaProps {
@@ -72,10 +83,15 @@ const describedBy = () => [attrs["aria-describedby"], countId.value].filter(Bool
 // since a change to your own `style` replaces the root's.
 function setRows() {
   const el = root.value;
-  if (!el) return;
+  if (!el) {
+    return;
+  }
   el.style.setProperty("--textarea--rows", String(rows));
-  if (autoGrow && maxRows !== undefined) el.style.setProperty("--textarea--max-rows", String(maxRows));
-  else el.style.removeProperty("--textarea--max-rows");
+  if (autoGrow && maxRows !== undefined) {
+    el.style.setProperty("--textarea--max-rows", String(maxRows));
+  } else {
+    el.style.removeProperty("--textarea--max-rows");
+  }
 }
 onMounted(setRows);
 onUpdated(setRows);
@@ -84,7 +100,9 @@ onUpdated(setRows);
 // others, it's set to the height of its text, which max-height caps.
 function grow() {
   const el = textarea.value;
-  if (!autoGrow || !el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
+  if (!autoGrow || !el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) {
+    return;
+  }
   el.style.height = "auto";
   el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
 }
@@ -97,11 +115,15 @@ const PAUSE = 1000;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let announced = "";
 function announceCount() {
-  if (limit === undefined) return;
+  if (limit === undefined) {
+    return;
+  }
   clearTimeout(timer);
   timer = setTimeout(() => {
     const near = limit - remaining.value >= limit * NEAR_LIMIT;
-    if (!near || countText.value === announced) return;
+    if (!near || countText.value === announced) {
+      return;
+    }
     announced = countText.value;
     announce(countText.value);
   }, PAUSE);
@@ -124,7 +146,9 @@ function onReset() {
   setTimeout(() => {
     const text = textarea.value?.value ?? "";
     typed.value = text;
-    if (model.value !== undefined) model.value = text;
+    if (model.value !== undefined) {
+      model.value = text;
+    }
   });
 }
 
@@ -133,7 +157,9 @@ defineExpose({ textarea });
 
 onMounted(() => {
   // The live region has to be in the page before anything is announced.
-  if (limit !== undefined) prepareAnnouncer();
+  if (limit !== undefined) {
+    prepareAnnouncer();
+  }
   grow();
   form = textarea.value?.form ?? null;
   form?.addEventListener("reset", onReset);
@@ -198,9 +224,9 @@ onBeforeUnmount(() => {
     --textarea--padding: 0.75rem;
     --textarea--font-size: 0.875rem;
     --textarea--radius: 0.5rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see where to type. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
     --textarea--border-color: color-mix(in srgb, currentColor 55%, transparent);
-    /* The text colour at 70%, which has 4.5:1 against the page, like the placeholder. */
+    /* The text color at 70%, which has 4.5:1 against the page, like the placeholder. */
     --textarea--count--color: color-mix(in srgb, currentColor 70%, transparent);
     /* What's left of one row's height once its line of text is in, above and below it.
        `lh` is the textarea's line height, so it follows larger text and wider lines. */
@@ -276,7 +302,7 @@ onBeforeUnmount(() => {
     resize: block;
   }
   .textarea > [data-slot="control"]::placeholder {
-    /* The text colour at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
+    /* The text color at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     opacity: 1;
   }
@@ -344,14 +370,14 @@ onBeforeUnmount(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .textarea {
       --textarea--border-color: currentColor;
     }
   }
 
-  /* Forced colors mode keeps borders but drops shadows, so mark states with system colours. */
+  /* Forced colors mode keeps borders but drops shadows, so mark states with system colors. */
   @media (forced-colors: active) {
     .textarea > [data-slot="control"]:focus-visible {
       outline-color: Highlight;

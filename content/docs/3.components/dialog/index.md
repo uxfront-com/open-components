@@ -1,11 +1,13 @@
 ---
 title: Dialog
 description: How to build a modal dialog that takes focus and gives it back, that everyone can close, that developers control and that agents can check.
+seo:
+  title: "Accessible Dialog - Guidelines"
 navigation:
   title: Overview
 ---
 
-Dialogs ask for someone's full attention, like confirming a delete, editing a profile or signing in, while the page waits behind them. So much of what a dialog does happens out of sight, in focus and in the accessibility tree, which is why it's so easy to get wrong. Think of a dialog that keyboard users can tab straight out of into the page behind it, one that a screen reader announces as nothing at all, or one that closes and throws focus back to the top of the page.
+Dialogs ask for someone's full attention, like confirming a delete, editing a profile or signing in, and the page waits behind them. So much of what a dialog does happens out of sight, in focus and in the accessibility tree. That's why it's so easy to get wrong. Think of a dialog that keyboard users can tab straight out of into the page behind it, one that a screen reader announces as nothing at all, or one that closes and throws focus back to the top of the page.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,7 +31,9 @@ How agents read, open and check a dialog, from its accessibility tree to its con
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/dialog#reference-implementation), which does its part of every rule in the [checklist](/docs/components/dialog#checklist), so feel free to open them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each, apart from two names in Angular, which [Type-safe](/docs/components/dialog/dx#type-safe) explains. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/dialog#reference-implementation), and it does its part of every rule in the [checklist](/docs/components/dialog#checklist). You can open them as you read.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each. Two names change in Angular, and [Type-safe](/docs/components/dialog/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
 
 The Dialog is modal: while it's open, nothing else on the page can be used. Showing more next to what opened it, without blocking the page, is what a [Popover](/docs/components/popover) is for.
 
@@ -52,9 +56,13 @@ The Dialog is modal: while it's open, nothing else on the page can be used. Show
 
 Here's every rule in one place, along with where it comes from and how to check it. A dialog meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Dialog itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like focus on an alert dialog's least destructive action: with no controls in its body, the Dialog focuses the first action, as long as you put that one first.
+The scope says who meets a rule. **Component** rules are met by the Dialog, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every dialog a title, so they're the ones to check when you review a screen.
 
-The basis says where a rule comes from. Many of the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and several come from the **APG**'s dialog patterns and from **HTML**. The rest are **Open Components** rules, which are our own, like never closing a dialog without asking you. Where a rule goes further than WCAG asks at level AA, its basis says so: one comes from level **AAA**, reduced motion, and a rule that asks for more than its criterion says **beyond**, like using a native `<dialog>`, where WCAG would let you rebuild one by hand.
+**Both** rules need the two to work together, like focus on an alert dialog's least destructive action. With no controls in its body, the Dialog focuses the first action, as long as you put that one first.
+
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and many of the rules rest on it and name the success criteria behind them. Several come from the **APG**'s dialog patterns and from **HTML**. The rest are our own **Open Components** rules, like never closing a dialog without asking you.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. One comes from level **AAA**: reduced motion. A rule that asks for more than its criterion says **beyond**, like using a native `<dialog>`. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -65,7 +73,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
 
 The tests are in `Dialog.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have `showModal()` or `close()` yet, so the tests stand in for them, at the top of the file.
 
@@ -137,7 +145,7 @@ const FOCUSABLE =
 // only then the close button, which would make people tab back past it to start.
 // `data-autofocus` works the same in every framework, while React focuses an
 // `autoFocus` element as it renders, before the dialog opens, rather than marking it.
-// Browsers honour `autofocus` in a dialog too, so it counts as well.
+// Browsers honor `autofocus` in a dialog too, so it counts as well.
 function initialFocus(el: HTMLDialogElement) {
   return (
     el.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ??
@@ -151,14 +159,18 @@ function initialFocus(el: HTMLDialogElement) {
 // rest of the page inert, so focus, clicks and screen readers stay inside it.
 function show() {
   const el = dialog.value;
-  if (!el || el.open) return;
+  if (!el || el.open) {
+    return;
+  }
   opener = document.activeElement as HTMLElement | null;
   el.showModal();
   initialFocus(el)?.focus();
 }
 
 function hide() {
-  if (dialog.value?.open) dialog.value.close();
+  if (dialog.value?.open) {
+    dialog.value.close();
+  }
   restoreFocus();
 }
 
@@ -179,7 +191,9 @@ watch(
 // Escape is handled on keydown, rather than through the dialog's `cancel`, so a control
 // inside that closes on Escape first, like a menu, can stop it with preventDefault().
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
+  if (event.key !== "Escape" || event.defaultPrevented) {
+    return;
+  }
   event.preventDefault();
   emit("close", "escape", "");
 }
@@ -188,7 +202,9 @@ function onKeydown(event: KeyboardEvent) {
 // A browser that won't let one be turned down, without a press or a key since the last,
 // makes its `cancel` uncancelable and closes the dialog itself, which `onClose` reports.
 function onCancel(event: Event) {
-  if (!event.cancelable) return;
+  if (!event.cancelable) {
+    return;
+  }
   event.preventDefault();
   emit("close", "escape", "");
 }
@@ -198,9 +214,13 @@ function onCancel(event: Event) {
 // that arrives once it's open again, like after closing and reopening it in one go, is
 // one it already handled.
 function onClose() {
-  if (dialog.value?.open) return;
+  if (dialog.value?.open) {
+    return;
+  }
   restoreFocus();
-  if (open) emit("close", "closed", "");
+  if (open) {
+    emit("close", "closed", "");
+  }
 }
 
 // A <form method="dialog"> would close the dialog itself. It asks instead, with the
@@ -209,7 +229,9 @@ function onClose() {
 function onSubmit(event: SubmitEvent) {
   const submitter = event.submitter as HTMLButtonElement | null;
   const method = submitter?.getAttribute("formmethod")?.toLowerCase() ?? (event.target as HTMLFormElement).method;
-  if (method !== "dialog" || event.defaultPrevented) return;
+  if (method !== "dialog" || event.defaultPrevented) {
+    return;
+  }
   event.preventDefault();
   emit("close", "action", submitter?.value ?? "");
 }
@@ -219,7 +241,11 @@ function onSubmit(event: SubmitEvent) {
 let pressedBackdrop = false;
 
 function onBackdrop(event: MouseEvent) {
-  const el = dialog.value!;
+  const el = dialog.value;
+  // Only a <dialog> in the page gets mouse events, so this only keeps TypeScript sure of it.
+  if (!el) {
+    return false;
+  }
   const box = el.getBoundingClientRect();
   const { clientX: x, clientY: y } = event;
   return event.target === el && (x < box.left || x > box.right || y < box.top || y > box.bottom);
@@ -231,12 +257,16 @@ function onMousedown(event: MouseEvent) {
 
 function onClick(event: MouseEvent) {
   // An alert dialog needs an answer, so a stray click outside it doesn't count as one.
-  if (role === "dialog" && pressedBackdrop && onBackdrop(event)) emit("close", "backdrop", "");
+  if (role === "dialog" && pressedBackdrop && onBackdrop(event)) {
+    emit("close", "backdrop", "");
+  }
   pressedBackdrop = false;
 }
 
 onMounted(() => {
-  if (open) show();
+  if (open) {
+    show();
+  }
 
   if (import.meta.env.DEV && !title.trim()) {
     console.warn("[Dialog] has no title: give it one, since it's what names the dialog.", dialog.value);
@@ -365,14 +395,14 @@ onBeforeUnmount(hide);
   .dialog [data-slot="close"] {
     grid-column: 2;
     grid-row: 1;
-    /* Centred on the title's first line, and lined up with the edge of the content. */
+    /* Centered on the title's first line, and lined up with the edge of the content. */
     margin-block: calc((1.375rem - 2rem) / 2);
     margin-inline-end: -0.5rem;
   }
   .dialog [data-slot="description"] {
     grid-column: 1 / -1;
     margin: 0;
-    /* The text colour at 70%, which has 4.5:1 against the panel. */
+    /* The text color at 70%, which has 4.5:1 against the panel. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .dialog > [data-slot="body"] {
@@ -420,7 +450,7 @@ onBeforeUnmount(hide);
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .dialog {
       --dialog--border-color: currentColor;
@@ -433,8 +463,10 @@ onBeforeUnmount(hide);
 import { fireEvent, render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { h, nextTick, ref, type VNodeChild } from "vue";
-import Dialog, { type DialogProps } from "./Dialog.vue";
+import { h, nextTick, ref } from "vue";
+import type { VNodeChild } from "vue";
+import Dialog from "./Dialog.vue";
+import type { DialogProps } from "./Dialog.vue";
 
 // jsdom has <dialog> and its `open`, but not showModal() or close(), so these stand in
 // for them. They can't put the dialog in the top layer, make the rest of the page inert
@@ -444,7 +476,9 @@ beforeAll(() => {
     this.open = true;
   });
   HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     this.open = false;
     this.dispatchEvent(new Event("close"));
   });
@@ -473,7 +507,9 @@ const button = (text: string, attrs = {}) => h("button", { type: "button", ...at
 function page(props: Partial<DialogProps> & Record<string, unknown> = {}, slots: Record<string, () => VNodeChild> = {}, { closes = true } = {}) {
   const open = ref(false);
   const onClose = vi.fn(() => {
-    if (closes) open.value = false;
+    if (closes) {
+      open.value = false;
+    }
   });
   const result = render({
     render: () => [
@@ -701,7 +737,7 @@ describe("Dialog", () => {
     page({}, { default: () => field("name", "Full name") }, { closes: false });
     await openFrom(user);
 
-    // A cancelled keydown is what keeps a real browser from closing it too.
+    // A canceled keydown is what keeps a real browser from closing it too.
     const keydown = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     screen.getByRole("textbox", { name: "Full name" }).dispatchEvent(keydown);
     expect(keydown.defaultPrevented).toBe(true);
@@ -711,7 +747,9 @@ describe("Dialog", () => {
   function keepsOpen() {
     const open = ref(false);
     const onClose = vi.fn((reason: string) => {
-      if (reason === "closed") open.value = false;
+      if (reason === "closed") {
+        open.value = false;
+      }
     });
     render({
       render: () => [
@@ -798,7 +836,9 @@ describe("Dialog", () => {
     // The page sends the form itself, from a listener further up, once the dialog has
     // seen the submit, and leaves the Cancel button to the dialog.
     const onSubmit = vi.fn((event: SubmitEvent) => {
-      if (event.submitter?.getAttribute("formmethod") !== "dialog") event.preventDefault();
+      if (event.submitter?.getAttribute("formmethod") !== "dialog") {
+        event.preventDefault();
+      }
     });
     document.addEventListener("submit", onSubmit);
     onTestFinished(() => document.removeEventListener("submit", onSubmit));
@@ -859,9 +899,12 @@ describe("Dialog", () => {
     const fallback = render(Dialog, { props: { id: "rename", title: "Rename file" } });
     expect(fallback.container.querySelector("dialog")).toHaveAttribute("data-size", "md");
     // The close button is a Button, with parts of its own.
-    const parts = [...dialog.querySelectorAll("[data-slot]")]
+    const parts = dialog
+      .querySelectorAll("[data-slot]")
+      .values()
       .filter((part) => !part.parentElement?.closest('[data-slot="close"]'))
-      .map((part) => part.getAttribute("data-slot"));
+      .map((part) => part.getAttribute("data-slot"))
+      .toArray();
     expect(parts).toEqual(["header", "title", "close", "description", "body", "actions"]);
   });
 

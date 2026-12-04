@@ -1,6 +1,6 @@
 ---
 name: adopt-token-paths
-description: Renames a codebase's CSS variables to Open Components token paths, like --color--primary or --button--icon--size, keeping their values, then adds the Stylelint rule that keeps them that way. Use when asked to rename, organise or standardise CSS custom properties or design tokens, to set up a naming convention for them, or to adopt token paths.
+description: Renames a codebase's CSS variables to Open Components token paths, like --color--primary or --button--icon--size, keeping their values, then adds the Stylelint rule that keeps them that way. Use when asked to rename, organize or standardize CSS custom properties or design tokens, to set up a naming convention for them, or to adopt token paths.
 license: CC-BY-4.0
 compatibility: Reads the standard from the open-components MCP server this plugin connects, or from opencomponents.dev, so it needs network access.
 ---
@@ -28,7 +28,7 @@ Use the tools of the `open-components` MCP server, which this plugin connects:
 - `get-page {"path": "design-tokens", "sections": ["Token paths"]}` explains how to group a token, with examples.
 - `get-page {"path": "design-tokens", "sections": ["Lint"]}` returns the Stylelint rule.
 
-If you don't have the tools, read the same from the site, fetching the files as they are rather than through a tool that summarises them: https://opencomponents.dev/raw/docs/foundations/design-tokens.yaml is the contract, and https://opencomponents.dev/raw/docs/foundations/design-tokens.md the page.
+If you don't have the tools, read the same from the site, fetching the files as they are rather than through a tool that summarizes them: https://opencomponents.dev/raw/docs/foundations/design-tokens.yaml is the contract, and https://opencomponents.dev/raw/docs/foundations/design-tokens.md the page.
 
 ## Rename them
 

@@ -63,7 +63,7 @@ const FOCUSABLE =
 // only then the close button, which would make people tab back past it to start.
 // `data-autofocus` works the same in every framework, while React focuses an
 // `autoFocus` element as it renders, before the dialog opens, rather than marking it.
-// Browsers honour `autofocus` in a dialog too, so it counts as well.
+// Browsers honor `autofocus` in a dialog too, so it counts as well.
 function initialFocus(el: HTMLDialogElement) {
   return (
     el.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ??
@@ -77,14 +77,18 @@ function initialFocus(el: HTMLDialogElement) {
 // rest of the page inert, so focus, clicks and screen readers stay inside it.
 function show() {
   const el = dialog.value;
-  if (!el || el.open) return;
+  if (!el || el.open) {
+    return;
+  }
   opener = document.activeElement as HTMLElement | null;
   el.showModal();
   initialFocus(el)?.focus();
 }
 
 function hide() {
-  if (dialog.value?.open) dialog.value.close();
+  if (dialog.value?.open) {
+    dialog.value.close();
+  }
   restoreFocus();
 }
 
@@ -105,7 +109,9 @@ watch(
 // Escape is handled on keydown, rather than through the dialog's `cancel`, so a control
 // inside that closes on Escape first, like a menu, can stop it with preventDefault().
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
+  if (event.key !== "Escape" || event.defaultPrevented) {
+    return;
+  }
   event.preventDefault();
   emit("close", "escape", "");
 }
@@ -114,7 +120,9 @@ function onKeydown(event: KeyboardEvent) {
 // A browser that won't let one be turned down, without a press or a key since the last,
 // makes its `cancel` uncancelable and closes the dialog itself, which `onClose` reports.
 function onCancel(event: Event) {
-  if (!event.cancelable) return;
+  if (!event.cancelable) {
+    return;
+  }
   event.preventDefault();
   emit("close", "escape", "");
 }
@@ -124,9 +132,13 @@ function onCancel(event: Event) {
 // that arrives once it's open again, like after closing and reopening it in one go, is
 // one it already handled.
 function onClose() {
-  if (dialog.value?.open) return;
+  if (dialog.value?.open) {
+    return;
+  }
   restoreFocus();
-  if (open) emit("close", "closed", "");
+  if (open) {
+    emit("close", "closed", "");
+  }
 }
 
 // A <form method="dialog"> would close the dialog itself. It asks instead, with the
@@ -135,7 +147,9 @@ function onClose() {
 function onSubmit(event: SubmitEvent) {
   const submitter = event.submitter as HTMLButtonElement | null;
   const method = submitter?.getAttribute("formmethod")?.toLowerCase() ?? (event.target as HTMLFormElement).method;
-  if (method !== "dialog" || event.defaultPrevented) return;
+  if (method !== "dialog" || event.defaultPrevented) {
+    return;
+  }
   event.preventDefault();
   emit("close", "action", submitter?.value ?? "");
 }
@@ -145,7 +159,11 @@ function onSubmit(event: SubmitEvent) {
 let pressedBackdrop = false;
 
 function onBackdrop(event: MouseEvent) {
-  const el = dialog.value!;
+  const el = dialog.value;
+  // Only a <dialog> in the page gets mouse events, so this only keeps TypeScript sure of it.
+  if (!el) {
+    return false;
+  }
   const box = el.getBoundingClientRect();
   const { clientX: x, clientY: y } = event;
   return event.target === el && (x < box.left || x > box.right || y < box.top || y > box.bottom);
@@ -157,12 +175,16 @@ function onMousedown(event: MouseEvent) {
 
 function onClick(event: MouseEvent) {
   // An alert dialog needs an answer, so a stray click outside it doesn't count as one.
-  if (role === "dialog" && pressedBackdrop && onBackdrop(event)) emit("close", "backdrop", "");
+  if (role === "dialog" && pressedBackdrop && onBackdrop(event)) {
+    emit("close", "backdrop", "");
+  }
   pressedBackdrop = false;
 }
 
 onMounted(() => {
-  if (open) show();
+  if (open) {
+    show();
+  }
 
   if (import.meta.env.DEV && !title.trim()) {
     console.warn("[Dialog] has no title: give it one, since it's what names the dialog.", dialog.value);
@@ -291,14 +313,14 @@ onBeforeUnmount(hide);
   .dialog [data-slot="close"] {
     grid-column: 2;
     grid-row: 1;
-    /* Centred on the title's first line, and lined up with the edge of the content. */
+    /* Centered on the title's first line, and lined up with the edge of the content. */
     margin-block: calc((1.375rem - 2rem) / 2);
     margin-inline-end: -0.5rem;
   }
   .dialog [data-slot="description"] {
     grid-column: 1 / -1;
     margin: 0;
-    /* The text colour at 70%, which has 4.5:1 against the panel. */
+    /* The text color at 70%, which has 4.5:1 against the panel. */
     color: color-mix(in srgb, currentColor 70%, transparent);
   }
   .dialog > [data-slot="body"] {
@@ -346,7 +368,7 @@ onBeforeUnmount(hide);
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .dialog {
       --dialog--border-color: currentColor;

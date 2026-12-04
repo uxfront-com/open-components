@@ -1,15 +1,17 @@
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type VNodeChild } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { VNodeChild } from "vue";
 import Dialog from "../dialog/Dialog.vue";
 import Tooltip from "../tooltip/Tooltip.vue";
-import Popover, { type PopoverProps } from "./Popover.vue";
+import Popover from "./Popover.vue";
+import type { PopoverProps } from "./Popover.vue";
 
 // jsdom has no Popover API, so these stand in for the parts the Popover relies on: showing
 // and hiding with `beforetoggle` and `toggle`, giving focus back to whatever had it before,
 // a `popovertarget` button toggling its popover, and the closes the browser makes itself,
-// after the event that caused them, for an Escape nobody cancelled and for a press that
+// after the event that caused them, for an Escape nobody canceled and for a press that
 // starts and ends outside. They can't put it in the top layer or place it, which the
 // checklist checks in a browser instead.
 const shown = new Set<HTMLElement>();
@@ -32,15 +34,20 @@ function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | 
     // where a click doesn't focus the button.
     const before = previous.get(el);
     if (focusPrevious && el.contains(document.activeElement)) {
-      if (before instanceof HTMLElement && before !== document.body) before.focus();
-      else (document.activeElement as HTMLElement).blur();
+      if (before instanceof HTMLElement && before !== document.body) {
+        before.focus();
+      } else {
+        (document.activeElement as HTMLElement).blur();
+      }
     }
   }
   // jsdom hides every popover, as browsers hide a closed one, but can't match :popover-open,
   // which shows an open one, so this stands in for it.
   el.style.display = newState === "open" ? "flex" : "";
   const fire = (old: string) => el.dispatchEvent(Object.assign(new Event("toggle"), { newState, oldState: old, source }));
-  if (!deferToggle) return fire(oldState);
+  if (!deferToggle) {
+    return fire(oldState);
+  }
   const pending = pendingToggle.get(el);
   clearTimeout(pending?.timer);
   const old = pending?.oldState ?? oldState;
@@ -55,16 +62,22 @@ function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | 
 
 beforeAll(() => {
   HTMLElement.prototype.showPopover = function (this: HTMLElement) {
-    if (!shown.has(this)) toggle(this, "open");
+    if (!shown.has(this)) {
+      toggle(this, "open");
+    }
   };
   HTMLElement.prototype.hidePopover = function (this: HTMLElement) {
-    if (shown.has(this)) toggle(this, "closed");
+    if (shown.has(this)) {
+      toggle(this, "closed");
+    }
   };
   HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
     this.open = true;
   };
   HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     this.open = false;
     this.dispatchEvent(new Event("close"));
   };
@@ -72,11 +85,15 @@ beforeAll(() => {
   document.addEventListener("click", (event) => {
     const invoker = (event.target as Element).closest<HTMLElement>("[popovertarget]");
     const target = invoker && document.getElementById(invoker.getAttribute("popovertarget")!);
-    if (!target) return;
+    if (!target) {
+      return;
+    }
     queueMicrotask(() => (shown.has(target) ? toggle(target, "closed", invoker) : toggle(target, "open", invoker)));
   });
   window.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (event.key !== "Escape" || event.defaultPrevented) {
+      return;
+    }
     queueMicrotask(() => [...shown].at(-1)?.hidePopover());
   });
   let down: EventTarget | null = null;
@@ -93,9 +110,25 @@ beforeAll(() => {
   });
 });
 
+// Waits for every deferred `toggle` to fire, rather than for a fixed time. The click and
+// Escape stand-ins show or hide the popover in a microtask, which may not have run yet when
+// this starts, so it waits a task at a time until no `toggle` is left.
+async function toggled() {
+  do {
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  } while (pendingToggle.size);
+}
+
 afterEach(() => {
   shown.clear();
   deferToggle = false;
+  // A `toggle` still on its way would reach a popover the next test can't see.
+  for (const { timer } of pendingToggle.values()) {
+    clearTimeout(timer);
+  }
+  pendingToggle.clear();
 });
 
 const field = (id: string, text: string) => [h("label", { for: id }, text), h("input", { id })];
@@ -508,7 +541,7 @@ describe("Popover", () => {
     deferToggle = true;
     popover().hidePopover();
     first.click();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(first).toHaveAttribute("aria-expanded", "true");
     expect(second).toHaveAttribute("aria-expanded", "false");
     expect(second.style.getPropertyValue("anchor-name")).toBe("");
@@ -518,7 +551,7 @@ describe("Popover", () => {
     const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     second.dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(first).toHaveAttribute("aria-expanded", "false");
     expect(second).toHaveAttribute("aria-expanded", "false");
   });
@@ -542,6 +575,27 @@ describe("Popover", () => {
     expect(screen.getByRole("button", { name: "Filters" })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("gives focus back to its trigger when it unmounts while it's open, with the toggle a task late", async () => {
+    const shownPopover = ref(true);
+    render({
+      render: () => [
+        button("Filters", { popovertarget: "filters" }),
+        shownPopover.value ? h(Popover, { id: "filters", title: "Filters" }, () => field("open-only", "Open issues only")) : null,
+      ],
+    });
+    deferToggle = true;
+    const trigger = screen.getByRole("button", { name: "Filters" });
+    // As in Safari, where a click doesn't focus the button.
+    trigger.click();
+    await toggled();
+    expect(screen.getByRole("textbox", { name: "Open issues only" })).toHaveFocus();
+
+    shownPopover.value = false;
+    await nextTick();
+    await toggled();
+    expect(trigger).toHaveFocus();
+  });
+
   it("opens again when your code closes it and opens it again before the browser says it closed", async () => {
     deferToggle = true;
     const open = ref(false);
@@ -561,7 +615,7 @@ describe("Popover", () => {
     await nextTick();
     open.value = true;
     await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(shown.has(popover())).toBe(true);
     expect(popover()).toHaveAttribute("data-state", "open");
     expect(open.value).toBe(true);
@@ -583,7 +637,7 @@ describe("Popover", () => {
     await nextTick();
     open.value = false;
     await nextTick();
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await toggled();
     expect(shown.has(popover())).toBe(false);
     expect(popover()).toHaveAttribute("data-state", "closed");
     expect(open.value).toBe(false);
@@ -659,9 +713,12 @@ describe("Popover", () => {
     const fallback = render(Popover, { props: { id: "hint", title: "Hint" } });
     expect(fallback.container.querySelector(".popover")).toHaveAttribute("data-placement", "bottom");
     // The close button is a Button, with parts of its own.
-    const parts = [...el.querySelectorAll("[data-slot]")]
+    const parts = el
+      .querySelectorAll("[data-slot]")
+      .values()
       .filter((part) => !part.parentElement?.closest('[data-slot="close"]'))
-      .map((part) => part.getAttribute("data-slot"));
+      .map((part) => part.getAttribute("data-slot"))
+      .toArray();
     expect(parts).toEqual(["header", "title", "close", "body", "arrow"]);
   });
 
@@ -670,7 +727,7 @@ describe("Popover", () => {
     const first = render(Popover, options).container.innerHTML;
     const { container, rerender } = render(Popover, options);
     // The anchor's name is generated once it mounts, so it's left out of the comparison.
-    const strip = (html: string) => html.replace(/ style="[^"]*"/g, "");
+    const strip = (html: string) => html.replaceAll(/ style="[^"]*"/g, "");
     expect(strip(container.innerHTML)).toBe(strip(first));
     expect(first).not.toMatch(/id="(?!filters)/);
 
@@ -701,22 +758,22 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "bottom"));
-    // Across from the trigger's centre, 50px in from the popover's left edge.
+    // Across from the trigger's center, 50px in from the popover's left edge.
     expect((arrow as HTMLElement).style.left).toBe("50px");
 
-    // Flipped above a trigger near the left edge, as close to its centre as the corner allows:
+    // Flipped above a trigger near the left edge, as close to its center as the corner allows:
     // the radius and half the arrow's diagonal, 8 + 12 / √2.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(0, 300, 10, 30);
     popover().getBoundingClientRect = () => new DOMRect(0, 170, 200, 120);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "top"));
-    expect(parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
+    expect(Number.parseFloat((arrow as HTMLElement).style.left)).toBeCloseTo(8 + 12 / Math.SQRT2);
   });
 
-  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's centre", async () => {
+  it("points its arrow from the side it opened on when the screen's edge pushes it off the trigger's center", async () => {
     const user = userEvent.setup();
     page({ placement: "start" });
     const arrow = popover().querySelector<HTMLElement>('[data-slot="arrow"]')!;
-    // Beside a trigger near the bottom of the screen, pushed up so its centre is above the
+    // Beside a trigger near the bottom of the screen, pushed up so its center is above the
     // trigger's, but wholly to its left.
     screen.getByRole("button", { name: "Filters" }).getBoundingClientRect = () => new DOMRect(400, 700, 100, 30);
     popover().getBoundingClientRect = () => new DOMRect(180, 580, 200, 200);
@@ -727,7 +784,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await vi.waitFor(() => expect(popover()).toHaveAttribute("data-side", "left"));
-    // Across from the trigger's centre, at 715, 135px down from the popover's top at 580.
+    // Across from the trigger's center, at 715, 135px down from the popover's top at 580.
     expect(arrow.style.top).toBe("135px");
   });
 
@@ -738,7 +795,9 @@ describe("Popover", () => {
     await openFrom(user);
     expect(popover()).toHaveAttribute("data-state", "open");
     expect(popover().querySelector('[data-slot="arrow"]')).toBeNull();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
     expect(popover()).not.toHaveAttribute("data-side");
   });
 
@@ -761,7 +820,7 @@ describe("Popover", () => {
     expect(anchor).toMatch(/^--popover-/);
     expect(popover().style.getPropertyValue("position-anchor")).toBe(anchor);
     // Its start is the trigger's right in right-to-left text: past its right edge, at 500.
-    expect(parseFloat(popover().style.left)).toBe(500);
+    expect(Number.parseFloat(popover().style.left)).toBe(500);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();
@@ -784,7 +843,7 @@ describe("Popover", () => {
     await openFrom(user);
     await nextTick();
     // Its end is the trigger's left: 200px wide, before its left edge at 400.
-    expect(parseFloat(popover().style.left)).toBe(200);
+    expect(Number.parseFloat(popover().style.left)).toBe(200);
     unmount();
 
     page();
@@ -793,7 +852,7 @@ describe("Popover", () => {
     size();
     await openFrom(user);
     await nextTick();
-    expect(parseFloat(popover().style.top)).toBe(640);
+    expect(Number.parseFloat(popover().style.top)).toBe(640);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();
@@ -811,7 +870,7 @@ describe("Popover", () => {
 
     await openFrom(user);
     await nextTick();
-    expect(parseFloat(popover().style.top)).toBe(336);
+    expect(Number.parseFloat(popover().style.top)).toBe(336);
     Reflect.deleteProperty(document.documentElement, "clientWidth");
     Reflect.deleteProperty(document.documentElement, "clientHeight");
     supports.mockRestore();

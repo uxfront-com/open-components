@@ -1,11 +1,13 @@
 ---
 title: Input
 description: How to build a text input that people can label, fill in and fix, that works with every keyboard, autofill and password manager, and that agents can check.
+seo:
+  title: "Accessible Input - Guidelines"
 navigation:
   title: Overview
 ---
 
-Inputs are where people tell you things, like their name, their email address or what they're looking for. They look like the simplest component there is, a box with a border, which is why they're so often built in a hurry. Think of a placeholder that stands in for a label and disappears as soon as you type, a phone keyboard without an `@` on it, a password field that won't let you paste, or a red border that doesn't say what's wrong.
+Inputs are where people tell you things, like their name, their email address or what they're looking for. They look like the simplest component there is, a box with a border. That's why they're so often built in a hurry. Think of a placeholder that stands in for a label and disappears as soon as you type, a phone keyboard without an `@` on it, a password field that won't let you paste, or a red border that doesn't say what's wrong.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,9 +31,11 @@ How agents read, fill in and check an input, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/input#reference-implementation), which does its part of every rule in the [checklist](/docs/components/input#checklist), so feel free to type into them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/input/ax#deterministic).
+Every example on this page runs on our [reference implementation](/docs/components/input#reference-implementation). It does its part of every rule in the [checklist](/docs/components/input#checklist), so you can type into them as you read.
 
-The Input is the box you type in. Its label, hint and error message are elements of their own, which you link to it by ID, and the [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/input/ax#deterministic).
+
+The Input is the box you type in. Its label, hint and error message are separate elements, and you link them to it by ID. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 
 ::input-playground
 ::
@@ -52,9 +56,11 @@ The Input is the box you type in. Its label, hint and error message are elements
 
 Here's every rule in one place, along with where it comes from and how to check it. An input meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Input itself, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like giving every input a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid input: the Input looks invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Input, so they're the ones to check when you build or review one. **Usage** rules are met by the forms that use it, like giving every input a label, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid input: the Input looks invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**. The rest are **Open Components** rules, which are our own, like checking a value when people leave the input rather than while they type. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like using a native `<input>`, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**. The rest are our own **Open Components** rules, like checking a value when people leave the input, not while they type.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like using a native `<input>`. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -65,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Input.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -121,7 +127,9 @@ function onInput(event: Event) {
 function onMousedown(event: MouseEvent) {
   const target = event.target as Element;
   // The input itself, and the buttons in `actions`, do what they always do.
-  if (target.closest("input, button, a[href], select, textarea, [tabindex]")) return;
+  if (target.closest("input, button, a[href], select, textarea, [tabindex]")) {
+    return;
+  }
   event.preventDefault();
   input.value?.focus();
 }
@@ -178,7 +186,7 @@ onMounted(() => {
     --input--font-size: 0.875rem;
     --input--icon--size: 1rem;
     --input--radius: 0.5rem;
-    /* The text colour at 55%, which has 3:1 against the page, so people can see where to type. */
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
     --input--border-color: color-mix(in srgb, currentColor 55%, transparent);
 
     position: relative;
@@ -237,7 +245,7 @@ onMounted(() => {
     margin: 0;
     padding: 0 var(--input--padding);
     border: 0;
-    /* So the browser's autofill colour follows the field's rounded corners. */
+    /* So the browser's autofill color follows the field's rounded corners. */
     border-radius: calc(var(--input--radius) - 1px);
     background-color: transparent;
     color: inherit;
@@ -247,7 +255,7 @@ onMounted(() => {
     outline: none;
   }
   .input > [data-slot="control"]::placeholder {
-    /* The text colour at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
+    /* The text color at 70%, which has 4.5:1 against the page. Firefox lowers its opacity on its own. */
     color: color-mix(in srgb, currentColor 70%, transparent);
     opacity: 1;
   }
@@ -334,7 +342,7 @@ onMounted(() => {
 
   /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when the
      input gets focus, and the input reaches past the field to a hit area at least 44px
-     tall, with a transparent border that the browser's autofill colour doesn't paint. */
+     tall, with a transparent border that the browser's autofill color doesn't paint. */
   @media (any-pointer: coarse) {
     .input {
       font-size: max(var(--input--font-size), 1rem);
@@ -346,7 +354,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the border is drawn in the text colour at full strength. */
+  /* With more contrast, the border is drawn in the text color at full strength. */
   @media (prefers-contrast: more) {
     .input,
     .input:hover {
@@ -354,7 +362,7 @@ onMounted(() => {
     }
   }
 
-  /* Forced colors mode keeps borders but drops shadows, so mark states with system colours. */
+  /* Forced colors mode keeps borders but drops shadows, so mark states with system colors. */
   @media (forced-colors: active) {
     .input:has(> [data-slot="control"]:focus-visible) {
       outline-color: Highlight;
@@ -372,7 +380,8 @@ onMounted(() => {
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import Input from "./Input.vue";
 
 const icon = () => h("svg");
@@ -407,17 +416,17 @@ describe("Input", () => {
     const instance = ref<ComponentPublicInstance<{ input: HTMLInputElement }>>();
     render({
       render: () => [
-        label("postcode", "Postcode"),
-        h(Input, { ref: instance, id: "postcode", class: "postcode", name: "postcode", autocomplete: "postal-code", onFocus }),
+        label("postal-code", "Postal code"),
+        h(Input, { ref: instance, id: "postal-code", class: "postal-code", name: "postal-code", autocomplete: "postal-code", onFocus }),
       ],
     });
 
-    const input = screen.getByRole("textbox", { name: "Postcode" });
+    const input = screen.getByRole("textbox", { name: "Postal code" });
     await user.tab();
-    expect(input).toHaveAttribute("name", "postcode");
+    expect(input).toHaveAttribute("name", "postal-code");
     expect(input).toHaveAttribute("autocomplete", "postal-code");
-    expect(input).not.toHaveClass("postcode");
-    expect(input.parentElement).toHaveClass("input", "postcode");
+    expect(input).not.toHaveClass("postal-code");
+    expect(input.parentElement).toHaveClass("input", "postal-code");
     expect(onFocus).toHaveBeenCalled();
     expect(instance.value?.input).toBe(input);
   });

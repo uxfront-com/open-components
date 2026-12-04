@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick } from "vue";
 import { renderToString } from "vue/server-renderer";
-import Tooltip, { type TooltipProps } from "./Tooltip.vue";
+import Tooltip from "./Tooltip.vue";
+import type { TooltipProps, TooltipTrigger } from "./Tooltip.vue";
 
 // A trigger with a name of its own, like an icon-only Button's visually hidden label.
 function tooltip(props: TooltipProps & Record<string, unknown>, name = "Settings") {
@@ -75,16 +76,16 @@ describe("Tooltip", () => {
 
   // An id can hold characters a CSS name can't, like "form.email:1", which would drop the anchor.
   it("names its anchor from a generated ID, whatever id you pass", async () => {
-    let bound: Record<string, any> = {};
+    let bound: Partial<TooltipTrigger> = {};
     render(
       h(Tooltip, { label: "Visible to everyone", id: "form.email:1" }, {
-        default: ({ trigger }: { trigger: Record<string, any> }) => ((bound = trigger), h("button", trigger, "Settings")),
+        default: ({ trigger }: { trigger: TooltipTrigger }) => ((bound = trigger), h("button", trigger, "Settings")),
       }),
     );
     await nextTick();
 
     expect(bound["aria-describedby"]).toBe("form.email:1");
-    expect(bound.style["anchor-name"]).toMatch(/^--tooltip-v-[\w-]+$/);
+    expect(bound.style?.["anchor-name"]).toMatch(/^--tooltip-v-[\w-]+$/);
   });
 
   it("leaves generated IDs out of the server's markup, so hydration can't leave the trigger pointing at nothing", async () => {
@@ -255,7 +256,7 @@ describe("Tooltip", () => {
     const onKeydown = (event: KeyboardEvent) => event.key === "Escape" && escapes();
     render({ render: () => h("div", { role: "dialog", "aria-label": "Edit project", onKeydown }, [tooltip({ label: "Visible to everyone" })]) });
     document.addEventListener("keydown", onKeydown);
-    // Its default action is cancelled too, which is what keeps a native <dialog> open.
+    // Its default action is canceled too, which is what keeps a native <dialog> open.
     let escape: KeyboardEvent | undefined;
     const record = (event: KeyboardEvent) => event.key === "Escape" && (escape = event);
     window.addEventListener("keydown", record, true);
@@ -305,7 +306,7 @@ describe("Tooltip", () => {
     render(tooltip({ label: "Visible to everyone" }));
     const button = screen.getByRole("button");
 
-    // A touch that turns into a scroll is cancelled, and never focuses anything.
+    // A touch that turns into a scroll is canceled, and never focuses anything.
     button.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true }));
     button.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch", bubbles: true }));
     await user.tab();

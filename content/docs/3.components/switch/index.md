@@ -1,11 +1,13 @@
 ---
 title: Switch
 description: How to build a switch that turns a setting on or off right away, that everyone can see, label and flip, and that agents can check.
+seo:
+  title: "Accessible Switch - Guidelines"
 navigation:
   title: Overview
 ---
 
-Switches turn a setting on or off, like Wi-Fi, dark mode or email notifications, and the change happens as soon as you flip one. They're small and familiar, which is why they're so easy to get wrong. Think of a switch whose only difference between on and off is its colour, a label that flips between "On" and "Off" so you can't tell what the setting is, or a switch in a form that does nothing until you find the Save button at the bottom.
+Switches turn a setting on or off, like Wi-Fi, dark mode or email notifications, and the change happens as soon as you flip one. They're small and familiar. That's why they're so easy to get wrong. Think of a switch whose only difference between on and off is its color, a label that flips between "On" and "Off" so you can't tell what the setting is, or a switch in a form that does nothing until you find the Save button at the bottom.
 
 This page walks you through building one the right way. We'll look at:
 
@@ -29,11 +31,15 @@ How agents read, build and check a switch, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/switch#reference-implementation), which does its part of every rule in the [checklist](/docs/components/switch#checklist), so feel free to flip them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
+The examples on this page run on the Switch from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can flip them as you read.
 
-The Switch is the control you flip. Its label, hint and error message are elements of their own, which you link to it by ID, just like the [Input](/docs/components/input)'s, and the [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Switch with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/switch/ax#deterministic).
 
-::switch-playground
+The Switch is the control you flip. Its label, hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. The [Field](/docs/components/field) puts them together for you.
+
+The code under each example links them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way. Inkline's examples put the label text and the control in one `<label>` instead, apart from the one under [Label every switch](/docs/components/switch/ux#label-every-switch).
+
+::inkline-example{example="switch/SwitchPlayground" title="Switch playground" controls :height="510"}
 ::
 
 | Aspect   | Switch                                                                                          |
@@ -51,9 +57,11 @@ The Switch is the control you flip. Its label, hint and error message are elemen
 
 Here's every rule in one place, along with where it comes from and how to check it. A switch meets the standard when it meets every **must**, and each **should** is expected unless you have a good reason not to follow it.
 
-The scope says who meets a rule. **Component** rules are met by the Switch itself, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every switch a label that names its setting, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid switch: the Switch looks invalid from `aria-invalid`, as long as you set it when the error message shows.
+The scope says who meets a rule. **Component** rules are met by the Switch, so they're the ones to check when you build or review one. **Usage** rules are met by the screens that use it, like giving every switch a label that names its setting, so they're the ones to check when you review a screen. **Both** rules need the two to work together, like an invalid switch: the Switch looks invalid from `aria-invalid`, as long as you set it when the error message shows.
 
-The basis says where a rule comes from. About half the rules rest on **WCAG** 2.2, which we follow at level AA, and name the success criteria behind them, and a few come from **HTML**, **WAI-ARIA** and the **APG**. The rest are **Open Components** rules, which are our own, like applying a setting as soon as the switch is flipped. Where a rule goes further than WCAG asks at level AA, its basis says so: some come from level **AAA**, like the 44 × 44px hit area on touch screens, and a rule that asks for more than its criterion says **beyond**, like using a native checkbox, where WCAG would let you rebuild one by hand.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about half the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like applying a setting as soon as the switch is flipped.
+
+Where a rule goes further than WCAG asks at level AA, its basis says so. Some come from level **AAA**, like the 44 × 44px hit area on touch screens. A rule that asks for more than its criterion says **beyond**, like using a native checkbox. WCAG would let you rebuild one by hand.
 
 You'll find the rules for each layer on its page:
 
@@ -64,7 +72,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. Feel free to copy it into your design system and change how it looks, but try to keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Switch.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
@@ -103,11 +111,13 @@ function onChange(event: Event) {
   checked.value = (event.target as HTMLInputElement).checked;
 }
 
-// Space and a click on the label both click the <input>, so cancelling the click keeps a
+// Space and a click on the label both click the <input>, so canceling the click keeps a
 // read-only switch as it is, without a change event. It still takes focus, and its form
 // still sends it, unlike a disabled one.
 function onClick(event: MouseEvent) {
-  if (readonly) event.preventDefault();
+  if (readonly) {
+    event.preventDefault();
+  }
 }
 
 // A ref to the Switch gets you the <input>, through `input`.
@@ -160,7 +170,7 @@ onMounted(() => {
     --switch--thumb--offset: 0.125rem;
     /* The thumb fills the track's height, inside its 1px border, less the offset on each side. */
     --switch--thumb--size: calc(var(--switch--track--height) - 2px - 2 * var(--switch--thumb--offset));
-    /* Off, the track is an outline and the thumb a dot, both in the text colour at 55%,
+    /* Off, the track is an outline and the thumb a dot, both in the text color at 55%,
        which has 3:1 against the page, like the Input's border. */
     --switch--track--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --switch--track--background-color: transparent;
@@ -235,7 +245,7 @@ onMounted(() => {
 
   /* States. Each one reads the <input>, so what people see and what assistive technologies
      report can't drift apart. Like every variable, they're set on the root, where a class
-     of yours can set them too. The thumb's colour follows the track's border unless a state
+     of yours can set them too. The thumb's color follows the track's border unless a state
      sets its own. */
   @media (hover: hover) {
     .switch:hover:where(:has(> [data-slot="control"]:not(:checked, :disabled, [aria-readonly="true"]))) {
@@ -247,7 +257,7 @@ onMounted(() => {
     outline-offset: 2px;
   }
   /* On, the track fills and the thumb moves to the end, so on and off differ by more
-     than colour. */
+     than color. */
   .switch:has(> [data-slot="control"]:checked) {
     --switch--track--border-color: var(--color--primary);
     --switch--track--background-color: var(--color--primary);
@@ -267,8 +277,8 @@ onMounted(() => {
     opacity: 0.5;
   }
   /* Read-only, the track's border is dashed, like the Input's, so it reads as something you
-     can't change. On, the dashes take the text colour, which stands out against the page
-     around the fill, unless the switch is invalid, where the error colour wins. */
+     can't change. On, the dashes take the text color, which stands out against the page
+     around the fill, unless the switch is invalid, where the error color wins. */
   .switch > [data-slot="control"][aria-readonly="true"] {
     cursor: default;
   }
@@ -295,7 +305,7 @@ onMounted(() => {
     }
   }
 
-  /* With more contrast, the track and thumb are drawn in the text colour at full strength,
+  /* With more contrast, the track and thumb are drawn in the text color at full strength,
      hovered or not. */
   @media (prefers-contrast: more) {
     .switch,
@@ -305,7 +315,7 @@ onMounted(() => {
   }
 
   /* Forced colors mode would paint the track and thumb's backgrounds over with the page's,
-     hiding the thumb and the on state, so they keep their colours and use system ones. */
+     hiding the thumb and the on state, so they keep their colors and use system ones. */
   @media (forced-colors: active) {
     .switch,
     .switch:hover {
@@ -323,7 +333,7 @@ onMounted(() => {
     }
     /* On, the read-only dashes and the invalid border are drawn in CanvasText, so they show
        around the Highlight fill. The read-only selector matches the one above, so it wins.
-       The invalid border keeps its second pixel, which tells it apart without colour. */
+       The invalid border keeps its second pixel, which tells it apart without color. */
     .switch:has(> [data-slot="control"][aria-readonly="true"]:checked:not([aria-invalid="true"], :disabled)),
     .switch:has(> [data-slot="control"][aria-invalid="true"]) {
       --switch--track--border-color: CanvasText;
@@ -348,7 +358,8 @@ onMounted(() => {
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { h, nextTick, ref, type ComponentPublicInstance } from "vue";
+import { h, nextTick, ref } from "vue";
+import type { ComponentPublicInstance } from "vue";
 import Switch from "./Switch.vue";
 
 const label = (id: string, text: string) => h("label", { for: id }, text);
