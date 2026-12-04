@@ -103,7 +103,7 @@ Two changes collide on the files above, and on these, so keep them in one pull r
 
 ## Releases
 
-A merge to `main` deploys production through Cloudflare Workers Builds: the static site, and the MCP server's Worker, `open-components-mcp`, when its watched paths changed ([Deploying to Cloudflare](./.github/CONTRIBUTING.md#deploying-to-cloudflare)). Clients install the agent plugin straight from `main`, so a merged plugin change is live once its version is bumped.
+A merge to `main` deploys production through Cloudflare Workers Builds: the static site, and the MCP server's Worker, `opencomponents-mcp`, when its watched paths changed ([Deploying to Cloudflare](./.github/CONTRIBUTING.md#deploying-to-cloudflare)). Clients install the agent plugin straight from `main`, so a merged plugin change is live once its version is bumped.
 
 - Nothing goes to npm, and there are no changesets. A change readers should know about, like a new page or component or a changed rule, gets an entry in `content/changelog/` ([Changelog entries](#changelog-entries), and [The changelog](./.github/CONTRIBUTING.md#the-changelog) for its frontmatter).
 - Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge. A skipped required check counts as passed, so gate a job with a job-level `if:` that starts with `!cancelled()`, never with `on.<event>.paths`, which leaves the check pending.

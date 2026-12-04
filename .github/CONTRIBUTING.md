@@ -48,7 +48,7 @@ Keep `wrangler.jsonc`: without it, `wrangler deploy` auto-configures Nuxt for SS
 
 The `cloudflare_pages_static` preset turns `routeRules` headers in `nuxt.config.ts` into a `_headers` file (immutable caching for `/_nuxt/**`, security headers for every route), which Workers static assets apply. The preset also writes a `/* /404.html 404` fallback to `_redirects`, which the Workers API rejects, so a `nitro:init` hook in `nuxt.config.ts` strips 404 rules, and `not_found_handling` in `wrangler.jsonc` serves `404.html` with a 404 instead. A second hook there appends the rules `routeRules` can't write, `CRAWL_HEADERS`, which match a host or a file extension (see [Keeping 100s](#keeping-100s-as-the-site-grows)).
 
-The MCP server (see [The MCP server](#the-mcp-server)) is a second Worker, `open-components-mcp`, configured in `mcp/wrangler.jsonc`, which Workers Builds deploys as a project of its own from the same repository:
+The MCP server (see [The MCP server](#the-mcp-server)) is a second Worker, `opencomponents-mcp`, configured in `mcp/wrangler.jsonc`, which Workers Builds deploys as a project of its own from the same repository:
 
 - Build command: `pnpm run build:mcp`
 - Deploy command: `npx wrangler deploy -c mcp/wrangler.jsonc`

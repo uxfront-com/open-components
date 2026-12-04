@@ -3,7 +3,7 @@
 // (wrangler.jsonc at the root). Workers Builds runs it as its own project:
 // `npx wrangler deploy -c mcp/wrangler.jsonc` (see CONTRIBUTING).
 {
-	"name": "open-components-mcp",
+	"name": "opencomponents-mcp",
 	"compatibility_date": "2026-09-21",
 	// For the server's AsyncLocalStorage and Buffer (`cloudflare.nodeCompat` in
 	// nuxt.config.ts).
