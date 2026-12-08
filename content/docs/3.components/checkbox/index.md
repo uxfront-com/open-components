@@ -32,13 +32,13 @@ How agents read, build and check a checkbox, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/checkbox#checklist), so you can check and uncheck them as you read.
+The examples on this page run on the Checkbox from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can check and uncheck them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox/ax#deterministic).
 
 The Checkbox is one box with its label. Its hint and error message are separate elements, and you link them to it by ID, like the [Input](/docs/components/input)'s. A list of options that people check any number of is a group, with a `<fieldset>` and a `<legend>`. The [Checkbox Group](/docs/components/checkbox-group) builds one out of Checkboxes.
 
-::checkbox-playground
+::inkline-example{example="checkbox/CheckboxPlayground" title="Checkbox playground" controls :height="547"}
 ::
 
 | Aspect   | Checkbox                                                                                       |
@@ -71,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Checkbox.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
