@@ -32,13 +32,13 @@ How agents read, build and check a checkbox group, from its accessibility tree t
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/checkbox-group#reference-implementation), which does its part of every rule in the [checklist](/docs/components/checkbox-group#checklist). You can check and uncheck them as you read.
+The examples on this page run on the Checkbox Group from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can check and uncheck them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Checkbox Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/checkbox-group/ax#deterministic).
 
 The Checkbox Group is a `<fieldset>` of Checkboxes, so every rule on the [Checkbox](/docs/components/checkbox#checklist) page holds for each of its boxes. This page covers what a group adds on top. Its hint and error message are separate elements, and you link them to the group by ID, like the [Input](/docs/components/input)'s.
 
-::checkbox-group-playground
+::inkline-example{example="checkbox/CheckboxGroupPlayground" title="Checkbox Group playground" controls :height="420"}
 ::
 
 | Aspect      | Checkbox Group                                                                                   |
@@ -74,7 +74,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It's built out of the [Checkbox](/docs/components/checkbox#reference-implementation) and imports it from `../checkbox/Checkbox.vue`, so copy `Checkbox.vue` too. Both read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme as well.
 
