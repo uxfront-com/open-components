@@ -31,13 +31,13 @@ How agents read, fill in and check a textarea, from its accessibility tree to it
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/textarea#reference-implementation). It does its part of every rule in the [checklist](/docs/components/textarea#checklist), so you can write in them as you read.
+The examples on this page run on the Textarea from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can write in them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Textarea with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/textarea/ax#deterministic).
 
 The Textarea is the box you write in, like the [Input](/docs/components/input) is for a single line. Its label, hint and error message are separate elements, and you link them to it by ID. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 
-::textarea-playground
+::inkline-example{example="textarea/TextareaPlayground" title="Textarea playground" controls :height="836"}
 ::
 
 | Aspect   | Textarea                                                                                          |
@@ -74,7 +74,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It announces its count with the Button's [`announce.ts`](/docs/components/button#reference-implementation). Every component that announces something shares that file, so you only need one copy of it. It also reads the same theme tokens as the Button, so copy the Button's `tokens.css` into your theme too.
 

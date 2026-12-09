@@ -15,7 +15,7 @@ Before you plan, build or write docs here, read the [UXFront vision](https://raw
 | `content/changelog/` | One entry per release of something readers will notice |
 | `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
 | `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
-| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference, or for the Button, the Switch, the Checkbox and the Radio Group, embed Inkline's |
+| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference, or for the Button, the Switch, the Checkbox, the Textarea and the Radio Group, embed Inkline's |
 | `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
 | `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
 | `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
