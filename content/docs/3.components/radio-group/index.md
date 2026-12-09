@@ -32,13 +32,13 @@ How agents read, fill in and check a radio group, from its accessibility tree to
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/radio-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/radio-group#checklist), so you can click and arrow through them as you read.
+The examples on this page run on the Radio Group from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can click and arrow through them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Radio Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/radio-group/ax#deterministic).
 
 The Radio Group is the question, and each Radio inside it is one answer. The group renders its legend, its hint and its error message, since a fieldset needs its legend inside it. Its radios share its name, its size and its value, so they can never disagree.
 
-::radio-group-playground
+::inkline-example{example="radio/RadioPlayground" title="Radio Group playground" controls :height="420"}
 ::
 
 | Aspect   | Radio Group                                                                                              |
@@ -71,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. It's two components, the Radio Group and the Radio. The Radio reads its name, size, required state and value from the group it's in.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. It's two components, the Radio Group and the Radio. The Radio reads its name, size, required state and value from the group it's in.
 
 You can copy them into your design system and change how they look. Keep how they behave. They read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
