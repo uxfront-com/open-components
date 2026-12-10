@@ -15,7 +15,7 @@ Before you plan, build or write docs here, read the [UXFront vision](https://raw
 | `content/changelog/` | One entry per release of something readers will notice |
 | `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
 | `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
-| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference, or for the Button, the Switch, the Checkbox, the Textarea, the Radio Group, the Input and the Checkbox Group, embed Inkline's |
+| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference. The Button, the Switch, the Checkbox, the Textarea, the Radio Group, the Input and the Checkbox Group embed Inkline's examples, playground and anatomy instead |
 | `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
 | `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
 | `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
@@ -223,6 +223,14 @@ Some parts of a page are read by code, so a change to their wording is a change 
 Show an example as a live example wrapping a `::framework-switcher`, with a slot per framework in the order of `app/data/frameworks.ts`: react, vue, svelte, angular, solid, astro and vanilla. Follow it with a table, if the options need one, then a paragraph on what to watch out for.
 
 Write the same API in every framework, in each one's idiom. React and Solid take `leading` as a prop, Vue uses `<template #leading>`, Svelte a snippet and Astro a named slot. Angular puts the component on the native element (`<button appButton>`), and Vanilla writes out the markup from the DOM contract.
+
+### Anatomy
+
+A component page's Anatomy shows Inkline's `<Name>Anatomy` example, once Inkline ships the component. It's an `::inkline-example` with no slot, like `::inkline-example{example="switch/SwitchAnatomy" title="Switch anatomy" :height="154"}`, closed by `::` on the next line.
+
+Under it comes the numbered `**Part** — description` list, as plain markdown, so agents read it. Its bold names and their order are the ones in the example's doc comment, which Inkline owns. A paragraph follows, on how the parts fit together and where our reference implementation's parts differ from Inkline's.
+
+A component Inkline doesn't ship yet keeps its own diagram, `::<component>-anatomy`, in `app/components/content/<component>/`, with the list in its slot, until Inkline ships it.
 
 ### Component pages
 

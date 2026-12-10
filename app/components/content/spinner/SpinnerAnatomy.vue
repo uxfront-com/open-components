@@ -3,7 +3,7 @@ import Spinner from "~/reference/spinner/Spinner.vue";
 
 /**
  * The parts of a spinner, numbered on a large, still reference Spinner, the same
- * as ButtonAnatomy on the Button page. The list the numbers point to is the
+ * as CardAnatomy on the Card page. The list the numbers point to is the
  * default slot, so the page's markdown keeps it:
  *
  * ```md

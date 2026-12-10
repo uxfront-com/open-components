@@ -13,7 +13,7 @@ import { collapse, heading, scan } from "./markdown";
  *   `:::card` keeps its title, in bold, as a link to where it goes, if it goes
  *   somewhere, like the Button's cards for its layers' pages.
  * - Any other component, like `::button-variants-example`, `::code-collapse` or
- *   `::button-anatomy`, keeps its content: examples, code and lists.
+ *   `::card-anatomy`, keeps its content: examples, code and lists.
  * - `:roadmap-check` becomes `[x]` once a component has shipped, `[ ]` before.
  * - Links to the site, like `/docs/…`, `/raw/…` or `#loading`, become absolute,
  *   and lose the site's `{external}`.

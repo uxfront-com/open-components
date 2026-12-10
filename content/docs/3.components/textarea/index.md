@@ -74,7 +74,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It announces its count with the Button's [`announce.ts`](/docs/components/button#reference-implementation). Every component that announces something shares that file, so you only need one copy of it. It also reads the same theme tokens as the Button, so copy the Button's `tokens.css` into your theme too.
 
