@@ -70,7 +70,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy and its link example. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page, and draws its link example. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it. `tokens.css` goes in your theme.
 

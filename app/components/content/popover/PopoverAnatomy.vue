@@ -5,7 +5,7 @@ import "~/reference/button/tokens.css";
 
 /**
  * The parts of a popover, numbered on a Filters Button with its popover drawn open below
- * it, the same as ButtonAnatomy on the Button page. The popover is a picture of the
+ * it, the same as CardAnatomy on the Card page. The popover is a picture of the
  * reference Popover, at its size and with its arrow, since a real one opens in the top layer.
  * The list the numbers point to is the default slot, so the page's markdown keeps it:
  *

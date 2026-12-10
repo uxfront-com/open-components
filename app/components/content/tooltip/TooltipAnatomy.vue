@@ -5,7 +5,7 @@ import "~/reference/button/tokens.css";
 
 /**
  * The parts of a tooltip, numbered on an icon-only Button with its tooltip drawn
- * open above it, the same as ButtonAnatomy on the Button page. The tooltip is a
+ * open above it, the same as CardAnatomy on the Card page. The tooltip is a
  * picture of the reference Tooltip, since a real one only opens on hover and focus.
  * The list the numbers point to is the default slot, so the page's markdown keeps it:
  *

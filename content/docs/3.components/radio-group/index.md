@@ -71,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and draws its anatomy. It's two components, the Radio Group and the Radio. The Radio reads its name, size, required state and value from the group it's in.
+Our Vue 3 reference implementation does its part of every rule on this page. It's two components, the Radio Group and the Radio. The Radio reads its name, size, required state and value from the group it's in.
 
 You can copy them into your design system and change how they look. Keep how they behave. They read the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
