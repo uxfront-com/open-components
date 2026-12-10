@@ -167,10 +167,13 @@ onMounted(() => {
 
 <template>
   <label class="checkbox" v-bind="rootAttrs()" :data-size="size">
+    <!-- `value` is "on" unless you give one, which is what HTML sends anyway, so every
+         framework renders the same markup. -->
     <input
       ref="input"
       data-slot="box"
       type="checkbox"
+      value="on"
       :disabled="disabled"
       :aria-readonly="readonly ? 'true' : undefined"
       @click="onClick"
@@ -509,6 +512,12 @@ describe("Checkbox", () => {
       ["updates", "weekly"],
       ["terms", "on"],
     ]);
+  });
+
+  it("renders value=\"on\" when it's given none, which is what HTML sends anyway", () => {
+    render(Checkbox, { attrs: { name: "terms" }, slots: { default: terms } });
+
+    expect(screen.getByRole("checkbox", { name: "I agree to the terms" })).toHaveAttribute("value", "on");
   });
 
   it("binds checked with v-model, or keeps its own state without it, starting from checked", async () => {

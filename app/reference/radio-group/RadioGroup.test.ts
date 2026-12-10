@@ -340,6 +340,26 @@ describe("RadioGroup", () => {
     expect(options.contains(screen.getByText("We only call about your order"))).toBe(false);
   });
 
+  it("keeps content given beside the radios, like an Other option's input, inside options, after them", () => {
+    render(RadioGroup, {
+      props: { name: "source", legend: "How did you hear about us?", orientation: "horizontal" },
+      slots: {
+        default: () => [
+          h(Radio, { value: "search" }, () => "Search"),
+          h(Radio, { value: "other" }, () => "Other"),
+          h("input", { "aria-label": "Other, how you heard about us" }),
+        ],
+      },
+    });
+
+    const group = screen.getByRole("radiogroup", { name: "How did you hear about us?" });
+    const options = group.querySelector('[data-slot="options"]')!;
+    const other = screen.getByRole("textbox", { name: "Other, how you heard about us" });
+    expect(other.parentElement).toBe(options);
+    expect(options.lastElementChild).toBe(other);
+    expect(within(options as HTMLElement).getAllByRole("radio")).toHaveLength(2);
+  });
+
   it("renders the same markup every time, with its parts in a fixed order, across states", async () => {
     const options = {
       props: { name: "delivery", legend: "Delivery", hint: "Express arrives the next working day" },
