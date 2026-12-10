@@ -16,9 +16,13 @@ const { size = "md", disabled = false, readonly = false } = defineProps<SwitchPr
 /** Whether it's on, which `v-model:checked` binds. Without it, the switch keeps its own state, and its form submits it while it's on. */
 const checked = defineModel<boolean>("checked", { default: false });
 
+defineSlots<{
+  /** The label, which the <label> wraps along with the control, so it names the switch. */
+  default?: () => unknown;
+}>();
+
 const attrs = useAttrs();
-// Classes and styles go on the root, which sizes the switch, so a class can set its
-// variables. Everything else goes on the <input>: `id`, `name`, `value`, ARIA and
+// Classes and styles go on the root, the <label>, so a class can set its variables. Everything else goes on the <input>: `id`, `name`, `value`, ARIA and
 // listeners. Attrs aren't reactive, so these run on every render.
 const onRoot = (key: string) => key === "class" || key === "style";
 const rootAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([key]) => onRoot(key)));
@@ -30,7 +34,7 @@ function onChange(event: Event) {
   checked.value = (event.target as HTMLInputElement).checked;
 }
 
-// Space and a click on the label both click the <input>, so canceling the click keeps a
+// Space and a click on the label or the track both click the <input>, so canceling the click keeps a
 // read-only switch as it is, without a change event. It still takes focus, and its form
 // still sends it, unlike a disabled one.
 function onClick(event: MouseEvent) {
@@ -45,22 +49,29 @@ defineExpose({ input });
 onMounted(() => {
   if (import.meta.env.DEV) {
     const el = input.value;
-    const named = el?.labels?.length || el?.hasAttribute("aria-label") || el?.hasAttribute("aria-labelledby");
+    // The root <label> always wraps it, so only a label with text names it.
+    const named =
+      [...(el?.labels ?? [])].some((label) => label.textContent?.trim()) ||
+      el?.hasAttribute("aria-label") ||
+      el?.hasAttribute("aria-labelledby");
     if (el && !named) {
-      console.warn("[Switch] has no accessible name: give it a <label for> that names the setting.", el);
+      console.warn("[Switch] has no accessible name: give it a label, or an aria-label when it has none.", el);
     }
   }
 });
 </script>
 
 <template>
-  <span class="switch" v-bind="rootAttrs()" :data-size="size">
+  <label class="switch" v-bind="rootAttrs()" :data-size="size">
     <!-- A native checkbox, so Space, the label, forms and autofill work as they always do.
-         `role="switch"` makes screen readers announce it as on or off rather than checked. -->
+         `role="switch"` makes screen readers announce it as on or off rather than checked.
+         `value` is "on" unless you give one, which is what HTML sends anyway, so every
+         framework renders the same markup. -->
     <input
       ref="input"
       data-slot="control"
       :disabled="disabled"
+      value="on"
       v-bind="controlAttrs()"
       type="checkbox"
       role="switch"
@@ -71,7 +82,8 @@ onMounted(() => {
     />
     <!-- The track and thumb only draw the state, which the <input> already exposes. -->
     <span data-slot="track" aria-hidden="true"><span data-slot="thumb" /></span>
-  </span>
+    <span v-if="$slots.default" data-slot="label"><slot /></span>
+  </label>
 </template>
 
 <style scoped>
@@ -94,12 +106,17 @@ onMounted(() => {
     --switch--track--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --switch--track--background-color: transparent;
     --switch--thumb--background-color: var(--switch--track--border-color);
+    --switch--gap: 0.5rem;
+    /* The hit area around the track, whatever its size (WCAG 2.5.8). */
+    --switch--hit-area--size: 1.5rem;
 
     position: relative;
     display: inline-flex;
-    flex-shrink: 0;
+    align-items: center;
+    column-gap: var(--switch--gap);
     vertical-align: middle;
     color: var(--color--neutral-text);
+    cursor: pointer;
   }
 
   /* Sizes */
@@ -121,26 +138,26 @@ onMounted(() => {
   }
 
   /* The <input> lies on top of the track, invisible, so every press lands on the real
-     control. It reaches past a small track to a hit area at least 24 × 24px. */
+     control. It reaches past a small track to the hit area, centered on the track, which
+     sits at the inline start, so it stays there in right-to-left languages too. A press
+     on the label reaches it through the <label>. */
   .switch > [data-slot="control"] {
     position: absolute;
     z-index: 1;
     top: 50%;
-    left: 50%;
-    width: max(100%, 1.5rem);
-    height: max(100%, 1.5rem);
+    inset-inline-start: calc((var(--switch--track--width) - max(var(--switch--track--width), var(--switch--hit-area--size))) / 2);
+    width: max(var(--switch--track--width), var(--switch--hit-area--size));
+    height: max(var(--switch--track--height), var(--switch--hit-area--size));
     margin: 0;
-    translate: -50% -50%;
+    translate: 0 -50%;
     opacity: 0;
-    cursor: pointer;
-  }
-  .switch > [data-slot="control"]:disabled {
-    cursor: not-allowed;
+    cursor: inherit;
   }
 
   /* Parts */
   .switch > [data-slot="track"] {
     position: relative;
+    flex-shrink: 0;
     box-sizing: border-box;
     width: var(--switch--track--width);
     height: var(--switch--track--height);
@@ -192,13 +209,15 @@ onMounted(() => {
     /* A second pixel of border, drawn inside, so the switch doesn't grow. */
     box-shadow: inset 0 0 0 1px var(--switch--track--border-color);
   }
-  .switch > [data-slot="control"]:disabled + [data-slot="track"] {
+  /* The label belongs to the switch, so it dims with the track. */
+  .switch:has(> [data-slot="control"]:disabled) {
     opacity: 0.5;
+    cursor: not-allowed;
   }
   /* Read-only, the track's border is dashed, like the Input's, so it reads as something you
      can't change. On, the dashes take the text color, which stands out against the page
      around the fill, unless the switch is invalid, where the error color wins. */
-  .switch > [data-slot="control"][aria-readonly="true"] {
+  .switch:has(> [data-slot="control"][aria-readonly="true"]) {
     cursor: default;
   }
   .switch > [data-slot="control"][aria-readonly="true"] + [data-slot="track"] {
@@ -211,9 +230,8 @@ onMounted(() => {
   /* On touch screens, the hit area grows to at least 44 × 44px, without the switch
      looking any bigger. */
   @media (any-pointer: coarse) {
-    .switch > [data-slot="control"] {
-      width: max(100%, 2.75rem);
-      height: max(100%, 2.75rem);
+    .switch {
+      --switch--hit-area--size: 2.75rem;
     }
   }
 
@@ -264,8 +282,7 @@ onMounted(() => {
       --switch--track--border-color: GrayText;
       --switch--track--background-color: Canvas;
       --switch--thumb--background-color: GrayText;
-    }
-    .switch > [data-slot="control"]:disabled + [data-slot="track"] {
+      color: GrayText;
       opacity: 1;
     }
   }

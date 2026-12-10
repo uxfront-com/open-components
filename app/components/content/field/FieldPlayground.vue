@@ -167,7 +167,7 @@ function angular() {
 		case "Checkbox":
 			return [`<label appCheckbox><input ${id} type="checkbox" />${copy.value.text}</label>`];
 		case "Switch":
-			return [`<span appSwitch><input ${id} type="checkbox" role="switch" /></span>`];
+			return [`<label appSwitch><input ${id} type="checkbox" role="switch" /></label>`];
 		case "CheckboxGroup":
 			return [
 				`<fieldset appCheckboxGroup ${id} name="contact" [options]="contact">`,
@@ -280,7 +280,7 @@ function vanilla() {
 			break;
 		case "Switch":
 			markup = element(
-				"span",
+				"label",
 				['class="switch"', `data-size="${s}"`],
 				[
 					...element("input", [

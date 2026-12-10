@@ -87,10 +87,13 @@ onMounted(() => {
 
 <template>
   <label class="checkbox" v-bind="rootAttrs()" :data-size="size">
+    <!-- `value` is "on" unless you give one, which is what HTML sends anyway, so every
+         framework renders the same markup. -->
     <input
       ref="input"
       data-slot="box"
       type="checkbox"
+      value="on"
       :disabled="disabled"
       :aria-readonly="readonly ? 'true' : undefined"
       @click="onClick"

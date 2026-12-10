@@ -123,6 +123,12 @@ describe("Checkbox", () => {
     ]);
   });
 
+  it("renders value=\"on\" when it's given none, which is what HTML sends anyway", () => {
+    render(Checkbox, { attrs: { name: "terms" }, slots: { default: terms } });
+
+    expect(screen.getByRole("checkbox", { name: "I agree to the terms" })).toHaveAttribute("value", "on");
+  });
+
   it("binds checked with v-model, or keeps its own state without it, starting from checked", async () => {
     const user = userEvent.setup();
     const agreed = ref(false);

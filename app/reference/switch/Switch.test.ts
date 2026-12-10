@@ -5,20 +5,27 @@ import { h, nextTick, ref } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import Switch from "./Switch.vue";
 
-const label = (id: string, text: string) => h("label", { for: id }, text);
+const wifi = () => "Wi-Fi";
 
 describe("Switch", () => {
-  it("is a native checkbox with the switch role, found by its role and its label", () => {
-    render({ render: () => [label("wifi", "Wi-Fi"), h(Switch, { id: "wifi" })] });
+  it("is a native checkbox with the switch role, named by the label it wraps", () => {
+    render(Switch, { slots: { default: wifi } });
 
     const control = screen.getByRole("switch", { name: "Wi-Fi" });
     expect(control.tagName).toBe("INPUT");
     expect(control).toHaveAttribute("type", "checkbox");
+    expect(control.closest("label")).toHaveClass("switch");
+  });
+
+  it("can be named by a label outside it, linked with for, instead", () => {
+    render({ render: () => [h("label", { for: "wifi" }, "Wi-Fi"), h(Switch, { id: "wifi" })] });
+
+    expect(screen.getByRole("switch", { name: "Wi-Fi" })).toHaveAttribute("id", "wifi");
   });
 
   it("says whether it's on with checked, never aria-pressed, and keeps its name in both states", async () => {
     const user = userEvent.setup();
-    render({ render: () => [label("wifi", "Wi-Fi"), h(Switch, { id: "wifi" })] });
+    render(Switch, { slots: { default: wifi } });
 
     const control = screen.getByRole("switch", { name: "Wi-Fi", checked: false });
     await user.click(control);
@@ -30,7 +37,7 @@ describe("Switch", () => {
   it("toggles with Space and with a click on its label, firing change each time", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render({ render: () => [label("wifi", "Wi-Fi"), h(Switch, { id: "wifi", onChange })] });
+    render(Switch, { attrs: { onChange }, slots: { default: wifi } });
 
     const control = screen.getByRole("switch", { name: "Wi-Fi" });
     await user.tab();
@@ -75,16 +82,17 @@ describe("Switch", () => {
     render({
       render: () =>
         h("form", [
-          label("updates", "Product updates"),
-          h(Switch, { id: "updates", name: "updates" }),
-          label("tips", "Tips"),
-          h(Switch, {
-            id: "tips",
-            name: "tips",
-            value: "weekly",
-            checked: tips.value,
-            "onUpdate:checked": (value: boolean) => (tips.value = value),
-          }),
+          h(Switch, { name: "updates" }, () => "Product updates"),
+          h(
+            Switch,
+            {
+              name: "tips",
+              value: "weekly",
+              checked: tips.value,
+              "onUpdate:checked": (value: boolean) => (tips.value = value),
+            },
+            () => "Tips",
+          ),
         ]),
     });
 
@@ -98,15 +106,23 @@ describe("Switch", () => {
     expect(new FormData(form).has("tips")).toBe(false);
   });
 
+  it("renders value=\"on\" when it's given none, which is what HTML sends anyway", () => {
+    render(Switch, { attrs: { name: "updates" }, slots: { default: () => "Product updates" } });
+
+    expect(screen.getByRole("switch", { name: "Product updates" })).toHaveAttribute("value", "on");
+  });
+
   it("puts attributes, listeners and refs on the input, and classes and styles on its root", async () => {
     const user = userEvent.setup();
     const onFocus = vi.fn();
     const instance = ref<ComponentPublicInstance<{ input: HTMLInputElement }>>();
     render({
-      render: () => [
-        label("wifi", "Wi-Fi"),
-        h(Switch, { ref: instance, id: "wifi", class: "wifi", style: "--switch--track--width: 3rem", name: "wifi", value: "enabled", onFocus }),
-      ],
+      render: () =>
+        h(
+          Switch,
+          { ref: instance, id: "wifi", class: "wifi", style: "--switch--track--width: 3rem", name: "wifi", value: "enabled", onFocus },
+          wifi,
+        ),
     });
 
     const control = screen.getByRole("switch", { name: "Wi-Fi" });
@@ -125,7 +141,7 @@ describe("Switch", () => {
     const user = userEvent.setup();
     render({
       render: () =>
-        h("form", [label("sync", "Sync"), h(Switch, { id: "sync", name: "sync", checked: true, disabled: true })]),
+        h("form", [h(Switch, { name: "sync", checked: true, disabled: true }, () => "Sync")]),
     });
 
     const control = screen.getByRole("switch", { name: "Sync" });
@@ -142,10 +158,7 @@ describe("Switch", () => {
     const onChange = vi.fn();
     render({
       render: () =>
-        h("form", [
-          label("sso", "Single sign-on"),
-          h(Switch, { id: "sso", name: "sso", checked: true, readonly: true, onChange }),
-        ]),
+        h("form", [h(Switch, { name: "sso", checked: true, readonly: true, onChange }, () => "Single sign-on")]),
     });
 
     const control = screen.getByRole("switch", { name: "Single sign-on" });
@@ -163,8 +176,7 @@ describe("Switch", () => {
   it("passes aria-invalid and its error message to the input", () => {
     render({
       render: () => [
-        label("alerts", "Price alerts"),
-        h(Switch, { id: "alerts", "aria-invalid": "true", "aria-describedby": "alerts-error" }),
+        h(Switch, { "aria-invalid": "true", "aria-describedby": "alerts-error" }, () => "Price alerts"),
         h("p", { id: "alerts-error" }, "Couldn't turn on price alerts. Try again."),
       ],
     });
@@ -181,21 +193,28 @@ describe("Switch", () => {
   });
 
   it("renders the same markup every time, with its parts in a fixed order, across states", async () => {
-    const options = { attrs: { "aria-label": "Wi-Fi" } };
+    const options = { slots: { default: wifi } };
     const first = render(Switch, options).container.innerHTML;
     const { container, rerender } = render(Switch, options);
     expect(container.innerHTML).toBe(first);
 
     const root = container.firstElementChild!;
     const parts = () => [...root.querySelectorAll("[data-slot]")].map((part) => part.getAttribute("data-slot"));
-    expect(parts()).toEqual(["control", "track", "thumb"]);
+    expect(parts()).toEqual(["control", "track", "thumb", "label"]);
     expect(root.querySelector('[data-slot="track"]')).toHaveAttribute("aria-hidden", "true");
 
     const input = root.querySelector("input");
     await rerender({ checked: true, disabled: true });
     expect(container.firstElementChild).toBe(root);
     expect(root.querySelector("input")).toBe(input);
-    expect(parts()).toEqual(["control", "track", "thumb"]);
+    expect(parts()).toEqual(["control", "track", "thumb", "label"]);
+  });
+
+  it("leaves the label part out when it has no label", () => {
+    const { container } = render(Switch, { attrs: { "aria-label": "Wi-Fi" } });
+
+    const parts = [...container.querySelectorAll("[data-slot]")].map((part) => part.getAttribute("data-slot"));
+    expect(parts).toEqual(["control", "track", "thumb"]);
   });
 
   it("warns in development when it has no label", () => {
@@ -204,7 +223,8 @@ describe("Switch", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("no accessible name"), expect.anything());
 
     warn.mockClear();
-    render({ render: () => [label("wifi", "Wi-Fi"), h(Switch, { id: "wifi" })] });
+    render(Switch, { slots: { default: wifi } });
+    render({ render: () => [h("label", { for: "bluetooth" }, "Bluetooth"), h(Switch, { id: "bluetooth" })] });
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
