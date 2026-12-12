@@ -508,6 +508,47 @@ describe("DropdownMenu", () => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
+    // Safari doesn't focus a button on a click, so these open the menu with focus elsewhere,
+    // and only the menu gives focus to the trigger.
+    it("dropdown-menu/escape: gives focus to the trigger after Escape, when a click didn't focus it", async () => {
+      page();
+      (document.activeElement as HTMLElement | null)?.blur();
+      fireEvent.click(trigger());
+      await settle();
+      expect(trigger()).not.toHaveFocus();
+      await userEvent.setup().keyboard("{Escape}");
+      await settle();
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("dropdown-menu/focus-trigger-first: gives focus to the trigger after Enter on an item, when a click didn't focus it", async () => {
+      const { onEdit } = page();
+      (document.activeElement as HTMLElement | null)?.blur();
+      fireEvent.click(trigger());
+      await settle();
+      await userEvent.setup().keyboard("{Enter}");
+      await settle();
+      expect(onEdit).toHaveBeenCalledOnce();
+      expect(trigger()).toHaveFocus();
+    });
+
+    it("dropdown-menu/contain-escape: keeps the Escape that closes it from the page around it", async () => {
+      const user = userEvent.setup();
+      const outer = vi.fn();
+      document.body.addEventListener("keydown", outer);
+      try {
+        page();
+        await openWith(user);
+        await user.keyboard("{Escape}");
+        await settle();
+        expect(screen.queryByRole("menu")).toBeNull();
+        expect(outer).not.toHaveBeenCalled();
+      } finally {
+        document.body.removeEventListener("keydown", outer);
+      }
+    });
+
     it("dropdown-menu/contain-escape: closes alone on Escape inside a Dialog, which stays open", async () => {
       const user = userEvent.setup();
       const onDialogClose = vi.fn();
