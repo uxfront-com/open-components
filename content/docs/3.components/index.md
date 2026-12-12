@@ -175,6 +175,16 @@ The Tooltip gives a short hint on hover and focus, like an icon-only button's la
 - [DX](/docs/components/tooltip/dx)
 - [AX](/docs/components/tooltip/ax)
 :::
+:::components-hub-card{preview="toast"}
+[Toast](/docs/components/toast)
+
+The Toast confirms something briefly, like "Changes saved", without taking focus or getting in the way.
+
+- [UI](/docs/components/toast/ui)
+- [UX](/docs/components/toast/ux)
+- [DX](/docs/components/toast/dx)
+- [AX](/docs/components/toast/ax)
+:::
 ::
 
 ## Feedback and display
