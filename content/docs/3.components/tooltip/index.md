@@ -35,7 +35,7 @@ Every example on this page runs on our [reference implementation](/docs/componen
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
 
-The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadmap), the components that sit on top of the page. The rules it settles for opening in the top layer and closing with `Escape` are the ones the [Popover](/docs/components/popover) and the [Dialog](/docs/components/dialog) follow too, and the Dropdown Menu will.
+The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadmap), the components that sit on top of the page. The rules it settles for opening in the top layer and closing with `Escape` are the ones the [Popover](/docs/components/popover) and the [Dialog](/docs/components/dialog) follow too, and so does the [Dropdown Menu](/docs/components/dropdown-menu).
 
 ::tooltip-playground
 ::
@@ -169,11 +169,21 @@ let frame: number | undefined;
 // It checks position-area rather than anchor-name, which Chrome had four versions earlier.
 const anchored = () => globalThis.CSS?.supports?.("position-area: top") ?? false;
 
+// A trigger whose menu, or other popup, is open. The tooltip yields to it: it would cover the
+// popup, and take the first Escape that's meant to close it. That includes the focus the popup
+// gives back as it closes, which comes while the trigger still says it's expanded.
+const popupOpen = () => !["false", null].includes(anchor?.getAttribute("aria-haspopup") ?? null) && anchor?.getAttribute("aria-expanded") === "true";
+// Watches the trigger while the tooltip is open, and closes it once the popup opens.
+const watcher = typeof MutationObserver === "undefined" ? undefined : new MutationObserver(() => popupOpen() && hide());
+
 function show() {
   clearTimeout(opening);
   clearTimeout(closing);
-  if (state.value === "open") {
+  if (state.value === "open" || popupOpen()) {
     return;
+  }
+  if (anchor) {
+    watcher?.observe(anchor, { attributeFilter: ["aria-expanded"] });
   }
   closeOpen?.();
   closeOpen = hide;
@@ -214,6 +224,7 @@ function hide() {
   }
   state.value = "closed";
   tooltip.value?.hidePopover?.();
+  watcher?.disconnect();
   document.removeEventListener("keydown", onKeydown, true);
   removeEventListener("scroll", update, { capture: true });
   removeEventListener("resize", update);
@@ -939,6 +950,37 @@ describe("Tooltip", () => {
     expect(tip()).toHaveClass("tooltip", "wide");
     expect(tip()).toHaveAttribute("data-testid", "hint");
     expect(screen.getByRole("button")).not.toHaveClass("wide");
+  });
+
+  it("tooltip/yields-to-popup: stays closed while its trigger's popup is open, closes as it opens, and stays closed on the focus it gives back", async () => {
+    render(
+      h(Tooltip, { label: "More actions", type: "label" }, {
+        default: ({ trigger }: { trigger: TooltipTrigger }) => h("button", { ...trigger, "aria-haspopup": "menu", "aria-expanded": "false" }, "More actions"),
+      }),
+    );
+    await nextTick();
+    const button = screen.getByRole("button", { name: "More actions" });
+    const [tooltipElement] = tips();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "open");
+
+    // Its menu opens, and the menu marks its trigger expanded.
+    button.setAttribute("aria-expanded", "true");
+    await Promise.resolve();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "closed");
+
+    // The menu gives focus back as it closes, while its trigger still says it's expanded.
+    button.blur();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "closed");
+    button.setAttribute("aria-expanded", "false");
+    button.blur();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "open");
   });
 });
 ```

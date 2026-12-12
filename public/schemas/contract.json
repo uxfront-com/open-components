@@ -67,6 +67,12 @@
 					"uniqueItems": true,
 					"items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" }
 				},
+				"subcomponents": {
+					"description": "The components that go only inside this one, by name in PascalCase, as in `DropdownMenuItem`, each with its own element, role, props, slots and events.",
+					"type": "object",
+					"propertyNames": { "pattern": "^[A-Z][A-Za-z0-9]*$" },
+					"additionalProperties": { "$ref": "#/$defs/subcomponent" }
+				},
 				"tokens": {
 					"description": "The CSS variables it reads, named as token paths (see https://opencomponents.dev/docs/foundations/design-tokens).",
 					"type": "object",
@@ -106,6 +112,21 @@
 						"items": { "$ref": "#/$defs/rule", "type": "object", "required": ["layer", "scope"] }
 					}
 				}
+			}
+		},
+		"subcomponent": {
+			"title": "Subcomponent",
+			"description": "A component that goes only inside another one, like a menu's item. Its tokens are its parent's.",
+			"type": "object",
+			"required": ["element"],
+			"additionalProperties": false,
+			"properties": {
+				"summary": { "$ref": "#/$defs/component/properties/summary" },
+				"element": { "$ref": "#/$defs/component/properties/element" },
+				"role": { "$ref": "#/$defs/component/properties/role" },
+				"props": { "$ref": "#/$defs/component/properties/props" },
+				"slots": { "$ref": "#/$defs/component/properties/slots" },
+				"events": { "$ref": "#/$defs/component/properties/events" }
 			}
 		},
 		"convention": {

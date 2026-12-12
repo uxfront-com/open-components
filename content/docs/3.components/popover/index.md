@@ -38,7 +38,7 @@ Every example on this page runs on our [reference implementation](/docs/componen
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular. [Type-safe](/docs/components/popover/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
 
-The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer. The [Combobox](/docs/components/combobox) builds on the ones it settles for placement and closing, and so will the Dropdown Menu on our [Roadmap](/docs/getting-started/roadmap).
+The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer. The [Combobox](/docs/components/combobox) and the [Dropdown Menu](/docs/components/dropdown-menu) build on the ones it settles for placement and closing.
 
 ::popover-playground
 ::
