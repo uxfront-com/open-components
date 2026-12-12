@@ -37,6 +37,8 @@ export default defineConfig({
 				"app/reference/combobox/Combobox.vue",
 				"app/reference/popover/Popover.vue",
 				"app/reference/popover/Popover.test.ts",
+				"app/reference/dropdown-menu/DropdownMenu.vue",
+				"app/reference/dropdown-menu/DropdownMenu.test.ts",
 			],
 			rules: {
 				// Browser code, where `instanceof` is how you tell an element's kind, like an

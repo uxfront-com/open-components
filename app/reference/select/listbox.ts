@@ -95,6 +95,42 @@ export function useListbox({ items, all = items, baseId, active }: ListboxOption
   return { sections, flat, panelId, optionId, groupId, isEnabled, step, firstEnabled, lastEnabled, jump };
 }
 
+/** How long typing waits for the next letter, in milliseconds, before it starts a new search. */
+export const TYPEAHEAD_PAUSE = 500;
+
+// Typeahead, which the Select and the Dropdown Menu share: what people typed in the last half
+// second, and the next item whose label starts with it. Pressing one letter again moves on to
+// the next item that starts with it. `reachable` says which items it may land on, since a
+// Select skips disabled options while a menu keeps them in reach, as APG asks.
+export function useTypeahead() {
+  let typed = "";
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function find(key: string, labels: Array<string>, from: number, reachable: (index: number) => boolean = () => true) {
+    clearTimeout(timer);
+    timer = setTimeout(() => (typed = ""), TYPEAHEAD_PAUSE);
+    const letter = key.toLowerCase();
+    const repeating = typed.length > 0 && [...typed].every((character) => character === letter);
+    typed += letter;
+    const search = repeating ? letter : typed;
+    const start = from + (search.length === 1 ? 1 : 0);
+    for (let offset = 0; offset < labels.length; offset++) {
+      const index = (start + offset) % labels.length;
+      if (reachable(index) && labels[index]?.toLowerCase().startsWith(search)) {
+        return index;
+      }
+    }
+    return undefined;
+  }
+  /** Whether people are in the middle of typing, when Space is part of what they type. */
+  const typing = () => typed !== "";
+  /** Forgets what people typed, like when the component unmounts. */
+  function reset() {
+    clearTimeout(timer);
+    typed = "";
+  }
+  return { find, typing, reset };
+}
+
 export interface PlacementOptions {
   panel: () => HTMLElement | null | undefined;
   anchor: () => HTMLElement | null | undefined;
