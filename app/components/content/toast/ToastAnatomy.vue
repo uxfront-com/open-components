@@ -19,7 +19,7 @@ import "~/reference/button/tokens.css";
 <template>
 	<figure class="toast-anatomy not-prose my-5 overflow-hidden rounded-md border border-muted">
 		<!-- A picture of the list below it, so it's inert and hidden from assistive technologies. -->
-		<div class="flex justify-center px-6 pt-8 pb-8" inert aria-hidden="true">
+		<div class="flex justify-center px-12 pt-8 pb-8" inert aria-hidden="true">
 			<div class="anatomy-stack">
 				<span class="anatomy-marker anatomy-marker-stack">1</span>
 				<div class="anatomy-toast">
