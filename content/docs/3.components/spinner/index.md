@@ -31,7 +31,7 @@ How agents read, build and check a spinner, from the text around it to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/spinner#reference-implementation). It does its part of every rule in the [checklist](/docs/components/spinner#checklist), and it's the same one the [Button](/docs/components/button/ux#loading) shows while it's loading.
+The examples on this page run on the Spinner from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. The [Button](/docs/components/button/ux#loading)'s examples show the same Spinner while they're loading.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Spinner with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/spinner/ax#deterministic).
 
@@ -66,7 +66,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, powers every example on it and is what the [Button](/docs/components/button#reference-implementation) shows while it's loading. You can copy it into your design system and change how it looks. Keep how it behaves: hidden from assistive technologies, drawn in `currentColor`, `1em` by default and pulsing with reduced motion.
+Our Vue 3 reference implementation does its part of every rule on this page, and is what the [Button](/docs/components/button#reference-implementation) shows while it's loading. You can copy it into your design system and change how it looks. Keep how it behaves: hidden from assistive technologies, drawn in `currentColor`, `1em` by default and pulsing with reduced motion.
 
 The tests are in `Spinner.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue` and `@testing-library/jest-dom`.
 
