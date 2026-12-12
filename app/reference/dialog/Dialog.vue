@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { prepareAnnouncer } from "../button/announce";
 import Button from "../button/Button.vue";
+import { modalClosed, modalOpened } from "./modal";
 
 /**
  * Why people asked to close the dialog, or `closed` when it's already closed, like when
@@ -74,7 +76,9 @@ function initialFocus(el: HTMLDialogElement) {
 }
 
 // showModal() puts the dialog in the top layer, above everything else, and makes the
-// rest of the page inert, so focus, clicks and screen readers stay inside it.
+// rest of the page inert, so focus, clicks and screen readers stay inside it. That's why
+// it says it's on top, so announcements and toasts go inside it, and prepares the
+// announcer's region in it before anything in it is announced.
 function show() {
   const el = dialog.value;
   if (!el || el.open) {
@@ -82,12 +86,17 @@ function show() {
   }
   opener = document.activeElement as HTMLElement | null;
   el.showModal();
+  modalOpened(el);
+  prepareAnnouncer();
   initialFocus(el)?.focus();
 }
 
 function hide() {
   if (dialog.value?.open) {
     dialog.value.close();
+  }
+  if (dialog.value) {
+    modalClosed(dialog.value);
   }
   restoreFocus();
 }
@@ -134,6 +143,9 @@ function onCancel(event: Event) {
 function onClose() {
   if (dialog.value?.open) {
     return;
+  }
+  if (dialog.value) {
+    modalClosed(dialog.value);
   }
   restoreFocus();
   if (open) {

@@ -2,7 +2,7 @@
 /**
  * A drawing of a component, for its card on the components hub. They're simple
  * shapes rather than the live reference components, since a Dialog, a Popover or
- * a Tooltip can't sit open inside a card, and 17 live components would load their
+ * a Tooltip can't sit open inside a card, and 18 live components would load their
  * code on the hub just for a picture.
  *
  * Every shape takes its color from a class below, which reads the docs' color
@@ -195,6 +195,21 @@ const tags = [
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
 			<path class="arc" d="M120 38 A22 22 0 0 1 142 60" />
+		</g>
+
+		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
+		<g v-else-if="name === 'toast'">
+			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />
+			<rect class="line" x="20" y="30" width="72" height="5" rx="2.5" />
+			<rect class="paper" x="76" y="44" width="148" height="28" rx="6" />
+			<circle class="stroke" cx="90" cy="58" r="5" />
+			<rect class="text" x="102" y="55.5" width="72" height="5" rx="2.5" />
+			<path class="stroke" d="M206 54 L214 62 M214 54 L206 62" />
+			<rect class="paper" x="76" y="78" width="148" height="28" rx="6" />
+			<circle class="stroke" cx="90" cy="92" r="5" />
+			<rect class="text" x="102" y="89.5" width="56" height="5" rx="2.5" />
+			<rect class="tint-accent" x="166" y="85" width="30" height="14" rx="4" />
+			<path class="stroke" d="M206 88 L214 96 M214 88 L206 96" />
 		</g>
 
 		<!-- Card: a container with media, a title and text. -->
