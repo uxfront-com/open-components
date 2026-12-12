@@ -73,7 +73,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too. `modal.ts` keeps track of the modal Dialog on top, so the Button's `announce.ts` and the [Toast](/docs/components/toast) can put what has to stay heard and reachable inside it.
 
 The tests are in `Dialog.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have `showModal()` or `close()` yet, so the tests stand in for them, at the top of the file.
 
@@ -82,7 +82,9 @@ The tests are in `Dialog.test.ts`. To run them, you'll need [Vitest](https://vit
 ```vue [Dialog.vue]
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { prepareAnnouncer } from "../button/announce";
 import Button from "../button/Button.vue";
+import { modalClosed, modalOpened } from "./modal";
 
 /**
  * Why people asked to close the dialog, or `closed` when it's already closed, like when
@@ -156,7 +158,9 @@ function initialFocus(el: HTMLDialogElement) {
 }
 
 // showModal() puts the dialog in the top layer, above everything else, and makes the
-// rest of the page inert, so focus, clicks and screen readers stay inside it.
+// rest of the page inert, so focus, clicks and screen readers stay inside it. That's why
+// it says it's on top, so announcements and toasts go inside it, and prepares the
+// announcer's region in it before anything in it is announced.
 function show() {
   const el = dialog.value;
   if (!el || el.open) {
@@ -164,12 +168,17 @@ function show() {
   }
   opener = document.activeElement as HTMLElement | null;
   el.showModal();
+  modalOpened(el);
+  prepareAnnouncer();
   initialFocus(el)?.focus();
 }
 
 function hide() {
   if (dialog.value?.open) {
     dialog.value.close();
+  }
+  if (dialog.value) {
+    modalClosed(dialog.value);
   }
   restoreFocus();
 }
@@ -216,6 +225,9 @@ function onCancel(event: Event) {
 function onClose() {
   if (dialog.value?.open) {
     return;
+  }
+  if (dialog.value) {
+    modalClosed(dialog.value);
   }
   restoreFocus();
   if (open) {
@@ -458,6 +470,38 @@ onBeforeUnmount(hide);
   }
 }
 </style>
+```
+```ts [modal.ts]
+import { shallowReactive } from "vue";
+
+/**
+ * The modal dialogs that are open, in the order they opened, so the last is the one on top.
+ *
+ * While a modal dialog is open, the browser makes everything outside it inert, live regions
+ * and toasts included, so screen readers don't hear them and nobody can reach them. Whatever
+ * has to stay heard or reachable, like the announcer and the Toaster, goes inside the one on
+ * top. The page can't tell which that is, since nothing in the DOM gives the top layer's
+ * order, so every modal dialog says when it opens and closes. The Dialog does it for you,
+ * and a `<dialog>` of your own that opens with `showModal()` calls these too.
+ */
+const open = shallowReactive<Array<HTMLDialogElement>>([]);
+
+export function modalOpened(dialog: HTMLDialogElement) {
+  modalClosed(dialog);
+  open.push(dialog);
+}
+
+export function modalClosed(dialog: HTMLDialogElement) {
+  const index = open.indexOf(dialog);
+  if (index !== -1) {
+    open.splice(index, 1);
+  }
+}
+
+/** The modal dialog on top, which holds what has to stay heard and reachable, or `undefined` when none is open. */
+export function topModal(): HTMLDialogElement | undefined {
+  return open.at(-1);
+}
 ```
 ```ts [Dialog.test.ts]
 import { fireEvent, render, screen } from "@testing-library/vue";
