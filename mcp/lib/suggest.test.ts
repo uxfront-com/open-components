@@ -41,7 +41,7 @@ describe("suggest", () => {
 		expect(suggest("button/token-paths", IDS)).not.toContain("tokens/token-paths");
 	});
 
-	it.each([["foo"], ["x".repeat(100)], ["keyboard/arrow-keys"]])(
+	it.each([["foo"], ["x".repeat(100)], ["keyboard/caret-blink"]])(
 		"suggests nothing for %s, which is nowhere near any",
 		(id) => {
 			expect(suggest(id, IDS)).toEqual([]);

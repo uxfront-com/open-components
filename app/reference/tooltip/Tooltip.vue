@@ -89,11 +89,21 @@ let frame: number | undefined;
 // It checks position-area rather than anchor-name, which Chrome had four versions earlier.
 const anchored = () => globalThis.CSS?.supports?.("position-area: top") ?? false;
 
+// A trigger whose menu, or other popup, is open. The tooltip yields to it: it would cover the
+// popup, and take the first Escape that's meant to close it. That includes the focus the popup
+// gives back as it closes, which comes while the trigger still says it's expanded.
+const popupOpen = () => !["false", null].includes(anchor?.getAttribute("aria-haspopup") ?? null) && anchor?.getAttribute("aria-expanded") === "true";
+// Watches the trigger while the tooltip is open, and closes it once the popup opens.
+const watcher = typeof MutationObserver === "undefined" ? undefined : new MutationObserver(() => popupOpen() && hide());
+
 function show() {
   clearTimeout(opening);
   clearTimeout(closing);
-  if (state.value === "open") {
+  if (state.value === "open" || popupOpen()) {
     return;
+  }
+  if (anchor) {
+    watcher?.observe(anchor, { attributeFilter: ["aria-expanded"] });
   }
   closeOpen?.();
   closeOpen = hide;
@@ -134,6 +144,7 @@ function hide() {
   }
   state.value = "closed";
   tooltip.value?.hidePopover?.();
+  watcher?.disconnect();
   document.removeEventListener("keydown", onKeydown, true);
   removeEventListener("scroll", update, { capture: true });
   removeEventListener("resize", update);

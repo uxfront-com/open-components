@@ -175,6 +175,16 @@ The Tooltip gives a short hint on hover and focus, like an icon-only button's la
 - [DX](/docs/components/tooltip/dx)
 - [AX](/docs/components/tooltip/ax)
 :::
+:::components-hub-card{preview="dropdown-menu"}
+[Dropdown Menu](/docs/components/dropdown-menu)
+
+The Dropdown Menu tucks a list of actions behind a single button, like "More actions".
+
+- [UI](/docs/components/dropdown-menu/ui)
+- [UX](/docs/components/dropdown-menu/ux)
+- [DX](/docs/components/dropdown-menu/dx)
+- [AX](/docs/components/dropdown-menu/ax)
+:::
 :::components-hub-card{preview="toast"}
 [Toast](/docs/components/toast)
 

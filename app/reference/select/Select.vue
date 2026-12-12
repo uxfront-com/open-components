@@ -6,7 +6,7 @@ export type { SelectGroup, SelectItem, SelectOption, SelectSeparator } from "./l
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 import { announce, prepareAnnouncer } from "../button/announce";
-import { usePlacement, useListbox } from "./listbox";
+import { usePlacement, useListbox, useTypeahead } from "./listbox";
 import type { SelectItem, SelectOption } from "./listbox";
 import SelectPanel from "./SelectPanel.vue";
 import SelectTags from "./SelectTags.vue";
@@ -264,25 +264,18 @@ function onBeforetoggle(event: Event) {
 const printable = (event: KeyboardEvent) => event.key.length === 1 && !event.ctrlKey && !event.metaKey;
 
 // Typing moves to the option that starts with what people typed in the last half second,
-// and pressing one letter again moves on to the next option that starts with it.
-const TYPEAHEAD_PAUSE = 500;
-let typed = "";
-let typedTimer: ReturnType<typeof setTimeout> | undefined;
+// and pressing one letter again moves on to the next option that starts with it. Disabled
+// options are skipped, as a native select skips them.
+const { find, typing, reset: forgetTyped } = useTypeahead();
 function typeahead(key: string) {
-  clearTimeout(typedTimer);
-  typedTimer = setTimeout(() => (typed = ""), TYPEAHEAD_PAUSE);
-  const letter = key.toLowerCase();
-  const repeating = typed.length > 0 && [...typed].every((character) => character === letter);
-  typed += letter;
-  const search = repeating ? letter : typed;
-  const count = flat.value.length;
-  const start = active.value + (search.length === 1 ? 1 : 0);
-  for (let offset = 0; offset < count; offset++) {
-    const index = (start + offset) % count;
-    if (isEnabled(index) && flat.value[index]?.label.toLowerCase().startsWith(search)) {
-      active.value = index;
-      return;
-    }
+  const index = find(
+    key,
+    flat.value.map((option) => option.label),
+    active.value,
+    isEnabled,
+  );
+  if (index !== undefined) {
+    active.value = index;
   }
 }
 
@@ -328,7 +321,7 @@ function onKeydown(event: KeyboardEvent) {
 
   const option = flat.value[active.value];
   // Space is part of what people are typing, as in "New Zealand", while they're typing.
-  if (space && typed) {
+  if (space && typing()) {
     event.preventDefault();
     typeahead(key);
   } else if (key === "ArrowDown") {
@@ -468,7 +461,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(typedTimer);
+  forgetTyped();
   pointer?.removeEventListener("change", onPointerChange);
   document.removeEventListener("click", onDocumentClick, true);
   form?.removeEventListener("reset", onReset);

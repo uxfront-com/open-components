@@ -94,7 +94,7 @@ export type { SelectGroup, SelectItem, SelectOption, SelectSeparator } from "./l
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 import { announce, prepareAnnouncer } from "../button/announce";
-import { usePlacement, useListbox } from "./listbox";
+import { usePlacement, useListbox, useTypeahead } from "./listbox";
 import type { SelectItem, SelectOption } from "./listbox";
 import SelectPanel from "./SelectPanel.vue";
 import SelectTags from "./SelectTags.vue";
@@ -352,25 +352,18 @@ function onBeforetoggle(event: Event) {
 const printable = (event: KeyboardEvent) => event.key.length === 1 && !event.ctrlKey && !event.metaKey;
 
 // Typing moves to the option that starts with what people typed in the last half second,
-// and pressing one letter again moves on to the next option that starts with it.
-const TYPEAHEAD_PAUSE = 500;
-let typed = "";
-let typedTimer: ReturnType<typeof setTimeout> | undefined;
+// and pressing one letter again moves on to the next option that starts with it. Disabled
+// options are skipped, as a native select skips them.
+const { find, typing, reset: forgetTyped } = useTypeahead();
 function typeahead(key: string) {
-  clearTimeout(typedTimer);
-  typedTimer = setTimeout(() => (typed = ""), TYPEAHEAD_PAUSE);
-  const letter = key.toLowerCase();
-  const repeating = typed.length > 0 && [...typed].every((character) => character === letter);
-  typed += letter;
-  const search = repeating ? letter : typed;
-  const count = flat.value.length;
-  const start = active.value + (search.length === 1 ? 1 : 0);
-  for (let offset = 0; offset < count; offset++) {
-    const index = (start + offset) % count;
-    if (isEnabled(index) && flat.value[index]?.label.toLowerCase().startsWith(search)) {
-      active.value = index;
-      return;
-    }
+  const index = find(
+    key,
+    flat.value.map((option) => option.label),
+    active.value,
+    isEnabled,
+  );
+  if (index !== undefined) {
+    active.value = index;
   }
 }
 
@@ -416,7 +409,7 @@ function onKeydown(event: KeyboardEvent) {
 
   const option = flat.value[active.value];
   // Space is part of what people are typing, as in "New Zealand", while they're typing.
-  if (space && typed) {
+  if (space && typing()) {
     event.preventDefault();
     typeahead(key);
   } else if (key === "ArrowDown") {
@@ -556,7 +549,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(typedTimer);
+  forgetTyped();
   pointer?.removeEventListener("change", onPointerChange);
   document.removeEventListener("click", onDocumentClick, true);
   form?.removeEventListener("reset", onReset);
@@ -1085,6 +1078,42 @@ export function useListbox({ items, all = items, baseId, active }: ListboxOption
   }
 
   return { sections, flat, panelId, optionId, groupId, isEnabled, step, firstEnabled, lastEnabled, jump };
+}
+
+/** How long typing waits for the next letter, in milliseconds, before it starts a new search. */
+export const TYPEAHEAD_PAUSE = 500;
+
+// Typeahead, which the Select and the menu in DropdownMenu.vue share: what people typed in the last half
+// second, and the next item whose label starts with it. Pressing one letter again moves on to
+// the next item that starts with it. `reachable` says which items it may land on, since a
+// Select skips disabled options while a menu keeps them in reach, as APG asks.
+export function useTypeahead() {
+  let typed = "";
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function find(key: string, labels: Array<string>, from: number, reachable: (index: number) => boolean = () => true) {
+    clearTimeout(timer);
+    timer = setTimeout(() => (typed = ""), TYPEAHEAD_PAUSE);
+    const letter = key.toLowerCase();
+    const repeating = typed.length > 0 && [...typed].every((character) => character === letter);
+    typed += letter;
+    const search = repeating ? letter : typed;
+    const start = from + (search.length === 1 ? 1 : 0);
+    for (let offset = 0; offset < labels.length; offset++) {
+      const index = (start + offset) % labels.length;
+      if (reachable(index) && labels[index]?.toLowerCase().startsWith(search)) {
+        return index;
+      }
+    }
+    return undefined;
+  }
+  /** Whether people are in the middle of typing, when Space is part of what they type. */
+  const typing = () => typed !== "";
+  /** Forgets what people typed, like when the component unmounts. */
+  function reset() {
+    clearTimeout(timer);
+    typed = "";
+  }
+  return { find, typing, reset };
 }
 
 export interface PlacementOptions {

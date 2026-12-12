@@ -399,4 +399,35 @@ describe("Tooltip", () => {
     expect(tip()).toHaveAttribute("data-testid", "hint");
     expect(screen.getByRole("button")).not.toHaveClass("wide");
   });
+
+  it("tooltip/yields-to-popup: stays closed while its trigger's popup is open, closes as it opens, and stays closed on the focus it gives back", async () => {
+    render(
+      h(Tooltip, { label: "More actions", type: "label" }, {
+        default: ({ trigger }: { trigger: TooltipTrigger }) => h("button", { ...trigger, "aria-haspopup": "menu", "aria-expanded": "false" }, "More actions"),
+      }),
+    );
+    await nextTick();
+    const button = screen.getByRole("button", { name: "More actions" });
+    const [tooltipElement] = tips();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "open");
+
+    // Its menu opens, and the menu marks its trigger expanded.
+    button.setAttribute("aria-expanded", "true");
+    await Promise.resolve();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "closed");
+
+    // The menu gives focus back as it closes, while its trigger still says it's expanded.
+    button.blur();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "closed");
+    button.setAttribute("aria-expanded", "false");
+    button.blur();
+    button.focus();
+    await nextTick();
+    expect(tooltipElement).toHaveAttribute("data-state", "open");
+  });
 });
