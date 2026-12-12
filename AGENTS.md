@@ -170,6 +170,8 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Tag Group |
 | Tags Input |
 | Textarea |
+| Toast |
+| Toaster |
 | Tooltip |
 | Escape |
 | Claude Code |
