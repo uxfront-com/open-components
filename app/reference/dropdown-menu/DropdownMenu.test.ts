@@ -426,6 +426,15 @@ describe("DropdownMenu", () => {
       expect(seen).toEqual([trigger(), ""]);
     });
 
+    it("dropdown-menu/focus-trigger-first: closes first for a checkbox item that takes Enter, too", async () => {
+      const user = userEvent.setup();
+      const seen: Array<unknown> = [];
+      page({}, () => h(DropdownMenuCheckboxItem, { onSelect: () => seen.push(document.activeElement, el().style.display) }, () => "Pinned"));
+      await openWith(user);
+      await user.keyboard("{Enter}");
+      expect(seen).toEqual([trigger(), ""]);
+    });
+
     it("dropdown-menu/disabled-inert: does nothing on Enter, Space or a click on a disabled item, and stays open", async () => {
       const user = userEvent.setup();
       const onSelect = vi.fn();
@@ -825,6 +834,22 @@ describe("DropdownMenu", () => {
       await user.keyboard("{Escape}");
       await settle();
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("dropdown-menu/tooltip-yields: anchors to the name its trigger's Tooltip gave it, which the Tooltip would write over a name of its own", async () => {
+      const user = userEvent.setup();
+      withTooltip();
+      await nextTick();
+      const named = trigger().style.getPropertyValue("anchor-name");
+      expect(named).toMatch(/^--tooltip-/);
+      await user.click(trigger());
+      await settle();
+      expect(trigger().style.getPropertyValue("anchor-name")).toBe(named);
+      expect(el().style.getPropertyValue("position-anchor")).toBe(named);
+      await user.keyboard("{Escape}");
+      await settle();
+      // It leaves the Tooltip's name where it was.
+      expect(trigger().style.getPropertyValue("anchor-name")).toBe(named);
     });
 
     it("dropdown-menu/tooltip-quiet-on-return: keeps its trigger's Tooltip closed on the focus the menu gives back", async () => {

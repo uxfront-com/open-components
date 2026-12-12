@@ -98,7 +98,7 @@ export function useListbox({ items, all = items, baseId, active }: ListboxOption
 /** How long typing waits for the next letter, in milliseconds, before it starts a new search. */
 export const TYPEAHEAD_PAUSE = 500;
 
-// Typeahead, which the Select and the Dropdown Menu share: what people typed in the last half
+// Typeahead, which the Select and the menu in DropdownMenu.vue share: what people typed in the last half
 // second, and the next item whose label starts with it. Pressing one letter again moves on to
 // the next item that starts with it. `reachable` says which items it may land on, since a
 // Select skips disabled options while a menu keeps them in reach, as APG asks.

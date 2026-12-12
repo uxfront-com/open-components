@@ -53,8 +53,8 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === "Enter" && checkable()) {
     event.preventDefault();
     if (!disabled) {
-      emit("select");
       menu?.close("select");
+      emit("select");
     }
   }
 }

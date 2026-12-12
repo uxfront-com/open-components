@@ -58,9 +58,7 @@ const state = ref<"open" | "closed">("closed");
 const labelledby = ref<string>();
 // The anchor's name comes from a generated ID, since an id you pass can hold characters a CSS
 // name can't, like "1:2", and the browser would drop the anchor.
-const uid = useId();
-const anchorName = ref<string>();
-onMounted(() => (anchorName.value = `--dropdown-menu-${uid}`));
+const anchorName = `--dropdown-menu-${useId()}`;
 
 let count = 0;
 provide(dropdownMenuKey, {
@@ -68,8 +66,10 @@ provide(dropdownMenuKey, {
   close,
 });
 
-// The button that opened it, which it's placed against and gives focus back to.
+// The button that opened it, which it's placed against and gives focus back to, and whether
+// the menu named it as an anchor, which it takes back once it closes.
 let trigger: HTMLElement | null = null;
+let namedTrigger = false;
 // Whether it's showing, from `beforetoggle`, which comes a task before `toggle`.
 let showing = false;
 // Which end focus starts at once it opens: the last item after ArrowUp, else the first.
@@ -106,8 +106,23 @@ function expand(el: HTMLElement | null, value: boolean) {
   el?.setAttribute("aria-expanded", String(value));
 }
 
+// A trigger that already has an anchor name, like the one a Tooltip on it gives it, keeps it,
+// and the menu anchors to that one. The Tooltip writes its name again each time it renders, so
+// a name the menu wrote in its place would soon be gone, and the menu would lose its trigger.
+function anchor(el: HTMLElement) {
+  const named = el.style.getPropertyValue("anchor-name").split(",")[0]?.trim();
+  namedTrigger = !named;
+  if (namedTrigger) {
+    el.style.setProperty("anchor-name", anchorName);
+  }
+  menu.value?.style.setProperty("position-anchor", named || anchorName);
+}
+
 function unanchor() {
-  trigger?.style.removeProperty("anchor-name");
+  if (namedTrigger) {
+    trigger?.style.removeProperty("anchor-name");
+  }
+  namedTrigger = false;
 }
 
 const items = () => [...(menu.value?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
@@ -126,8 +141,8 @@ function onBeforetoggle(event: Event) {
     expand(trigger, false);
     unanchor();
     trigger = findTrigger(event);
-    if (trigger && anchorName.value) {
-      trigger.style.setProperty("anchor-name", anchorName.value);
+    if (trigger) {
+      anchor(trigger);
     }
     return;
   }
@@ -406,7 +421,6 @@ onBeforeUnmount(() => {
     popover="auto"
     :data-state="state"
     :data-placement="placement"
-    :style="anchorName && { 'position-anchor': anchorName }"
     @beforetoggle="onBeforetoggle"
     @toggle="onToggle"
     @keydown="onKeydown"

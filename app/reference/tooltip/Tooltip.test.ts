@@ -413,7 +413,7 @@ describe("Tooltip", () => {
     await nextTick();
     expect(tooltipElement).toHaveAttribute("data-state", "open");
 
-    // Its menu opens, as a Dropdown Menu marks its trigger.
+    // Its menu opens, and the menu marks its trigger expanded.
     button.setAttribute("aria-expanded", "true");
     await Promise.resolve();
     await nextTick();

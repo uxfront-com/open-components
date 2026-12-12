@@ -186,8 +186,9 @@
     background-color: var(--dropdown-menu--separator--color);
   }
 
-  /* Touch screens and other coarse pointers get items as tall as a fingertip. */
-  @media (pointer: coarse) {
+  /* With a touch screen, or any other coarse pointer, items are as tall as a fingertip, as the
+     Button's targets are. */
+  @media (any-pointer: coarse) {
     .dropdown-menu {
       --dropdown-menu--item--min-height: 2.75rem;
     }
@@ -219,7 +220,11 @@
     .dropdown-menu {
       border-color: CanvasText;
     }
+    /* The item with focus sets a system color pair itself, so it opts out, or the browser
+       puts a Canvas backplate behind its label and shortcut. Its mark and icon follow, in
+       currentColor. */
     .dropdown-menu [data-slot="item"]:focus {
+      forced-color-adjust: none;
       outline-color: Highlight;
       background-color: Highlight;
       color: HighlightText;
