@@ -22,6 +22,9 @@ import DropdownMenuSeparator from "./DropdownMenuSeparator.vue";
 // They can't put it in the top layer or place it, which the checklist checks in a browser.
 const shown = new Set<HTMLElement>();
 const previous = new Map<HTMLElement, Element | null>();
+// `toggle` comes a task after `beforetoggle`, and Chrome runs people's keys first, so a key
+// pressed right after Enter can arrive before it. This holds it back, as Chrome does.
+let deferToggle = false;
 
 function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | null = null, focusPrevious = true) {
   const oldState = newState === "open" ? "closed" : "open";
@@ -37,7 +40,13 @@ function toggle(el: HTMLElement, newState: "open" | "closed", source: Element | 
     }
   }
   el.style.display = newState === "open" ? "flex" : "";
-  el.dispatchEvent(Object.assign(new Event("toggle"), { newState, oldState, source }));
+  const fire = () => el.dispatchEvent(Object.assign(new Event("toggle"), { newState, oldState, source }));
+  if (deferToggle && newState === "open") {
+    // A browser drops a waiting toggle once the popover closes, leaving only the close's.
+    setTimeout(() => shown.has(el) && fire());
+  } else {
+    fire();
+  }
 }
 
 beforeAll(() => {
@@ -235,6 +244,28 @@ describe("DropdownMenu", () => {
       await user.keyboard(key);
       await settle();
       expect(item("Edit")).toHaveFocus();
+    });
+
+    it("dropdown-menu/focus-first-item: acts on the first item for a key that comes before the browser's toggle event", async () => {
+      deferToggle = true;
+      try {
+        const user = userEvent.setup({ delay: null });
+        const { onClose } = page();
+        trigger().focus();
+        await user.keyboard("{Enter}{ArrowDown}");
+        await settle();
+        expect(item("Duplicate")).toHaveFocus();
+        await user.keyboard("{Escape}");
+        await settle();
+        trigger().focus();
+        await user.keyboard("{Enter}{Escape}");
+        await settle();
+        expect(screen.queryByRole("menu")).toBeNull();
+        expect(trigger()).toHaveFocus();
+        expect(onClose).toHaveBeenLastCalledWith("escape");
+      } finally {
+        deferToggle = false;
+      }
     });
 
     it("dropdown-menu/trigger-keys: opens on the last item with ArrowUp on the trigger", async () => {
@@ -834,6 +865,23 @@ describe("DropdownMenu", () => {
       await user.keyboard("{Escape}");
       await settle();
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("dropdown-menu/tooltip-yields: closes its trigger's Tooltip as soon as the menu shows, so an Escape before the browser's toggle event closes the menu", async () => {
+      deferToggle = true;
+      try {
+        const user = userEvent.setup({ delay: null });
+        withTooltip();
+        trigger().focus();
+        await nextTick();
+        expect(tip()).toHaveAttribute("data-state", "open");
+        await user.keyboard("{Enter}{Escape}");
+        await settle();
+        expect(screen.queryByRole("menu")).toBeNull();
+        expect(trigger()).toHaveFocus();
+      } finally {
+        deferToggle = false;
+      }
     });
 
     it("dropdown-menu/tooltip-yields: anchors to the name its trigger's Tooltip gave it, which the Tooltip would write over a name of its own", async () => {

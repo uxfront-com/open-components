@@ -72,8 +72,10 @@ let trigger: HTMLElement | null = null;
 let namedTrigger = false;
 // Whether it's showing, from `beforetoggle`, which comes a task before `toggle`.
 let showing = false;
-// Which end focus starts at once it opens: the last item after ArrowUp, else the first.
+// Which end focus starts at once it opens: the last item after ArrowUp, else the first, and
+// whether it's still to move there.
 let startAtLast = false;
+let focusPending = false;
 
 // Why it's closing. The menu closes itself on Escape, Tab and a chosen item, and `null` means
 // your code closed it, which fires no `close`. Every other close is the browser's, after a
@@ -134,9 +136,18 @@ function focusItem(index: number) {
   item?.scrollIntoView?.({ block: "nearest" });
 }
 
+// However it opened, a click or a tap included, focus moves to an item, so the keys work at
+// once and screen readers read the item rather than the trigger again.
+function focusFirst() {
+  focusPending = false;
+  focusItem(startAtLast ? -1 : 0);
+  startAtLast = false;
+}
+
 function onBeforetoggle(event: Event) {
   if ((event as ToggleEvent).newState === "open") {
     showing = true;
+    focusPending = true;
     listen(false);
     expand(trigger, false);
     unanchor();
@@ -144,6 +155,10 @@ function onBeforetoggle(event: Event) {
     if (trigger) {
       anchor(trigger);
     }
+    // Both now, not at `toggle`, which can come after people's next key: expanded closes a
+    // Tooltip on the trigger, which would take an Escape, and listening hears that key.
+    expand(trigger, true);
+    listen(true);
     return;
   }
   showing = false;
@@ -156,11 +171,9 @@ function onToggle(event: Event) {
     state.value = "open";
     open.value = true;
     expand(trigger, true);
-    listen(true);
-    // However it opened, a click or a tap included, focus moves to an item, so the keys work
-    // at once and screen readers read the item rather than the trigger again.
-    focusItem(startAtLast ? -1 : 0);
-    startAtLast = false;
+    if (focusPending) {
+      focusFirst();
+    }
     nextTick(place);
     return;
   }
@@ -192,8 +205,15 @@ function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || !showing) {
     return;
   }
+  // `toggle` comes a task after the menu shows, and Chrome runs people's keys first, so a key
+  // pressed right after Enter can reach the trigger before focus has moved in. Focus moves
+  // in first, so the key acts on the item, as it would a moment later.
+  if (focusPending && event.target === trigger) {
+    focusFirst();
+  }
   const { key } = event;
   const list = items();
+  const onTrigger = document.activeElement === trigger;
   const index = list.indexOf(document.activeElement as HTMLElement);
   if (key === "Escape") {
     // It goes no further, so a Dialog or a Popover around the menu stays open.
@@ -203,12 +223,12 @@ function onKeydown(event: KeyboardEvent) {
   } else if (key === "Tab") {
     // Not canceled, so Tab goes on from the trigger, which comes right before the menu, and
     // Shift+Tab lands on the trigger itself.
-    if (event.shiftKey && event.target !== trigger) {
+    if (event.shiftKey && !onTrigger) {
       event.preventDefault();
     }
     close("tab");
-  } else if (event.target === trigger) {
-    // A key on the trigger while it's open, like before focus has moved in.
+  } else if (onTrigger) {
+    // A key on the trigger while it's open, after focus has gone back to it.
     if (key === "ArrowDown" || key === "ArrowUp") {
       event.preventDefault();
       focusItem(key === "ArrowUp" ? -1 : 0);
