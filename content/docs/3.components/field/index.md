@@ -34,18 +34,18 @@ How agents read, fill in and check a field, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/field#reference-implementation). It does its part of every rule in the [checklist](/docs/components/field#checklist). You can fill them in as you read.
+The examples on this page run on the Field from [Inkline](https://inkline.io), a UI library built to follow this standard, in the framework you pick. You can fill them in as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/field/ax#deterministic).
 
 The Field holds one control: an [Input](/docs/components/input), a [Textarea](/docs/components/textarea), a [Checkbox](/docs/components/checkbox), a [Switch](/docs/components/switch), a [Checkbox Group](/docs/components/checkbox-group), a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select). It renders the label, hint and error message around it, gives it its `id`, and sets its `aria-describedby`, `aria-invalid`, `required` and `disabled` for you. The controls don't change. Everything their own pages say still holds inside a Field.
 
-::field-playground
+::inkline-example{example="field/FieldPlayground" title="Field playground" controls :height="420"}
 ::
 
 | Aspect      | Field                                                                                                  |
 | ----------- | ------------------------------------------------------------------------------------------------------ |
-| Element     | A `<div>` around the control, with a `<label>` and a `<p>` each for the hint and the error, except around a Radio Group, which renders its own |
+| Element     | A `<div>` around the control, with a `<label>` and a `<p>` each for the hint and the error. Around a Radio Group, the `<div>` holds only the group, which renders its own |
 | Role        | None of its own, so the control keeps its role, like `textbox`, `checkbox`, `switch`, `group` or `radiogroup` |
 | Name        | Its `<label>`, linked with `for`, or a Checkbox's own label, or a group's legend                       |
 | Description | The hint, then the error, through the control's `aria-describedby`                                     |
@@ -72,7 +72,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
