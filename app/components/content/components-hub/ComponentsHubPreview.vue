@@ -191,6 +191,23 @@ const tags = [
 			<circle class="stroke" cx="120" cy="82" r="6" />
 		</g>
 
+		<!-- Dropdown Menu: a "more" button, and the actions it opened below it, with a separator. -->
+		<g v-else-if="name === 'dropdown-menu'">
+			<rect class="paper" x="64" y="10" width="28" height="28" rx="6" />
+			<circle class="text" cx="71" cy="24" r="2" />
+			<circle class="text" cx="78" cy="24" r="2" />
+			<circle class="text" cx="85" cy="24" r="2" />
+			<rect class="paper" x="64" y="44" width="112" height="66" rx="6" />
+			<rect class="tint" x="68" y="48" width="104" height="18" rx="4" />
+			<circle class="stroke" cx="80" cy="57" r="4" />
+			<rect class="text" x="90" y="54.5" width="48" height="5" rx="2.5" />
+			<circle class="stroke" cx="80" cy="75" r="4" />
+			<rect class="line" x="90" y="72.5" width="56" height="5" rx="2.5" />
+			<rect class="line" x="68" y="86" width="104" height="1.5" />
+			<circle class="stroke" cx="80" cy="98" r="4" />
+			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
