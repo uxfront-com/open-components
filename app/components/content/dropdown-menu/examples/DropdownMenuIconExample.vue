@@ -26,9 +26,9 @@ import Tooltip from "~/reference/tooltip/Tooltip.vue";
 			</Button>
 		</Tooltip>
 		<DropdownMenu id="more-actions">
-			<DropdownMenuItem>Rename</DropdownMenuItem>
+			<DropdownMenuItem>Edit</DropdownMenuItem>
 			<DropdownMenuItem>Duplicate</DropdownMenuItem>
-			<DropdownMenuItem>Move to…</DropdownMenuItem>
+			<DropdownMenuItem>Archive</DropdownMenuItem>
 			<DropdownMenuSeparator />
 			<DropdownMenuItem destructive>Delete file</DropdownMenuItem>
 		</DropdownMenu>

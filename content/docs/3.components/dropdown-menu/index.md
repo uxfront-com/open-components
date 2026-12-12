@@ -817,16 +817,19 @@ const labelId = label ? inject(dropdownMenuKey)?.partId("group") : undefined;
     --dropdown-menu--separator--color: color-mix(in srgb, currentColor 20%, transparent);
 
     /* Below the trigger, from its start edge towards its end, and flipped when there's no room.
-       When neither side has room, it shrinks on the bigger one, and its items scroll. In its own
-       direction, which is its trigger's, rather than the page's. */
+       On a narrow screen, where it's wider than the room from the trigger to the edge, it lines
+       up with the screen instead. In its own direction, which is its trigger's, rather than the
+       page's. */
     position: fixed;
     position-area: self-block-end span-self-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --dropdown-menu-fit;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --dropdown-menu-below, --dropdown-menu-above;
     inset: auto;
     box-sizing: border-box;
     min-width: min(var(--dropdown-menu--min-width), 100vw - 2rem);
     max-width: min(var(--dropdown-menu--max-width), 100vw - 2rem);
-    max-height: min(var(--dropdown-menu--max-height), 100dvh - 2rem);
+    /* Never taller than half the screen, less the gaps, so it always fits on the side of its
+       trigger with more room, down to 320 × 256, and its items scroll. */
+    max-height: min(var(--dropdown-menu--max-height), 50dvh - 2rem);
     margin: var(--dropdown-menu--offset) 0;
     padding: var(--dropdown-menu--padding);
     overflow-y: auto;
@@ -851,7 +854,7 @@ const labelId = label ? inject(dropdownMenuKey)?.partId("group") : undefined;
   .dropdown-menu:is([data-placement="start"], [data-placement="end"]) {
     margin: 0 var(--dropdown-menu--offset);
     position-area: self-inline-start span-self-block-end;
-    position-try-fallbacks: flip-inline, flip-block, --dropdown-menu-below;
+    position-try-fallbacks: flip-inline, --dropdown-menu-below, --dropdown-menu-above;
   }
   .dropdown-menu[data-placement="end"] {
     position-area: self-inline-end span-self-block-end;
@@ -1018,17 +1021,15 @@ const labelId = label ? inject(dropdownMenuKey)?.partId("group") : undefined;
     }
   }
 }
-/* Its last resorts, as tall as the side it opens on allows, less the gap. The minimum turns
-   down a side with less than about half the screen, so it shrinks on the bigger side, as the
-   Popover and the Select do. The `below` one is for `start` and `end`. */
-@position-try --dropdown-menu-fit {
-  max-height: calc(100% - 2 * var(--dropdown-menu--offset));
-  min-height: calc(50dvh - 3rem);
-}
+/* Its last resorts, across the screen's width, below its trigger or above it: for a narrow
+   screen, and for `start` and `end` with room on neither side. */
 @position-try --dropdown-menu-below {
   margin: var(--dropdown-menu--offset) 0;
-  position-area: self-block-end span-self-inline-end;
-  max-height: calc(100% - 2 * var(--dropdown-menu--offset));
+  position-area: self-block-end span-all;
+}
+@position-try --dropdown-menu-above {
+  margin: var(--dropdown-menu--offset) 0;
+  position-area: self-block-start span-all;
 }
 ```
 
