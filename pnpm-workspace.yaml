@@ -23,6 +23,6 @@ minimumReleaseAgeExclude:
   - "@uxfront/layer-docs@0.12.0"
   - "@uxfront/layer-ui@0.2.3"
   - "@uxfront/scene@0.8.1"
-  - "@uxfront/ui@0.10.3"
+  - "@uxfront/ui@0.10.4"
   - "@uxfront/oxlint-config@0.2.0"
   - "@uxfront/site-checks@0.1.2"
