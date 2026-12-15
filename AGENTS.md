@@ -95,11 +95,19 @@ What's about one area is in its own guide: the checklists, contracts and shipped
 Two changes collide on the files above, and on these, so keep them in one pull request or merge one before the other starts:
 
 - One component: its folder in `content/docs/3.components/`, `app/reference/<component>/` and `app/components/content/<component>/`.
-- The Roadmap, `content/docs/1.getting-started/2.roadmap.md`, which every shipped component ticks, and `content/changelog/`, where two entries on one day need distinct times.
 - The numbers that order the docs outside `content/docs/3.components/`.
 - `public/schemas/contract.json`, `server/lib/contract.ts` and `mcp/lib/rules.ts`.
 - Entries in `nuxt.config.ts`, the sources in `app/app.css` and `app/data/frameworks.ts`.
 - `.github/CONTRIBUTING.md`, `package.json`, `pnpm-lock.yaml` and `pnpm-workspace.yaml`.
+
+Every new component also adds a line or two to the same shared files. These don't hold up a start, so two components can be built at once:
+
+- The check on its row in the Roadmap, `content/docs/1.getting-started/2.roadmap.md`.
+- Its card on the components hub, `content/docs/3.components/index.md`.
+- Any proper nouns it needs, in the table under [Writing the docs](#writing-the-docs).
+- Its entry in `content/changelog/`, with a time no other entry that day has.
+
+Each pull request adds these lines last. The first one ready adds them and merges. The other merges `main` into its branch after that, then adds its own.
 
 ## Releases
 
