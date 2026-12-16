@@ -31,13 +31,13 @@ How agents read, build and check a tooltip, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tooltip#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tooltip#checklist), so you can hover or tab to them as you read.
+The examples on this page run on the Tooltip from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can hover over their buttons or tab to them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tooltip with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tooltip/ax#deterministic).
 
 The Tooltip is one of the overlays on our [Roadmap](/docs/getting-started/roadmap), the components that sit on top of the page. The rules it settles for opening in the top layer and closing with `Escape` are the ones the [Popover](/docs/components/popover) and the [Dialog](/docs/components/dialog) follow too, and so does the [Dropdown Menu](/docs/components/dropdown-menu).
 
-::tooltip-playground
+::inkline-example{example="tooltip/TooltipPlayground" title="Tooltip playground" controls :height="420"}
 ::
 
 | Aspect   | Tooltip                                                                                         |
@@ -71,7 +71,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: opening on focus at once and on hover after a delay, staying open while the pointer is on it, closing with `Escape` without letting it go further, and never opening on a tap.
 
 It's one component, with no dependencies. The tests are in `Tooltip.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
