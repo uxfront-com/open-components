@@ -4303,8 +4303,8 @@ packages:
       webpack:
         optional: true
 
-  '@uxfront/layer-app@0.1.1':
-    resolution: {integrity: sha512-eMfZGM84PBZAkbrSwsRjWk9IQgtOIWpWLTmkzIwmc3DamVRJshNFTUwK04QdoloAbzT1HVTtn+bc9w1qr79hvg==}
+  '@uxfront/layer-app@0.1.2':
+    resolution: {integrity: sha512-xhE3l9dDiCAgEjJtG27TT5Z4T0cZWuZbRfhybJU9W8UxiFtMBgQvvScBraZ6nmGfmLB6ZEKaXK6hvg1MY8Igqg==}
     peerDependencies:
       nuxt: ^4.5.0
       vue: ^3.5.0
@@ -13344,7 +13344,7 @@ snapshots:
       - rollup
       - unloader
 
-  '@uxfront/layer-app@0.1.1(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(1c6fd382886453ddfa01ee95487b954a))(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(wrangler@4.147.0(@types/node@24.13.6))':
+  '@uxfront/layer-app@0.1.2(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(1c6fd382886453ddfa01ee95487b954a))(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(wrangler@4.147.0(@types/node@24.13.6))':
     dependencies:
       '@sentry/nuxt': 11.27.0(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(1c6fd382886453ddfa01ee95487b954a))(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(wrangler@4.147.0(@types/node@24.13.6))
       nuxt: 4.7.0(1c6fd382886453ddfa01ee95487b954a)
@@ -13372,7 +13372,7 @@ snapshots:
   '@uxfront/layer-docs@0.13.0(464be609889b287a88fb964b1cc1af71)':
     dependencies:
       '@nuxt/kit': 4.7.0(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))
-      '@uxfront/layer-app': 0.1.1(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(1c6fd382886453ddfa01ee95487b954a))(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(wrangler@4.147.0(@types/node@24.13.6))
+      '@uxfront/layer-app': 0.1.2(@nuxt/schema@4.7.0)(confbox@0.2.4)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(1c6fd382886453ddfa01ee95487b954a))(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(wrangler@4.147.0(@types/node@24.13.6))
       '@uxfront/ui': 0.10.4(vue@3.5.46(typescript@6.0.3))
       '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       docus: 5.15.1(d2e1058d061827ef1fd6cdd8a3a902ce)
