@@ -34,13 +34,13 @@ How agents read, open and check a popover, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/popover#reference-implementation). It does its part of every rule in the [checklist](/docs/components/popover#checklist), so you can open them as you read.
+The examples on this page run on the Popover from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Popover with the same API in each, apart from two names in Angular. [Type-safe](/docs/components/popover/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/popover/ax#deterministic).
 
 The Popover is the non-modal sibling of the [Dialog](/docs/components/dialog) and the interactive sibling of the [Tooltip](/docs/components/tooltip). It keeps the rules they settled for focus, `Escape` and the top layer. The [Combobox](/docs/components/combobox) and the [Dropdown Menu](/docs/components/dropdown-menu) build on the ones it settles for placement and closing.
 
-::popover-playground
+::inkline-example{example="popover/PopoverPlayground" title="Popover playground" controls :height="420"}
 ::
 
 | Aspect    | Popover                                                                                               |
@@ -75,7 +75,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus in and back out, and closing only the layer on top. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too.
 
 The tests are in `Popover.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have the Popover API yet. The tests stand in for it, at the top of the file. They also mount the Dialog and the Tooltip, for the `Escape` tests.
 

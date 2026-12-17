@@ -14,7 +14,7 @@ import "~/reference/dropdown-menu/dropdown-menu.css";
 
 /**
  * The parts of a dropdown menu, numbered on an Options Button with its menu drawn open below
- * it, the same as PopoverAnatomy on the Popover page. The menu is the reference's own items in
+ * it, the same as CardAnatomy on the Card page. The menu is the reference's own items in
  * a plain `.dropdown-menu` element, so it looks the same as a real one. A real one opens in the
  * top layer. The list the numbers point to is the default slot, so the page's markdown keeps it:
  *

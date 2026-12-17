@@ -2,10 +2,9 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Select page, the same as PopoverExample on the
- * Popover page: the example, drawn with the reference implementation, above the code that
- * renders it, which is the page's `::framework-switcher`. Nest it with as many colons as
- * the example.
+ * The frame around each live example on the Select page: the example, drawn with the
+ * reference implementation, above the code that renders it, which is the page's
+ * `::framework-switcher`. Nest it with as many colons as the example.
  */
 </script>
 
