@@ -3,9 +3,9 @@ import "~/reference/button/tokens.css";
 
 /**
  * The parts of a Select, numbered on a picture of the field with its panel drawn open under
- * it, the same as CardAnatomy on the Card page: each number sits beside its part, with a
- * line to it, and the parts whose edges you can't see are outlined. It's a picture, since a real panel opens in the top
- * layer. The list the numbers point to is the default slot, so the page's markdown keeps it.
+ * it: each number sits beside its part, with a line to it, and the parts whose edges you can't
+ * see are outlined. It's a picture, since a real panel opens in the top layer. The list the
+ * numbers point to is the default slot, so the page's markdown keeps it.
  */
 </script>
 

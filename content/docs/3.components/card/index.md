@@ -33,13 +33,13 @@ How agents read, build and check a card, from its accessibility tree to its cont
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/card#reference-implementation). It does its part of every rule in the [checklist](/docs/components/card#checklist), so you can tab through them as you read.
+The examples on this page run on the Card from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can tab through them as you read.
 
-The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic).
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Card with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/card/ax#deterministic). Inkline calls `as` `element`, which takes every value but `li`, and the `heading` slot `headingContent`.
 
 A card is a container, not a control, so most of what it does comes from the elements in it: a heading, a link when the whole card takes you somewhere, and [Buttons](/docs/components/button) for anything else people can do with it.
 
-::card-playground
+::inkline-example{example="card/CardPlayground" title="Card playground" controls :height="427"}
 ::
 
 | Aspect   | Card                                                                                                |
@@ -72,7 +72,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves.
 
 It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too. Its examples put [Buttons](/docs/components/button#reference-implementation) in `actions`.
 
