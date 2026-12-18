@@ -2,8 +2,8 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Tag page, the same as CardExample
- * on the Card page: the example, drawn with the reference implementation, above
+ * The frame around each live example on the Tag page, the same as ButtonExample
+ * on the Button page: the example, drawn with the reference implementation, above
  * the code that renders it, which is the page's `::framework-switcher`. Nest it with
  * as many colons as the example:
  *
