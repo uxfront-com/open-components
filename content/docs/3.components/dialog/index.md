@@ -31,13 +31,13 @@ How agents read, open and check a dialog, from its accessibility tree to its con
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/dialog#reference-implementation), and it does its part of every rule in the [checklist](/docs/components/dialog#checklist). You can open them as you read.
+The examples on this page run on the Dialog from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each. Two names change in Angular, and [Type-safe](/docs/components/dialog/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
 
 The Dialog is modal: while it's open, nothing else on the page can be used. Showing more next to what opened it, without blocking the page, is what a [Popover](/docs/components/popover) is for.
 
-::dialog-playground
+::inkline-example{example="dialog/DialogPlayground" title="Dialog playground" controls :height="448"}
 ::
 
 | Aspect   | Dialog                                                                                                   |
@@ -73,7 +73,9 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too. `modal.ts` keeps track of the modal Dialog on top, so the Button's `announce.ts` and the [Toast](/docs/components/toast) can put what has to stay heard and reachable inside it.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves.
+
+It uses the Button for its close button, so copy the [Button](/docs/components/button#reference-implementation) and its `tokens.css` into your theme too. `modal.ts` keeps track of the modal Dialog on top, so the Button's `announce.ts` and the [Toast](/docs/components/toast) can put what has to stay heard and reachable inside it.
 
 The tests are in `Dialog.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. jsdom doesn't have `showModal()` or `close()` yet, so the tests stand in for them, at the top of the file.
 
