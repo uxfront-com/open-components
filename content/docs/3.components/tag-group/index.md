@@ -34,15 +34,17 @@ How agents read, build and check a tag group, from its accessibility tree to its
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag-group#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag-group#checklist), so you can tab through them and remove a few tags as you read.
+The examples on this page run on the Tag Group from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can tab through them and remove a few tags as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag-group/ax#deterministic).
+
+Inkline's Tag Group takes three props in another form than the code here. `removeLabel` and `removedLabel` are templates, where `{label}` stands for the tag's label, like `removeLabel="{label} entfernen"`. `fallbackFocus` is the element's `id`, like `fallbackFocus="reset"`.
 
 A tag group is a named list of [Tags](/docs/components/tag). It only owns what sits between them: the list that names and counts them, the space between them, where focus goes when one is removed, what screen readers hear about it and what shows once none are left. Each tag is the shipped Tag, unchanged, so its look, its link and its remove button work exactly as the Tag page says.
 
 Nobody selects a tag in a group. A filter that turns on and off is a [toggle button](/docs/components/button/ux#toggle-buttons), and picking from a set is a [Checkbox Group](/docs/components/checkbox-group).
 
-::tag-group-playground
+::inkline-example{example="tag-group/TagGroupPlayground" title="Tag Group playground" controls :height="420"}
 ::
 
 | Aspect   | Tag Group                                                                                              |
@@ -75,7 +77,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the named list, the tab stops and where focus goes after a removal.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: the named list, the tab stops and where focus goes after a removal.
 
 It renders the [Tag](/docs/components/tag#reference-implementation)'s reference implementation and announces through the Button's `announce.ts`. Copy those too, from the Tag and the [Button](/docs/components/button#reference-implementation), along with the Button's `tokens.css`.
 
