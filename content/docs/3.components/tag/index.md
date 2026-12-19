@@ -34,13 +34,13 @@ How agents read, build and check a tag, from its accessibility tree to its contr
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tag#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tag#checklist), so you can tab through them as you read.
+The examples on this page run on the Tag from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can tab through them as you read.
 
-The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic).
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic). Inkline's `removeLabel` takes the remove button's whole name as a string, like `removeLabel="Bug entfernen"`, where the code here builds it from the label.
 
 A tag says what something is about, like a topic, a category or a value someone picked, and people can remove it or follow it to a page about it. That's where it ends and the Badge, on our [Roadmap](/docs/getting-started/roadmap), begins: a badge marks a status or a count, like "New" or "3", and nobody acts on it. A tag looks like the [Select](/docs/components/select)'s tags, size for size, and its remove button and its link work like the [Button](/docs/components/button)'s.
 
-::tag-playground
+::inkline-example{example="tag/TagPlayground" title="Tag playground" controls :height="420"}
 ::
 
 | Aspect   | Tag                                                                                                   |
@@ -73,7 +73,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Tag.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
