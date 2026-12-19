@@ -34,13 +34,13 @@ How agents read, open and check a dropdown menu, from its accessibility tree to 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/dropdown-menu#reference-implementation). It does its part of every rule in the [checklist](/docs/components/dropdown-menu#checklist), so you can open them as you read.
+The examples on this page run on the Dropdown Menu from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dropdown Menu with the same API in each, apart from one name in Angular. [Type-safe](/docs/components/dropdown-menu/dx#type-safe) explains it. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dropdown-menu/ax#deterministic).
 
 The Dropdown Menu opens the way the [Popover](/docs/components/popover) does, from a Button with `popovertarget`, in the top layer and beside its trigger. It keeps the rules the Popover settled for `Escape`, light dismiss and the top layer, and the [Select](/docs/components/select)'s typeahead. What it adds is the menu itself: actions people move through with the arrow keys and run with `Enter`.
 
-::dropdown-menu-playground
+::inkline-example{example="dropdown-menu/DropdownMenuPlayground" title="Dropdown Menu playground" controls :height="420"}
 ::
 
 | Aspect    | Dropdown Menu                                                                                                  |
@@ -76,7 +76,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus between its items, giving focus back before an item runs, and closing only the layer on top. It shares the Select's typeahead, from `listbox.ts`, so copy the [Select](/docs/components/select#reference-implementation)'s `listbox.ts` too, and the Button's `tokens.css` into your theme for its colors.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: opening from its trigger, moving focus between its items, giving focus back before an item runs, and closing only the layer on top. It shares the Select's typeahead, from `listbox.ts`, so copy the [Select](/docs/components/select#reference-implementation)'s `listbox.ts` too, and the Button's `tokens.css` into your theme for its colors.
 
 It's seven parts, one per file, and a stylesheet. `DropdownMenu.vue` is the menu, which finds its trigger, opens and closes, and handles the keys. Its items, groups and separators go inside it.
 
