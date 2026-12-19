@@ -33,13 +33,13 @@ How agents read, show and check a toast, from its landmark and what it announces
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/toast#reference-implementation). It does its part of every rule in the [checklist](/docs/components/toast#checklist), so you can try them as you read.
+The examples on this page run on the Toast from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can try them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toast with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toast/ax#deterministic).
 
 The Toast settles the message types and the live region rules that the Alert on our [Roadmap](/docs/getting-started/roadmap) will share. It keeps the [Dialog](/docs/components/dialog)'s rules for what stays reachable while a modal is open.
 
-::toast-playground
+::inkline-example{example="toast/ToastPlayground" title="Toast playground" controls :height="420"}
 ::
 
 | Aspect   | Toast                                                                                                       |
@@ -73,7 +73,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: announcing once through a region that's already in the page, never taking focus, staying while people point at it, and moving inside a modal Dialog. It has two files, the `Toaster.vue` that goes once in your app's layout and the `toast.ts` you call from anywhere.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: announcing once through a region that's already in the page, never taking focus, staying while people point at it, and moving inside a modal Dialog. It has two files, the `Toaster.vue` that goes once in your app's layout and the `toast.ts` you call from anywhere.
 
 It uses the Button for its buttons, and the Button's [`announce.ts`](/docs/components/button#reference-implementation) for what screen readers hear, so copy the Button and its `tokens.css` into your theme too. It finds the modal on top through the Dialog's [`modal.ts`](/docs/components/dialog#reference-implementation).
 
