@@ -2,8 +2,8 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Combobox page, the same as SelectExample on the
- * Select page: the example, drawn with the reference implementation, above the code that
+ * The frame around each live example on the Combobox page: the example, drawn with the
+ * reference implementation, above the code that
  * renders it, which is the page's `::framework-switcher`. Nest it with as many colons as
  * the example.
  */

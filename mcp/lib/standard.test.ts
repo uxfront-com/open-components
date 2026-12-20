@@ -120,7 +120,7 @@ describe("The standard", () => {
 
 	// What agent-markdown.ts doesn't turn into markdown would reach agents as it is.
 	const LEFTOVERS = [
-		// A block component, like ::select-anatomy, or its end, or a slot, like #react.
+		// A block component, like ::combobox-anatomy, or its end, or a slot, like #react.
 		/^\s*:{2,}|^#[a-z][\w-]*\s*$/,
 		/:roadmap-check/,
 		// An inline component, like :badge[New] or :icon{name="…"}.

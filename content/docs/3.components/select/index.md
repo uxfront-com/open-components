@@ -33,13 +33,13 @@ How agents read, operate and check a select, from its accessibility tree to its 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/select#reference-implementation). It does its part of every rule in the [checklist](/docs/components/select#checklist), so you can open the examples as you read.
+The examples on this page run on the Select from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open them as you read. With Astro picked, a single Select is the browser's own `<select>`, where a disabled option can still be picked, and a multiple one doesn't open, since Inkline's Astro preview runs no client code.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Select with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/select/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/select/ax#deterministic).
 
 The Select builds on the [Popover](/docs/components/popover) for where its panel opens, how it flips and how it closes, and on the [Field](/docs/components/field) for its label, hint and error. Most of the examples turn off the native picker, so you'll see the panel and the tags on a phone too.
 
-::select-playground
+::inkline-example{example="select/SelectPlayground" title="Select playground" controls :height="420"}
 ::
 
 | Aspect   | Select                                                                                                                |
@@ -77,7 +77,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying on the control, and the native `<select>` doing the form's work. It announces through the Button's `announce.ts`, so copy that from the [Button](/docs/components/button#reference-implementation) too.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying on the control, and the native `<select>` doing the form's work. It announces through the Button's `announce.ts`, so copy that from the [Button](/docs/components/button#reference-implementation) too.
 
 The panel, the options, the tags and the styles they share are in separate files, since the [Combobox](/docs/components/combobox) draws them with the same code. `SelectPanel.vue` draws the panel and `SelectTags.vue` the tags. `listbox.ts` holds the list's types, how the keys walk it and where the panel goes, and `select.css` styles all of them, along with the field. Copy them along with `Select.vue`.
 
