@@ -197,6 +197,23 @@ The Toast confirms something briefly, like "Changes saved", without taking focus
 :::
 ::
 
+## Navigation and disclosure
+
+These help people find their way around a site, or show and hide what's on a page:
+
+::components-hub
+:::components-hub-card{preview="tabs"}
+[Tabs](/docs/components/tabs)
+
+The Tabs switches between panels of related content, one at a time.
+
+- [UI](/docs/components/tabs/ui)
+- [UX](/docs/components/tabs/ux)
+- [DX](/docs/components/tabs/dx)
+- [AX](/docs/components/tabs/ax)
+:::
+::
+
 ## Feedback and display
 
 These tell people what's going on, or group what they need to know about one thing:
