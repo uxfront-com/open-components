@@ -214,6 +214,22 @@ const tags = [
 			<path class="arc" d="M120 38 A22 22 0 0 1 142 60" />
 		</g>
 
+		<!-- Avatar: a photo, initials with a status, and a team's square with an icon. -->
+		<g v-else-if="name === 'avatar'">
+			<circle class="tint-accent" cx="64" cy="60" r="22" />
+			<circle class="accent" cx="64" cy="53" r="7" />
+			<path class="accent" d="M50.5 74 A13.5 11 0 0 1 77.5 74 A20 20 0 0 1 50.5 74 Z" />
+			<circle class="paper" cx="120" cy="60" r="22" />
+			<path class="stroke" d="M109 67 L114.5 53 L120 67 M111 62.5 H118 M125 53 V67 H132" />
+			<circle class="cover" cx="136" cy="76" r="8" />
+			<circle class="accent" cx="136" cy="76" r="5.5" />
+			<rect class="paper" x="154" y="38" width="44" height="44" rx="8" />
+			<rect class="line" x="165" y="49" width="9" height="9" rx="2" />
+			<rect class="line" x="178" y="49" width="9" height="9" rx="2" />
+			<rect class="line" x="165" y="62" width="9" height="9" rx="2" />
+			<rect class="line" x="178" y="62" width="9" height="9" rx="2" />
+		</g>
+
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
 		<g v-else-if="name === 'toast'">
 			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />
