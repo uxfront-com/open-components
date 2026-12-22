@@ -12,7 +12,9 @@ const slotsOf = (root: Element) =>
 // jsdom can't navigate, so the click is cancelled once that's noted.
 const followed = vi.fn<(href: string | null) => void>();
 const browser = (event: MouseEvent) => {
-  if (!event.defaultPrevented) followed((event.target as Element).closest("a")!.getAttribute("href"));
+  if (!event.defaultPrevented) {
+    followed((event.target as Element).closest("a")!.getAttribute("href"));
+  }
   event.preventDefault();
 };
 
@@ -161,7 +163,9 @@ describe("Link", () => {
     const user = userEvent.setup();
     // A router leaves a click with a modifier key to the browser, and cancels the rest.
     const navigate = vi.fn((event: MouseEvent) => {
-      if (!event.ctrlKey) event.preventDefault();
+      if (!event.ctrlKey) {
+        event.preventDefault();
+      }
     });
     render(Link, { props: { label: "Settings", href: "/settings" }, attrs: { onClick: navigate } });
 
