@@ -244,10 +244,13 @@ describe("Tabs", () => {
         event.preventDefault();
         return defaultPrevented;
       });
-      mount({ onClick: seen });
+      mount();
+      // Not through Vue, which drops an event sent in the millisecond its listener was added.
+      document.addEventListener("click", seen);
       for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
         tab("Billing").dispatchEvent(new MouseEvent("click", { [modifier]: true, bubbles: true, cancelable: true }));
       }
+      document.removeEventListener("click", seen);
       expect(seen).toHaveBeenCalledTimes(4);
       expect(seen).not.toHaveReturnedWith(true);
       expect(openTabs()).toEqual(["Profile"]);
