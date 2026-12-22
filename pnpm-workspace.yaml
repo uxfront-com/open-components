@@ -19,5 +19,29 @@ overrides:
   # all three (1.0.0 only marked Partytown stable). Drop this once
   # @nuxtjs/partytown depends on 1.0.5 or later.
   "@nuxtjs/partytown>@qwik.dev/partytown": 1.0.5
+  # These three need TypeScript's JS API, which TypeScript 7 no longer exports from
+  # its main entry, so they stay on TypeScript 6 while the root is on 7:
+  #   - typescript-estree parses with it, for Docus's i18n tooling.
+  #   - vue's compiler reads the props types a component imports from another file.
+  #     No check fails without its entry until a component here does that.
+  #   - vue-tsc wraps TypeScript 6's own tsc.
+  # Each needs both halves. The override here removes its `typescript` peer, which
+  # pnpm would fill with the root's 7. The entry in packageExtensions below adds
+  # TypeScript 6 as a dependency, and its `npm:` prefix keeps the override from
+  # removing that too. Drop a package's two entries once it runs on TypeScript 7.
+  "@typescript-eslint/typescript-estree>typescript@*": "-"
+  "vue>typescript@*": "-"
+  "vue-tsc>typescript@*": "-"
+# TypeScript 6 for the packages that need its JS API (see the overrides above).
+packageExtensions:
+  "@typescript-eslint/typescript-estree":
+    dependencies:
+      typescript: npm:typescript@^6.0.3
+  vue:
+    dependencies:
+      typescript: npm:typescript@^6.0.3
+  vue-tsc:
+    dependencies:
+      typescript: npm:typescript@^6.0.3
 minimumReleaseAgeExclude:
   - "@uxfront/layer-app@0.1.2"
