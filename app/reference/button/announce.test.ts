@@ -7,6 +7,8 @@ const messages = () => [...region().children].map((node) => node.textContent);
 beforeEach(() => {
   region()?.remove();
   vi.useFakeTimers();
+  // The clock starts at 0, where every region looks new. A page has been open for a while.
+  vi.advanceTimersByTime(10_000);
 });
 
 afterEach(() => {

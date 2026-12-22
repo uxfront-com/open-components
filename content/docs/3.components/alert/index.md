@@ -157,6 +157,9 @@ const INLINE = /^(inline|contents|ruby)/;
 // A sentence's end, in the scripts that mark one, with any quote or bracket that closes after it.
 const SENTENCE_END = /[.!?:…。！？：؟।]["'”’»)\]]*$/;
 
+// Asked of each text's own parent, since something visible can be inside something that isn't.
+const isVisible = (element: Element) => getComputedStyle(element).visibility === "visible";
+
 /**
  * The heading and the message as someone would read them out. `textContent` alone joins one
  * block to the next, like "Payment receivedYour plan is active", so each one ends as a sentence.
@@ -170,7 +173,7 @@ function sentences(root: HTMLElement): string {
     line = "";
   };
   const read = (node: Node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
+    if (node.nodeType === Node.TEXT_NODE && node.parentElement && isVisible(node.parentElement)) {
       line += node.textContent;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) {
@@ -184,6 +187,9 @@ function sentences(root: HTMLElement): string {
     const block = !INLINE.test(display) || element.tagName === "BR";
     if (block) {
       endLine();
+    }
+    if (element.tagName === "IMG" && isVisible(element)) {
+      line += element.getAttribute("alt") ?? "";
     }
     element.childNodes.forEach(read);
     if (block) {
@@ -371,6 +377,8 @@ const TYPES: Array<AlertType> = ["info", "success", "warning", "error"];
 beforeEach(() => {
   document.querySelectorAll('[role="status"]').forEach((el) => el.remove());
   vi.useFakeTimers({ shouldAdvanceTime: true });
+  // The clock starts at 0, where every region looks new. A page has been open for a while.
+  vi.advanceTimersByTime(10_000);
 });
 
 afterEach(() => {
@@ -454,6 +462,14 @@ describe("Alert", () => {
       expect(heard()).toHaveLength(1);
     });
 
+    it("says the type in the word it's given", () => {
+      render(Alert, {
+        props: { type: "error", heading: "فشل الدفع", announce: "polite", typeLabels: { error: "خطأ" } },
+      });
+
+      expect(heard()).toEqual(["خطأ: فشل الدفع."]);
+    });
+
     it("never says its actions or its close button", () => {
       render(Alert, {
         props: { heading: "A new version is ready", announce: "polite", closable: true },
@@ -502,6 +518,27 @@ describe("Alert", () => {
       expect(heard()).toEqual([
         "Error: Couldn't import 2 files. Fix these files: report.csv. notes.txt. Or skip them? It's up to you.",
       ]);
+    });
+
+    it("reads an image's alt, and leaves out what's there but not visible", () => {
+      render(Alert, {
+        props: { announce: "polite" },
+        slots: {
+          default: () => [
+            "Pay with ",
+            h("img", { alt: "Visa" }),
+            h("img", { alt: "" }),
+            " now",
+            h("span", { style: "visibility: hidden" }, [
+              " or later",
+              h("img", { alt: "Mastercard" }),
+              h("span", { style: "visibility: visible" }, " to finish"),
+            ]),
+          ],
+        },
+      });
+
+      expect(heard()).toEqual(["Pay with Visa now to finish."]);
     });
   });
 
@@ -679,8 +716,11 @@ describe("Alert", () => {
     });
 
     it("only renders the parts it's given", () => {
-      const { container } = render(Alert, { slots: { default: () => "Message" } });
-      expect(slots(container)).toEqual(["icon", "content", "body"]);
+      const message = render(Alert, { slots: { default: () => "Message" } });
+      expect(slots(message.container)).toEqual(["icon", "content", "body"]);
+
+      const heading = render(Alert, { props: { heading: "Heading" } });
+      expect(slots(heading.container)).toEqual(["icon", "content", "heading"]);
     });
   });
 

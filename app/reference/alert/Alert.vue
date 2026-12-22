@@ -72,6 +72,9 @@ const INLINE = /^(inline|contents|ruby)/;
 // A sentence's end, in the scripts that mark one, with any quote or bracket that closes after it.
 const SENTENCE_END = /[.!?:…。！？：؟।]["'”’»)\]]*$/;
 
+// Asked of each text's own parent, since something visible can be inside something that isn't.
+const isVisible = (element: Element) => getComputedStyle(element).visibility === "visible";
+
 /**
  * The heading and the message as someone would read them out. `textContent` alone joins one
  * block to the next, like "Payment receivedYour plan is active", so each one ends as a sentence.
@@ -85,7 +88,7 @@ function sentences(root: HTMLElement): string {
     line = "";
   };
   const read = (node: Node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
+    if (node.nodeType === Node.TEXT_NODE && node.parentElement && isVisible(node.parentElement)) {
       line += node.textContent;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) {
@@ -99,6 +102,9 @@ function sentences(root: HTMLElement): string {
     const block = !INLINE.test(display) || element.tagName === "BR";
     if (block) {
       endLine();
+    }
+    if (element.tagName === "IMG" && isVisible(element)) {
+      line += element.getAttribute("alt") ?? "";
     }
     element.childNodes.forEach(read);
     if (block) {
