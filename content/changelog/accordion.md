@@ -1,7 +1,7 @@
 ---
 title: The Accordion
 description: A new component page, on an accordion that opens before any script loads, that people can find by heading and that never closes what they're reading.
-date: 2026-12-22T19:00:00Z
+date: 2026-12-22T17:10:00Z
 category: Components
 link:
   label: Read the Accordion page
