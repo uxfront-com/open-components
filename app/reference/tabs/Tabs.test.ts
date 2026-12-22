@@ -436,7 +436,7 @@ describe("Tabs", () => {
       const added = vi.spyOn(window, "addEventListener");
       const removed = vi.spyOn(window, "removeEventListener");
       const { unmount } = mount();
-      const listener = added.mock.calls.find(([type]) => type === "hashchange")?.[1];
+      const listener = added.mock.calls.find((call) => String(call[0]) === "hashchange")?.[1];
       expect(listener).toBeTypeOf("function");
       unmount();
       expect(removed).toHaveBeenCalledWith("hashchange", listener);

@@ -1,7 +1,7 @@
 ---
 title: The Tabs
 description: A new component page, on tabs that open before the script runs, have a link for every panel and keep what people typed.
-date: 2026-12-22T18:00:00Z
+date: 2026-12-22T16:30:00Z
 category: Components
 link:
   label: Read the Tabs page
