@@ -326,9 +326,11 @@ describe("Progress", () => {
     { value: 3, max: 10, percentage: 30 },
     { value: 1, max: 3, percentage: 33 },
     { value: 2, max: 3, percentage: 66 },
-    // These two come out as 28 when the division goes first, or the rounding is left out.
+    // Without the rounding, 0.29 of 1 comes out as 28, and so does 29 of 100 when it divides first.
     { value: 29, max: 100, percentage: 29 },
     { value: 0.29, max: 1, percentage: 29 },
+    // Rounding to fewer decimals would call this one 29.
+    { value: 28.96, max: 100, percentage: 28 },
     // Less than nothing is nothing.
     { value: -5, max: 100, percentage: 0 },
   ])("progress/value: $value of $max is $percentage, a whole percentage, rounded down", ({ value, max, percentage }) => {
@@ -353,11 +355,14 @@ describe("Progress", () => {
     expect(bar()).toHaveAttribute("aria-valuenow", String(percentage));
   });
 
-  it("progress/value-text: says the value in words, next to the percentage", () => {
-    render(Progress, { props: { label: "Uploading files", value: 3, max: 10, valueText: "3 of 10 files" } });
+  it.each([
+    { value: 0, valueText: "0 of 10 files", percentage: 0 },
+    { value: 3, valueText: "3 of 10 files", percentage: 30 },
+  ])("progress/value-text: says $valueText in words, next to the percentage", ({ value, valueText, percentage }) => {
+    render(Progress, { props: { label: "Uploading files", value, max: 10, valueText } });
 
-    expect(bar()).toHaveAttribute("aria-valuetext", "3 of 10 files");
-    expect(bar()).toHaveAttribute("aria-valuenow", "30");
+    expect(bar()).toHaveAttribute("aria-valuetext", valueText);
+    expect(bar()).toHaveAttribute("aria-valuenow", String(percentage));
   });
 
   it.each([
@@ -419,16 +424,38 @@ describe("Progress", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("has no name"), expect.anything());
   });
 
+  const BAD_MAXES = [0, -1, Number.NaN, Number.POSITIVE_INFINITY];
+
+  // An empty list is a max of 0 from the first render.
+  it.each(BAD_MAXES)("progress/dev-warnings: warns about a max of %d on the first render, and shows no value", (max) => {
+    render(Progress, { props: { label: "Uploading files", value: 3, max } });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`has a max of ${max}`), expect.anything());
+    expect(bar()).not.toHaveAttribute("aria-valuenow");
+    expect(bar()).toHaveAttribute("data-indeterminate", "");
+  });
+
   it("progress/dev-warnings: warns about a max it can't count to, whenever it gets one, and shows no value", async () => {
     const { rerender } = render(Progress, { props: { label: "Uploading files", value: 3, max: 10 } });
     expect(warn).not.toHaveBeenCalled();
 
-    for (const [index, max] of [0, -1, Number.NaN].entries()) {
+    for (const [index, max] of BAD_MAXES.entries()) {
       await rerender({ max });
       expect(warn).toHaveBeenCalledTimes(index + 1);
       expect(warn).toHaveBeenLastCalledWith(expect.stringContaining(`has a max of ${max}`), expect.anything());
       expect(bar()).not.toHaveAttribute("aria-valuenow");
       expect(bar()).toHaveAttribute("data-indeterminate", "");
+    }
+  });
+
+  it("progress/dev-warnings: says nothing in production", () => {
+    vi.stubEnv("DEV", false);
+    try {
+      render(Progress, { props: { max: 0 } });
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 
