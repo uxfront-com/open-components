@@ -197,6 +197,23 @@ The Toast confirms something briefly, like "Changes saved", without taking focus
 :::
 ::
 
+## Navigation and disclosure
+
+These help people find their way around, or show and hide what's on a page:
+
+::components-hub
+:::components-hub-card{preview="accordion"}
+[Accordion](/docs/components/accordion)
+
+The Accordion opens and closes the sections of a page, like the questions in an FAQ.
+
+- [UI](/docs/components/accordion/ui)
+- [UX](/docs/components/accordion/ux)
+- [DX](/docs/components/accordion/dx)
+- [AX](/docs/components/accordion/ax)
+:::
+::
+
 ## Feedback and display
 
 These tell people what's going on, or group what they need to know about one thing:
