@@ -208,6 +208,16 @@ const tags = [
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
 		</g>
 
+		<!-- Link: an underlined link in a paragraph. -->
+		<g v-else-if="name === 'link'">
+			<rect class="line" x="52" y="38" width="136" height="5" rx="2.5" />
+			<rect class="line" x="52" y="57" width="36" height="5" rx="2.5" />
+			<rect class="accent" x="96" y="56" width="56" height="7" rx="3.5" />
+			<rect class="accent" x="96" y="67" width="56" height="2" />
+			<rect class="line" x="160" y="57" width="28" height="5" rx="2.5" />
+			<rect class="line" x="52" y="80" width="92" height="5" rx="2.5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
