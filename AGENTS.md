@@ -42,7 +42,7 @@ While you work, the narrower commands are quicker:
 pnpm install          # also runs nuxt prepare for the site and mcp/ (postinstall)
 pnpm dev              # the site, on http://localhost:3000
 pnpm dev:mcp          # the MCP server (mcp/port.mjs picks its port)
-pnpm check-types      # vue-tsc on the site, the MCP server and the plugin
+pnpm check-types      # tsc on the MCP server and the plugin, then vue-tsc on the site
 pnpm check-reference  # the component pages show app/reference/ as it is
 pnpm lint             # oxlint with the shared @uxfront config (oxlint.config.ts)
 pnpm format           # oxfmt with the shared @uxfront config (oxfmt.config.ts)
