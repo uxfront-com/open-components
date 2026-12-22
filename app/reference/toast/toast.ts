@@ -2,7 +2,7 @@ import { shallowReactive } from "vue";
 
 /**
  * What a message is about. `info` is the default, and the rest are said out loud as well as
- * drawn, so they never rest on color alone. The Alert will share them.
+ * drawn, so they never rest on color alone. The Alert shares them.
  */
 export type ToastType = "info" | "success" | "warning" | "error";
 

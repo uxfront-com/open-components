@@ -160,8 +160,8 @@ describe("buildText", () => {
 		expect(buildText(standard, component("avatar"), "react")).toContain(
 			"Build an Avatar component for our React design system",
 		);
-		expect(buildText(standard, component("alert"), "vanilla")).toContain(
-			"Build an Alert for our design system in plain HTML",
+		expect(buildText(standard, component("accordion"), "vanilla")).toContain(
+			"Build an Accordion for our design system in plain HTML",
 		);
 	});
 

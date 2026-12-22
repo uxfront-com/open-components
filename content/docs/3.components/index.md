@@ -212,6 +212,16 @@ The Spinner shows that something is busy, for a wait of unknown length.
 - [DX](/docs/components/spinner/dx)
 - [AX](/docs/components/spinner/ax)
 :::
+:::components-hub-card{preview="alert"}
+[Alert](/docs/components/alert)
+
+The Alert tells people something important, from a success to an error, right on the page.
+
+- [UI](/docs/components/alert/ui)
+- [UX](/docs/components/alert/ux)
+- [DX](/docs/components/alert/dx)
+- [AX](/docs/components/alert/ax)
+:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
