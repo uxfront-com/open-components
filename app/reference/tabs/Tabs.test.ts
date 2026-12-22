@@ -28,6 +28,9 @@ const mount = (props: Record<string, unknown> = {}, slots: Record<string, unknow
 
 const tab = (name: string) => screen.getByRole("tab", { name });
 const openTabs = () => screen.getAllByRole("tab", { selected: true }).map((el) => el.textContent?.trim());
+// Whether a key on a tab stops there. One that goes on scrolls the page, or does what the browser does with it.
+const staysOnTab = (name: string, key: string, init: KeyboardEventInit = {}) =>
+  !tab(name).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
 // The wrapper around a panel, which is what hides it.
 const item = (value: string) => document.getElementById(`account-${value}`)!.parentElement!;
 
@@ -194,13 +197,12 @@ describe("Tabs", () => {
       expect(tab("Profile")).toHaveFocus();
     });
 
-    it("tabs/vertical-keys: leaves Up and Down to the page in a horizontal list", async () => {
-      const seen = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
-      mount({ onKeydown: seen });
+    it("tabs/vertical-keys: leaves Up and Down to the page in a horizontal list", () => {
+      mount();
       tab("Profile").focus();
-      await userEvent.keyboard("{ArrowDown}{ArrowUp}");
+      expect(staysOnTab("Profile", "ArrowDown")).toBe(false);
+      expect(staysOnTab("Profile", "ArrowUp")).toBe(false);
       expect(tab("Profile")).toHaveFocus();
-      expect(seen.mock.results.map(({ value }) => value)).toEqual([false, false]);
     });
 
     it("tabs/wraps: goes from the last tab to the first, and back", async () => {
@@ -223,18 +225,30 @@ describe("Tabs", () => {
       expect(tab("Profile")).toHaveFocus();
     });
 
-    it("tabs/modifier-keys: leaves a key pressed with a modifier to the browser", async () => {
-      const seen = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
-      mount({ onKeydown: seen });
+    it("tabs/activation: opens a tab on Space without scrolling the page", async () => {
+      mount({ activation: "manual" });
+      expect(staysOnTab("Billing", " ")).toBe(true);
+      await nextTick();
+      expect(openTabs()).toEqual(["Billing"]);
+    });
+
+    it.each([
+      ["horizontal", ["ArrowRight", "ArrowLeft", "Home", "End"]],
+      ["vertical", ["ArrowDown", "ArrowUp", "Home", "End"]],
+    ])("moves between %s tabs without scrolling the page", (orientation, keys) => {
+      mount({ orientation });
+      expect(keys.filter((key) => !staysOnTab("Profile", key))).toEqual([]);
+    });
+
+    it("tabs/modifier-keys: leaves a key pressed with a modifier to the browser", () => {
+      mount();
       tab("Profile").focus();
       for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
         for (const key of ["ArrowRight", "End", " "]) {
-          tab("Profile").dispatchEvent(new KeyboardEvent("keydown", { key, [modifier]: true, bubbles: true, cancelable: true }));
+          expect(staysOnTab("Profile", key, { [modifier]: true })).toBe(false);
         }
       }
       expect(tab("Profile")).toHaveFocus();
-      expect(seen).toHaveBeenCalledTimes(12);
-      expect(seen).not.toHaveReturnedWith(true);
     });
 
     it("tabs/modifier-keys: leaves a press with a modifier to the browser, like opening a new one", () => {
@@ -299,6 +313,16 @@ describe("Tabs", () => {
       expect(screen.getByRole("tabpanel", { name: "Profile" })).toHaveFocus();
       await user.tab({ shift: true });
       expect(tab("Profile")).toHaveFocus();
+    });
+
+    it("tabs/one-tab-stop: in manual, Shift+Tab from a closed tab leaves the list", async () => {
+      const user = userEvent.setup();
+      render({ render: () => [h("button", "Before"), account({ activation: "manual" })] });
+      tab("Profile").focus();
+      await user.keyboard("{ArrowRight}");
+      expect(tab("Billing")).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(screen.getByRole("button", { name: "Before" })).toHaveFocus();
     });
 
     it("tabs/keeps-focus: leaves focus on the tab that opened", async () => {
@@ -501,13 +525,24 @@ describe("Tabs", () => {
       expect(openTabs()).toEqual(["Profile"]);
     });
 
-    it("tabs/root-attributes: puts attributes, classes and listeners on the root", async () => {
+    it("tabs/root-attributes: puts attributes, classes and listeners on the root", () => {
       const clicked = vi.fn();
       mount({ class: "settings", "data-testid": "root", onClick: clicked });
       const root = screen.getByTestId("root");
       expect(root).toHaveClass("tabs", "settings");
-      await userEvent.click(tab("Billing"));
+      root.click();
       expect(clicked).toHaveBeenCalledTimes(1);
+    });
+
+    it("tabs/root-attributes: puts what names or describes the list on the list", () => {
+      mount({ "aria-label": "Settings", "aria-describedby": "hint", "data-testid": "settings" });
+      const list = screen.getByRole("tablist", { name: "Settings" });
+      const root = document.querySelector(".tabs");
+      expect(list).toHaveAttribute("aria-describedby", "hint");
+      expect(list).not.toHaveAttribute("data-testid");
+      expect(root).toHaveAttribute("data-testid", "settings");
+      expect(root).not.toHaveAttribute("aria-label");
+      expect(root).not.toHaveAttribute("aria-describedby");
     });
 
     it("tabs/dev-warnings: warns about a list with no name, a repeated value, a bad id and a value no tab has", () => {
@@ -519,6 +554,9 @@ describe("Tabs", () => {
       mount({ label: undefined });
       expect(said()).toEqual([expect.stringContaining("no name")]);
       warn.mockClear();
+      mount({ label: undefined, "aria-label": "Settings" });
+      mount({ label: undefined, "aria-labelledby": "heading" });
+      expect(said()).toEqual([]);
       mount({ tabs: [TABS[0], TABS[0]] });
       expect(said()).toEqual([expect.stringContaining('"profile"')]);
       warn.mockClear();
@@ -562,6 +600,12 @@ describe("Tabs", () => {
       app.unmount();
       host.remove();
       failed.mockRestore();
+    });
+
+    it("puts its defaults in data attributes too: horizontal, automatic and md", () => {
+      mount();
+      const root = document.querySelector<HTMLElement>(".tabs")!;
+      expect({ ...root.dataset }).toEqual({ orientation: "horizontal", activation: "automatic", size: "md" });
     });
 
     it("tabs/data-attributes: names its parts with data-slot, and puts its state in data attributes", async () => {
