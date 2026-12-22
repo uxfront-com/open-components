@@ -400,7 +400,10 @@ const section = (name: string) => header(name).closest("details")!;
 // jsdom opens and closes a <details> on a click on its <summary>, and fires `toggle`. It has
 // no layout, no keys for a <summary> and no groups by `name`, so the checklist checks those in
 // a browser. A key is a click there too, as in every browser.
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe("Accordion", () => {
   it("accordion/native-disclosure: is a <details> per section, whose first child is its <summary>, with no role or aria-expanded", () => {
@@ -659,6 +662,14 @@ describe("Accordion", () => {
 
     renderAccordion({}, () => [h(AccordionItem, () => "Two to four working days.")]);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("no heading"), expect.any(HTMLDetailsElement));
+  });
+
+  it("accordion/dev-warnings: stays quiet in production", () => {
+    vi.stubEnv("DEV", false);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    renderAccordion({}, () => [h(AccordionItem, () => "Two to four working days.")]);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it("accordion/found-by-heading: finds a section by its heading, open or closed, and opens it from there", async () => {

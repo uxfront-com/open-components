@@ -23,10 +23,10 @@ import "~/reference/button/tokens.css";
 		<div class="flex justify-center px-6 py-14" inert aria-hidden="true">
 			<div class="anatomy-stage">
 				<Accordion class="anatomy-accordion">
-					<AccordionItem heading="How long does delivery take?" open>
+					<AccordionItem heading="Delivery times" open>
 						Two to four working days. We'll email you a link to follow it.
 					</AccordionItem>
-					<AccordionItem heading="Can I return something?" />
+					<AccordionItem heading="Returns" />
 				</Accordion>
 				<span class="anatomy-marker anatomy-marker-container">1</span>
 				<span class="anatomy-marker anatomy-marker-header">2</span>
@@ -103,10 +103,6 @@ import "~/reference/button/tokens.css";
 	:deep(.accordion-item[open] :is([data-slot="heading"], [data-slot="icon"], [data-slot="body"])) {
 	outline: 1px dashed color-mix(in srgb, currentColor 70%, transparent);
 	outline-offset: -1px;
-}
-.anatomy-accordion :deep([data-slot="heading"]) {
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
 /* The container's number sits below it. */

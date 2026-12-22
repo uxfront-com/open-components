@@ -30,7 +30,7 @@ const sections = [
 const { current } = useFramework();
 const framework = computed(() => current.value?.value ?? "react");
 
-// Highlighted the way the page's own examples for each framework are.
+// The code's language, named the way the page's own examples for each framework name it.
 const LANGUAGES = new Map<string, string>(
 	Object.entries({
 		react: "tsx",
