@@ -34,13 +34,13 @@ How agents read, operate and check a combobox, from its accessibility tree to it
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/combobox#reference-implementation). It does its part of every rule in the [checklist](/docs/components/combobox#checklist), so you can open the examples as you read.
+The examples on this page run on the Combobox from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open them as you read. With Astro picked, a Combobox shows its value and its tags, and typing doesn't open or narrow the list, since Inkline's Astro preview runs no client code.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Combobox with the same API in each. A few names differ in React, Solid and Angular, and [Type-safe](/docs/components/combobox/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/combobox/ax#deterministic).
 
 The Combobox builds on the [Select](/docs/components/select) for its panel, its options, its groups, its tags and the tokens that style them. It builds on the [Popover](/docs/components/popover) for where the panel opens and how it flips, on the [Input](/docs/components/input) for how the text field looks and on the [Field](/docs/components/field) for its label, hint and error. It's a separate component, not a mode of the Select, since typing changes what `Space`, letters, `Home` and `End` do. Typing also brings up the on-screen keyboard and can produce a value that isn't an option.
 
-::combobox-playground
+::inkline-example{example="combobox/ComboboxPlayground" title="Combobox playground" controls :height="420"}
 ::
 
 | Aspect   | Combobox                                                                                                                                              |
@@ -79,7 +79,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and powers every example on it. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying in the text, nothing picked while people type and the native `<select>` doing the form's work.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves: the keyboard model, focus staying in the text, nothing picked while people type and the native `<select>` doing the form's work.
 
 It draws its panel, options and tags with the Select's own files: `SelectPanel.vue`, `SelectTags.vue`, `listbox.ts` and `select.css`. Copy those from the [Select](/docs/components/select#reference-implementation) too, along with the Button's `announce.ts`, which the Combobox announces through. Since the two share those files, one class restyles both components, and fixing the panel once fixes it in both.
 
