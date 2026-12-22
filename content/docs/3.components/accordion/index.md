@@ -293,7 +293,7 @@ onMounted(() => {
   }
   .accordion-item > [data-slot="content"] > [data-slot="body"] {
     /* Inside the clip, so there's room for the focus ring of a link at the edge. */
-    padding: var(--accordion--body--padding-block);
+    padding-block: var(--accordion--body--padding-block);
     padding-inline: var(--accordion--padding-inline);
     overflow-wrap: break-word;
   }
