@@ -229,7 +229,7 @@ defineSlots<{
 ```ts [Link.test.ts]
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h, ref } from "vue";
 import Link from "./Link.vue";
 
@@ -237,10 +237,21 @@ const icon = () => h("svg", { viewBox: "0 0 24 24" }, [h("circle", { cx: 12, cy:
 const slotsOf = (root: Element) =>
   [...root.querySelectorAll("[data-slot]")].map((part) => part.getAttribute("data-slot"));
 
-// jsdom can't navigate, so a test that follows a link listens here and cancels the click.
-const follow = () => vi.fn((event: MouseEvent) => event.preventDefault());
+// The window hears a click last, so what's still uncancelled here is what the browser follows.
+// jsdom can't navigate, so the click is cancelled once that's noted.
+const followed = vi.fn<(href: string | null) => void>();
+const browser = (event: MouseEvent) => {
+  if (!event.defaultPrevented) followed((event.target as Element).closest("a")!.getAttribute("href"));
+  event.preventDefault();
+};
 
 describe("Link", () => {
+  beforeEach(() => window.addEventListener("click", browser));
+  afterEach(() => {
+    window.removeEventListener("click", browser);
+    followed.mockClear();
+  });
+
   it("link/native-element: is a native link with an href, and adds no role or tabindex", () => {
     const { container } = render(Link, { props: { label: "Invoices", href: "/invoices" } });
 
@@ -264,13 +275,12 @@ describe("Link", () => {
 
   it("link/keyboard: Tab reaches it once, and Enter follows it", async () => {
     const user = userEvent.setup();
-    const onClick = follow();
-    render(Link, { props: { label: "Invoices", href: "/invoices" }, attrs: { onClick } });
+    render(Link, { props: { label: "Invoices", href: "/invoices" } });
 
     await user.tab();
     expect(screen.getByRole("link", { name: "Invoices" })).toHaveFocus();
     await user.keyboard("{Enter}");
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(followed.mock.calls).toEqual([["/invoices"]]);
     await user.tab();
     expect(document.body).toHaveFocus();
   });
@@ -378,19 +388,22 @@ describe("Link", () => {
 
   it("link/router-links: hands a router the native event, which it can cancel, and keeps its href", async () => {
     const user = userEvent.setup();
-    const onClick = follow();
-    render(Link, { props: { label: "Settings", href: "/settings" }, attrs: { onClick } });
+    // A router leaves a click with a modifier key to the browser, and cancels the rest.
+    const navigate = vi.fn((event: MouseEvent) => {
+      if (!event.ctrlKey) event.preventDefault();
+    });
+    render(Link, { props: { label: "Settings", href: "/settings" }, attrs: { onClick: navigate } });
 
     const link = screen.getByRole("link", { name: "Settings" });
     await user.keyboard("{Control>}");
     await user.click(link);
     await user.keyboard("{/Control}");
-    expect(onClick).toHaveBeenCalledTimes(1);
-    const event = onClick.mock.calls[0]![0];
-    expect(event).toBeInstanceOf(MouseEvent);
-    // The router reads the modifier keys, and leaves this click to the browser.
-    expect(event.ctrlKey).toBe(true);
-    expect(event.defaultPrevented).toBe(true);
+    expect(navigate.mock.calls[0]![0]).toBeInstanceOf(MouseEvent);
+    expect(followed.mock.calls).toEqual([["/settings"]]);
+
+    await user.click(link);
+    expect(navigate).toHaveBeenCalledTimes(2);
+    expect(followed).toHaveBeenCalledTimes(1);
     expect(link).toHaveAttribute("href", "/settings");
   });
 
