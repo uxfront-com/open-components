@@ -89,7 +89,7 @@ describe("The standard", () => {
 			const rows = parts.flatMap((file) =>
 				[
 					...readFileSync(join("content/docs", file), "utf8").matchAll(
-						new RegExp(`^\\| \`(${component}/[a-z-]+)\``, "gm"),
+						new RegExp(`^\\| \`(${component}/[a-z0-9-]+)\``, "gm"),
 					),
 				].map((row) => row[1]),
 			);
