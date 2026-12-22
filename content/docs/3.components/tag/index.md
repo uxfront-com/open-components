@@ -38,7 +38,7 @@ The examples on this page run on the Tag from [Inkline](https://inkline.io), in 
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tag with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/tag/ax#deterministic). Inkline's `removeLabel` takes the remove button's whole name as a string, like `removeLabel="Bug entfernen"`, where the code here builds it from the label.
 
-A tag says what something is about, like a topic, a category or a value someone picked, and people can remove it or follow it to a page about it. That's where it ends and the Badge, on our [Roadmap](/docs/getting-started/roadmap), begins: a badge marks a status or a count, like "New" or "3", and nobody acts on it. A tag looks like the [Select](/docs/components/select)'s tags, size for size, and its remove button and its link work like the [Button](/docs/components/button)'s.
+A tag says what something is about, like a topic, a category or a value someone picked, and people can remove it or follow it to a page about it. That's where it ends and the [Badge](/docs/components/badge) begins: a badge marks a status or a count, like "New" or "3", and nobody acts on it. A tag looks like the [Select](/docs/components/select)'s tags, size for size, and its remove button and its link work like the [Button](/docs/components/button)'s.
 
 ::inkline-example{example="tag/TagPlayground" title="Tag playground" controls :height="420"}
 ::
@@ -644,5 +644,5 @@ describe("Tag", () => {
 - [Carbon Design System: Tag usage](https://carbondesignsystem.com/components/tag/usage/), for tags that label, categorize and filter, its read-only, dismissible, selectable and operational tags, and its advice against tags as links to other pages
 - [Carbon Design System: Tag accessibility](https://carbondesignsystem.com/components/tag/accessibility/), for read-only tags that aren't in the tab order, a close icon that's the only part to press, and `Enter` or `Space` to dismiss
 - [Atlassian Design System: Tag](https://atlassian.design/components/tag/usage), for a compact label that categorizes content, a lozenge for status instead, removable tags, links and short labels that truncate
-- [GOV.UK Design System: Tag](https://design-system.service.gov.uk/components/tag/), for a tag that shows a status and is never interactive, which is our Badge
+- [GOV.UK Design System: Tag](https://design-system.service.gov.uk/components/tag/), for a tag that shows a status and is never interactive, which is our [Badge](/docs/components/badge)
 - [Fluent 2: Tag](https://fluent2.microsoft.design/components/web/react/core/tag/usage), for optionally dismissible tags
