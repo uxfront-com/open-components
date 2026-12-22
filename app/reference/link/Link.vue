@@ -48,7 +48,7 @@ defineSlots<{
     </span>
     <!-- Visible words, so voice control users can say the whole name. The space before them is
          inside the string, where the template's formatting can't drop it. -->
-    <span v-if="href && target === '_blank'" data-slot="new-tab">{{ ` ${newTabLabel}` }}</span>
+    <span v-if="href !== undefined && target === '_blank'" data-slot="new-tab">{{ ` ${newTabLabel}` }}</span>
   </a>
 </template>
 

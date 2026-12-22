@@ -63,7 +63,7 @@ The scope says who meets a rule. **Component** rules are met by the Link, so the
 
 The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and the rules that rest on it name the success criteria behind them. Others come from **HTML**, **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like leaving links in the same tab.
 
-Where a rule goes further than WCAG asks at level AA, its basis says so. One names a criterion at level **AAA**, for the size of the focus outline. A rule that asks for more than its criterion says **beyond**, like the underline on `inline` links. WCAG would let you swap that underline for a strong enough color contrast.
+Where a rule goes further than WCAG asks at level AA, its basis says so. Two name a criterion at level **AAA**, for the size of the focus outline and for links that open a new tab. A rule that asks for more than its criterion says **beyond**, like the underline on `inline` links. WCAG would let you swap that underline for a strong enough color contrast.
 
 You'll find the rules for each layer on its page:
 
@@ -131,7 +131,7 @@ defineSlots<{
     </span>
     <!-- Visible words, so voice control users can say the whole name. The space before them is
          inside the string, where the template's formatting can't drop it. -->
-    <span v-if="href && target === '_blank'" data-slot="new-tab">{{ ` ${newTabLabel}` }}</span>
+    <span v-if="href !== undefined && target === '_blank'" data-slot="new-tab">{{ ` ${newTabLabel}` }}</span>
   </a>
 </template>
 
@@ -326,6 +326,12 @@ describe("Link", () => {
       "Invoices",
       "Receipts",
     ]);
+  });
+
+  it("link/new-tab-words: says so with an empty href too, which HTML reads as a link to this page", () => {
+    render(Link, { props: { label: "This page", href: "", target: "_blank" } });
+
+    expect(screen.getByRole("link")).toHaveTextContent("This page (opens in new tab)");
   });
 
   it("link/root-element: renders the link itself, so attributes, listeners and refs land on it", async () => {

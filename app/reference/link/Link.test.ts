@@ -99,6 +99,12 @@ describe("Link", () => {
     ]);
   });
 
+  it("link/new-tab-words: says so with an empty href too, which HTML reads as a link to this page", () => {
+    render(Link, { props: { label: "This page", href: "", target: "_blank" } });
+
+    expect(screen.getByRole("link")).toHaveTextContent("This page (opens in new tab)");
+  });
+
   it("link/root-element: renders the link itself, so attributes, listeners and refs land on it", async () => {
     const user = userEvent.setup();
     const onFocus = vi.fn();
