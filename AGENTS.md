@@ -187,6 +187,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Slider |
 | Spinner |
 | Switch |
+| Table |
 | Tabs |
 | Tag |
 | Tag Group |

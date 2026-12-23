@@ -382,4 +382,14 @@ The Card groups related content, like a project or a product, in one container.
 - [DX](/docs/components/card/dx)
 - [AX](/docs/components/card/ax)
 :::
+:::components-hub-card{preview="table"}
+[Table](/docs/components/table)
+
+The Table lets people compare rows of data, sort them and select a few.
+
+- [UI](/docs/components/table/ui)
+- [UX](/docs/components/table/ux)
+- [DX](/docs/components/table/dx)
+- [AX](/docs/components/table/ax)
+:::
 ::

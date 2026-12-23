@@ -8,7 +8,7 @@ navigation:
   title: Overview
 ---
 
-Dropdown menus put a short list of actions behind one button, like "More actions" with Edit, Duplicate and Delete. They keep a toolbar or a table row tidy, and the actions are one press away.
+Dropdown menus put a short list of actions behind one button, like "More actions" with Edit, Duplicate and Delete. They keep a toolbar or a [table](/docs/components/table) row tidy, and the actions are one press away.
 
 They're also the component most often built with the wrong pattern. A menu of links to other pages isn't a menu to a screen reader, and a list to pick a value from is a Select. Then there are the keys. Think of a menu keyboard users can open but never move through, one that reads every item twice, or one whose `Escape` closes the dialog behind it as well.
 
