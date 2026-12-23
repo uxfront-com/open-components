@@ -74,7 +74,7 @@ Our Vue 3 reference implementation does its part of every rule on this page, and
 
 It shows the [Spinner](/docs/components/spinner#reference-implementation) while it's loading, so copy that too. Every component that announces something to screen readers shares `announce.ts`, so you only need one copy of it. `tokens.css` goes in your theme.
 
-The tests are in `Button.test.ts`. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
+The tests are in `Button.test.ts`, and `announce.test.ts` for the announcer. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
 ::code-collapse
 :::code-group
@@ -489,6 +489,10 @@ import { topModal } from "../dialog/modal";
  * prepares its own as it opens, and the page's comes back into use once it closes.
  */
 const regions = new WeakMap<Element, HTMLElement>();
+// When each region went into the page.
+const addedAt = new WeakMap<HTMLElement, number>();
+// The messages held for a region that's still new, in order.
+const waiting = new WeakMap<HTMLElement, Array<string>>();
 
 // A region made in the same task as its first message isn't heard by NVDA or JAWS, and
 // Safari needs about this long to notice a new one, so a message for a new region waits.
@@ -512,25 +516,144 @@ export function prepareAnnouncer(): HTMLElement {
     "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
   container.append(region);
   regions.set(container, region);
+  addedAt.set(region, performance.now());
   return region;
 }
 
 export function announce(message: string) {
-  const container = topModal() ?? document.body;
-  const prepared = regions.get(container)?.isConnected;
+  const prepared = regions.get(topModal() ?? document.body)?.isConnected;
+  say(message, prepareAnnouncer(), prepared ? 0 : NEW_REGION_DELAY);
+}
+
+/**
+ * Announces a message that shows as its component mounts, like an Alert's. A Button in it,
+ * or beside it, may have prepared the region in the same task, so this waits until the
+ * region is old enough to be heard, whoever added it.
+ */
+export function announceOnMount(message: string) {
   const region = prepareAnnouncer();
-  const node = document.createElement("div");
-  node.textContent = message;
-  const add = () => {
-    region.append(node);
-    setTimeout(() => node.remove(), MESSAGE_LIFETIME);
-  };
-  if (prepared) {
-    add();
+  const age = performance.now() - (addedAt.get(region) ?? 0);
+  say(message, region, Math.max(0, NEW_REGION_DELAY - age));
+}
+
+function say(message: string, region: HTMLElement, wait: number) {
+  const held = waiting.get(region);
+  if (held) {
+    // Another message is already waiting for this region, so this one goes after it.
+    held.push(message);
+  } else if (wait) {
+    const messages = [message];
+    waiting.set(region, messages);
+    setTimeout(() => {
+      waiting.delete(region);
+      messages.forEach((text) => add(text, region));
+    }, wait);
   } else {
-    setTimeout(add, NEW_REGION_DELAY);
+    add(message, region);
   }
 }
+
+function add(message: string, region: HTMLElement) {
+  const node = document.createElement("div");
+  node.textContent = message;
+  region.append(node);
+  setTimeout(() => node.remove(), MESSAGE_LIFETIME);
+}
+```
+```ts [announce.test.ts]
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { announce, announceOnMount, prepareAnnouncer } from "./announce";
+
+const region = () => document.querySelector<HTMLElement>('[role="status"]')!;
+const messages = () => [...region().children].map((node) => node.textContent);
+
+beforeEach(() => {
+  region()?.remove();
+  vi.useFakeTimers();
+  // The clock starts at 0, where every region looks new. A page has been open for a while.
+  vi.advanceTimersByTime(10_000);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("announce", () => {
+  it("makes every message wait for a region it just added, and says them in order", () => {
+    announce("Payment received");
+    announce("Your plan is active");
+    vi.advanceTimersByTime(60);
+    announce("3 files uploaded");
+    expect(messages()).toEqual([]);
+
+    vi.advanceTimersByTime(40);
+    expect(messages()).toEqual(["Payment received", "Your plan is active", "3 files uploaded"]);
+
+    // The region has been there long enough by now, so the next one goes in at once.
+    announce("Link copied");
+    expect(messages()).toHaveLength(4);
+  });
+
+  it("speaks at once through a region that was prepared ahead", () => {
+    prepareAnnouncer();
+    announce("Changes saved");
+    expect(messages()).toEqual(["Changes saved"]);
+  });
+
+  it("removes each message 5 seconds after it went in", () => {
+    announce("Payment received");
+    vi.advanceTimersByTime(100);
+    announce("Link copied");
+    vi.advanceTimersByTime(4999);
+    expect(messages()).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(messages()).toEqual([]);
+  });
+
+  it("starts over with a new region when the old one was taken out of the page", () => {
+    announce("Lost with its region");
+    region().remove();
+    announce("Payment received");
+    vi.advanceTimersByTime(100);
+    expect(messages()).toEqual(["Payment received"]);
+  });
+});
+
+describe("announceOnMount", () => {
+  it("waits for a region that a component beside it prepared in the same task", () => {
+    prepareAnnouncer();
+    announceOnMount("Payment received");
+    announce("Link copied");
+    expect(messages()).toEqual([]);
+
+    vi.advanceTimersByTime(100);
+    expect(messages()).toEqual(["Payment received", "Link copied"]);
+  });
+
+  it("waits only for what's left of the region's first 100ms", () => {
+    prepareAnnouncer();
+    vi.advanceTimersByTime(70);
+    announceOnMount("Payment received");
+    vi.advanceTimersByTime(29);
+    expect(messages()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(messages()).toEqual(["Payment received"]);
+  });
+
+  it("speaks at once through a region that has been in the page for a while", () => {
+    prepareAnnouncer();
+    vi.advanceTimersByTime(100);
+    announceOnMount("Payment received");
+    expect(messages()).toEqual(["Payment received"]);
+  });
+
+  it("adds the region itself when nothing has, and waits for it", () => {
+    announceOnMount("Payment received");
+    expect(messages()).toEqual([]);
+    vi.advanceTimersByTime(100);
+    expect(messages()).toEqual(["Payment received"]);
+  });
+});
 ```
 ```css [tokens.css]
 /*

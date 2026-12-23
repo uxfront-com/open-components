@@ -239,6 +239,16 @@ The Progress shows how far along a task is, or that it's still going when nobody
 - [DX](/docs/components/progress/dx)
 - [AX](/docs/components/progress/ax)
 :::
+:::components-hub-card{preview="alert"}
+[Alert](/docs/components/alert)
+
+The Alert tells people something important, from a success to an error, right on the page.
+
+- [UI](/docs/components/alert/ui)
+- [UX](/docs/components/alert/ux)
+- [DX](/docs/components/alert/dx)
+- [AX](/docs/components/alert/ax)
+:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
