@@ -127,6 +127,25 @@ const tags = [
 			<rect class="line" x="102" y="81" width="24" height="5" rx="2.5" />
 		</g>
 
+		<!-- Calendar: a month's title between its two buttons, and weeks of days with a range picked. -->
+		<g v-else-if="name === 'calendar'">
+			<rect class="paper" x="66" y="8" width="108" height="104" rx="8" />
+			<path class="stroke" d="M80 19 l-4 4 l4 4" />
+			<rect class="text" x="98" y="20" width="44" height="6" rx="3" />
+			<path class="stroke" d="M160 19 l4 4 l-4 4" />
+			<rect class="tint-accent" x="90" y="69" width="46" height="14" rx="4" />
+			<g v-for="(y, week) in [40, 58, 76, 94]" :key="y">
+				<circle
+					v-for="(x, day) in [79, 95, 111, 127, 143, 159]"
+					:key="x"
+					:class="week === 2 && day > 0 && day < 4 ? 'accent' : 'line'"
+					:cx="x"
+					:cy="y"
+					r="3.5"
+				/>
+			</g>
+		</g>
+
 		<!-- Tag: a label with its remove button. -->
 		<g v-else-if="name === 'tag'">
 			<rect class="tint-accent" x="72" y="46" width="96" height="28" rx="14" />
