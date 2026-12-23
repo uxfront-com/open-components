@@ -177,6 +177,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Drawer |
 | Dropdown Menu |
 | Field |
+| Field Group |
 | Input |
 | Link |
 | OTP Input |

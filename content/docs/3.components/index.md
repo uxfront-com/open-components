@@ -168,6 +168,16 @@ The Toggle Group puts a few short choices side by side that act at once, like Bo
 - [DX](/docs/components/toggle-group/dx)
 - [AX](/docs/components/toggle-group/ax)
 :::
+:::components-hub-card{preview="field-group"}
+[Field Group](/docs/components/field-group)
+
+The Field Group joins separate controls that do one task together, like a currency, an amount and Convert.
+
+- [UI](/docs/components/field-group/ui)
+- [UX](/docs/components/field-group/ux)
+- [DX](/docs/components/field-group/dx)
+- [AX](/docs/components/field-group/ax)
+:::
 ::
 
 ## Overlays

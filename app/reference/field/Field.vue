@@ -3,6 +3,7 @@ import { Comment, Fragment, Text, cloneVNode, defineComponent, h, isVNode, onMou
 import type { PropType, SlotsType, VNode } from "vue";
 import Checkbox from "../checkbox/Checkbox.vue";
 import CheckboxGroup from "../checkbox-group/CheckboxGroup.vue";
+import FieldGroup from "../field-group/FieldGroup.vue";
 import RadioGroup from "../radio-group/RadioGroup.vue";
 import Switch from "../switch/Switch.vue";
 
@@ -34,8 +35,20 @@ export interface FieldProps {
  * - `checkbox-group`: a Checkbox Group, which its <legend> names. The hint and error after it.
  * - `radio-group`: a Radio Group, which renders its own legend, hint and error, so the
  *   Field renders nothing and hands it the props instead.
+ * - `field-group`: a Field Group, laid out like a text control. The label, hint and error
+ *   belong to its main control, so the Field hands them to the slot and sets nothing on the group.
  */
-export type FieldControl = "text" | "checkbox" | "switch" | "checkbox-group" | "radio-group";
+export type FieldControl = "text" | "checkbox" | "switch" | "checkbox-group" | "radio-group" | "field-group";
+
+/** What the Field sets on its control. The slot gets it too, for the main control of a Field Group. */
+export interface FieldControlAttrs {
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: "true";
+  required?: true;
+  disabled?: true;
+  size?: FieldProps["size"];
+}
 
 /** The one control in the default slot, leaving out comments and blank text. */
 function controls(nodes: Array<VNode> = []): Array<VNode> {
@@ -63,6 +76,9 @@ function kindOf(control: VNode): FieldControl {
   if (control.type === RadioGroup) {
     return "radio-group";
   }
+  if (control.type === FieldGroup) {
+    return "field-group";
+  }
   return "text";
 }
 
@@ -82,8 +98,11 @@ export default defineComponent({
     size: String as PropType<FieldProps["size"]>,
   },
   slots: Object as SlotsType<{
-    /** One control: an Input, a Textarea, a Checkbox, a Switch, a Checkbox Group, a Radio Group, a Select, a Combobox or a native text control. */
-    default?: () => Array<VNode>;
+    /**
+     * One control: an Input, a Textarea, a Checkbox, a Switch, a Checkbox Group, a Radio Group, a Select, a Combobox or a native text control.
+     * Or a Field Group, whose main control takes the attributes the slot is handed.
+     */
+    default?: (control: FieldControlAttrs) => Array<VNode>;
   }>,
   setup(props, { slots }) {
     // What the last render found in the slot, which the development checks read once it
@@ -107,13 +126,39 @@ export default defineComponent({
       if (props.label && kind in named) {
         console.warn(`[Field] has a label, but a ${named[kind as keyof typeof named]} names itself: put the text in its label or legend instead.`);
       }
-      if (kind !== "radio-group" && !(props.id ?? control.props?.id ?? control.props?.name)) {
+      if (kind === "field-group" && props.id) {
+        const inside = (control.el as Element).querySelectorAll("[id]");
+        if (![...inside].some((element) => element.id === props.id)) {
+          console.warn(`[Field] has a Field Group with no "${props.id}" in it: spread what the slot is handed on its main control.`);
+        }
+      }
+      const own = kind === "field-group" ? undefined : (control.props?.id ?? control.props?.name);
+      if (kind !== "radio-group" && !(props.id ?? own)) {
         console.warn("[Field] has no id: give it one, or give its control an id or a name, so its label, hint and error can point at it.");
       }
     });
 
+    /** The control's attributes, whose IDs come from the Field's `id`, else from the control's own props. */
+    function attrsFor(own: NonNullable<VNode["props"]> = {}): FieldControlAttrs {
+      // IDs come from what you pass, rather than being made up, so the markup is the
+      // same on the server, on the client and in every snapshot, and the label works
+      // before any script runs.
+      const id = props.id ?? own.id ?? own.name;
+      // The hint, then the error, so the error is read after what it's about, then
+      // anything the control adds itself, like a Textarea's count.
+      const describedBy = [props.hint && id && `${id}-hint`, props.error && id && `${id}-error`, own["aria-describedby"]];
+      return {
+        id,
+        "aria-describedby": describedBy.filter(Boolean).join(" ") || undefined,
+        ...(props.error && { "aria-invalid": "true" }),
+        ...(props.required && { required: true }),
+        ...(props.disabled && { disabled: true }),
+        ...(props.size && { size: props.size }),
+      };
+    }
+
     return () => {
-      found = controls(slots.default?.());
+      found = controls(slots.default?.(attrsFor()));
       const control = found[0];
       if (!control) {
         return null;
@@ -121,6 +166,8 @@ export default defineComponent({
       const kind = kindOf(control);
       const own = control.props ?? {};
       const size = props.size ?? own.size ?? "md";
+      // The label and the hint go above a text control, and above a row of them.
+      const above = kind === "text" || kind === "field-group";
 
       // A Radio Group builds its legend, hint and error, and their IDs from its name, so
       // it gets the Field's props, which win over its own, and the Field renders nothing.
@@ -134,32 +181,27 @@ export default defineComponent({
         });
       }
 
-      // IDs come from what you pass, rather than being made up, so the markup is the
-      // same on the server, on the client and in every snapshot, and the label works
-      // before any script runs.
-      const id: string | undefined = props.id ?? own.id ?? own.name;
+      const { required, size: controlSize, ...attrs } = attrsFor(kind === "field-group" ? {} : own);
+      const id = attrs.id;
       const hintId = props.hint && id ? `${id}-hint` : undefined;
       const errorId = props.error && id ? `${id}-error` : undefined;
-      // The hint, then the error, so the error is read after what it's about, then
-      // anything the control adds itself, like a Textarea's count.
-      const describedBy = [hintId, errorId, own["aria-describedby"]].filter(Boolean).join(" ") || undefined;
 
-      const wired = cloneVNode(control, {
-        id,
-        "aria-describedby": describedBy,
-        ...(props.error && { "aria-invalid": "true" }),
-        // HTML has no way to require one of a group of checkboxes, so a Checkbox Group
-        // never gets it: say so in the hint, and check it on submit.
-        ...(props.required && kind !== "checkbox-group" && { required: true }),
-        ...(props.disabled && { disabled: true }),
-        // A native control's `size` is a number of characters or rows, so only components get it.
-        ...(props.size && typeof control.type !== "string" && { size: props.size }),
-      });
+      const wired =
+        kind === "field-group"
+          ? control
+          : cloneVNode(control, {
+              ...attrs,
+              // HTML has no way to require one of a group of checkboxes, so a Checkbox Group
+              // never gets it: say so in the hint, and check it on submit.
+              ...(required && kind !== "checkbox-group" && { required }),
+              // A native control's `size` is a number of characters or rows, so only components get it.
+              ...(controlSize && typeof control.type !== "string" && { size: controlSize }),
+            });
 
       // A Checkbox and a Checkbox Group name themselves, so they get no label. Its own ID lets
       // a price range, a group of two inputs, take it as its name with aria-labelledby.
       const label =
-        props.label && (kind === "text" || kind === "switch")
+        props.label && (above || kind === "switch")
           ? h("label", { "data-slot": "label", id: id && `${id}-label`, for: id }, props.label)
           : null;
       const hint = props.hint ? h("p", { "data-slot": "hint", id: hintId }, props.hint) : null;
@@ -169,10 +211,10 @@ export default defineComponent({
 
       return h("div", { class: "field", "data-size": size, "data-control": kind }, [
         label,
-        // People read the hint before they type, so it sits between a text control and its label.
-        kind === "text" ? hint : null,
+        // People read the hint before they type, so it sits between the control and its label.
+        above ? hint : null,
         wired,
-        kind === "text" ? null : hint,
+        above ? null : hint,
         error,
       ]);
     };
