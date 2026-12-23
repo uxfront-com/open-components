@@ -58,6 +58,16 @@ The Textarea takes longer text, like a comment or a message.
 - [DX](/docs/components/textarea/dx)
 - [AX](/docs/components/textarea/ax)
 :::
+:::components-hub-card{preview="otp-input"}
+[OTP Input](/docs/components/otp-input)
+
+The OTP Input takes a one-time code, like the 6 digits in a text message.
+
+- [UI](/docs/components/otp-input/ui)
+- [UX](/docs/components/otp-input/ux)
+- [DX](/docs/components/otp-input/dx)
+- [AX](/docs/components/otp-input/ax)
+:::
 :::components-hub-card{preview="checkbox"}
 [Checkbox](/docs/components/checkbox)
 

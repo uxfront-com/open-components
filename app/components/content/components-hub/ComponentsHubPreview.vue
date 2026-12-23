@@ -18,6 +18,9 @@ defineProps<{
 // Three rows of options, in a Checkbox Group, a Radio Group or a list.
 const rows = [36, 60, 84];
 
+// The OTP Input's six cells: where each one starts.
+const cells = [36, 65, 94, 123, 152, 181];
+
 // The Tag Group's tags, in two rows: where each starts, how wide it is, and its row.
 const tags = [
 	{ x: 44, width: 64, y: 30 },
@@ -60,6 +63,23 @@ const tags = [
 			<rect class="text" x="62" y="48" width="112" height="5" rx="2.5" />
 			<rect class="text" x="62" y="60" width="72" height="5" rx="2.5" />
 			<path class="stroke" d="M176 92 L184 84 M180 92 L184 88" />
+		</g>
+
+		<!-- OTP Input: a focused row of cells, with half a code and a caret after it. -->
+		<g v-else-if="name === 'otp-input'">
+			<rect class="ring" x="32" y="42" width="176" height="36" rx="9" />
+			<rect v-for="x in cells" :key="x" class="paper" :x="x" y="46" width="23" height="28" rx="5" />
+			<rect
+				v-for="x in cells.slice(0, 3)"
+				:key="`digit-${x}`"
+				class="text"
+				:x="x + 8"
+				y="55"
+				width="7"
+				height="10"
+				rx="2"
+			/>
+			<rect class="accent" x="133.5" y="52" width="1.5" height="16" />
 		</g>
 
 		<!-- Checkbox: checked, with its label. -->

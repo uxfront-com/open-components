@@ -176,6 +176,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Field |
 | Input |
 | Link |
+| OTP Input |
 | Popover |
 | Progress |
 | Radio Group |

@@ -24,9 +24,10 @@ function article(title: string): string {
 	return `${/^[aeiou]/i.test(title) ? "an" : "a"} ${title}`;
 }
 
-/** A component's or a convention's name in a sentence, like "buttons" or "radio groups". */
+/** A component's or a convention's name in a sentence, like "buttons", "radio groups" or "OTP inputs". */
 export function plural(title: string): string {
-	const name = title.toLowerCase();
+	// Acronyms keep their capitals.
+	const name = title.replaceAll(/\b[A-Z][a-z]+/g, (word) => word.toLowerCase());
 	if (name.endsWith("s")) {
 		return name;
 	}
