@@ -1,0 +1,201 @@
+/* What the Tabs draws. The root sets every variable, so one class on it restyles the list, its
+   tabs and the panels.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .tabs {
+    /* Between the list and the panel. */
+    --tabs--gap: 1rem;
+    /* Room for a tab's focus ring, between the tabs and between their rows. */
+    --tabs--list--gap: 0.25rem;
+    /* Decoration, since the open tab's mark says which one is open, so it doesn't need 3:1. */
+    --tabs--list--border-color: color-mix(in srgb, currentColor 20%, transparent);
+    /* Vertical tabs: how wide the list starts, and the least room its panel needs beside it. */
+    --tabs--list--width: 12rem;
+    --tabs--panel--min-width: 18rem;
+    --tabs--panel--radius: 0.25rem;
+
+    --tabs--tab--min-height: 2.5rem;
+    --tabs--tab--padding-block: 0.375rem;
+    --tabs--tab--padding-inline: 0.75rem;
+    --tabs--tab--gap: 0.5rem;
+    --tabs--tab--radius: 0.25rem;
+    --tabs--tab--font-size: 0.875rem;
+    /* The text color at 70%, which has 4.5:1 against the page and the hover tint. */
+    --tabs--tab--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --tabs--tab--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --tabs--tab--open--color: var(--color--neutral-text);
+    --tabs--tab--disabled--opacity: 0.5;
+    /* What shows the open tab, with 3:1 against the page, so it never rests on the text's color. */
+    --tabs--mark--size: 2px;
+    --tabs--mark--color: var(--color--neutral-text);
+    --tabs--icon--size: 1rem;
+
+    color: var(--color--neutral-text);
+    line-height: 1.25;
+  }
+
+  /* Sizes */
+  .tabs[data-size="sm"] {
+    --tabs--tab--min-height: 2rem;
+    --tabs--tab--padding-block: 0.25rem;
+    --tabs--tab--padding-inline: 0.5rem;
+    --tabs--tab--gap: 0.375rem;
+    --tabs--tab--font-size: 0.8125rem;
+    --tabs--icon--size: 0.875rem;
+  }
+  .tabs[data-size="lg"] {
+    --tabs--tab--min-height: 3rem;
+    --tabs--tab--padding-block: 0.5rem;
+    --tabs--tab--padding-inline: 1rem;
+    --tabs--tab--font-size: 1rem;
+    --tabs--icon--size: 1.125rem;
+  }
+
+  /* The list. Tabs that don't fit wrap onto more rows, so every one stays in sight, down to
+     320px and at 400% zoom, with no script. */
+  .tabs > [data-slot="list"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tabs--list--gap);
+    margin-block-end: var(--tabs--gap);
+    border: 0 solid var(--tabs--list--border-color);
+    border-block-end-width: 1px;
+  }
+
+  /* A min-height and no height, and labels that wrap, so nothing is cut off with larger text
+     or wider spacing. */
+  .tabs > [data-slot="list"] > [data-slot="tab"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tabs--tab--gap);
+    box-sizing: border-box;
+    min-width: 1.5rem;
+    max-width: 100%;
+    min-height: var(--tabs--tab--min-height);
+    padding-block: var(--tabs--tab--padding-block);
+    padding-inline: var(--tabs--tab--padding-inline);
+    /* The mark's room, which every tab keeps, so opening one moves nothing. */
+    border: 0 solid transparent;
+    border-block-end-width: var(--tabs--mark--size);
+    border-start-start-radius: var(--tabs--tab--radius);
+    border-start-end-radius: var(--tabs--tab--radius);
+    color: var(--tabs--tab--color);
+    font-size: var(--tabs--tab--font-size);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    cursor: pointer;
+    /* No delay or double-tap zoom on a tap. */
+    touch-action: manipulation;
+  }
+  .tabs > [data-slot="list"] > [data-slot="tab"][aria-selected="true"] {
+    border-color: var(--tabs--mark--color);
+    color: var(--tabs--tab--open--color);
+  }
+  .tabs > [data-slot="list"] > [data-slot="tab"][aria-disabled="true"] {
+    /* Faded from the full text color, since a closed tab's at half would be too faint to read. */
+    color: var(--tabs--tab--open--color);
+    opacity: var(--tabs--tab--disabled--opacity);
+    cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .tabs > [data-slot="list"] > [data-slot="tab"]:hover:not([aria-disabled="true"]) {
+      background-color: var(--tabs--tab--hover--background);
+    }
+  }
+  /* Outside the tab, so the ring never covers the mark. In `manual`, a closed tab can have
+     focus, and people still have to see which one is open. */
+  .tabs > [data-slot="list"] > [data-slot="tab"]:focus-visible {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 0;
+  }
+  .tabs [data-slot="tab"] > [data-slot="leading"] {
+    display: inline-flex;
+    flex: none;
+  }
+  /* An icon for some tabs and not for others leaves no gap. */
+  .tabs [data-slot="tab"] > [data-slot="leading"]:empty {
+    display: none;
+  }
+  .tabs [data-slot="tab"] > [data-slot="leading"] > svg {
+    width: var(--tabs--icon--size);
+    height: var(--tabs--icon--size);
+  }
+
+  /* The panels */
+  .tabs > [data-slot="panels"] {
+    min-width: 0;
+  }
+  .tabs > [data-slot="panels"] > [data-slot="item"] > [data-slot="panel"] {
+    border-radius: var(--tabs--panel--radius);
+    overflow-wrap: break-word;
+  }
+  .tabs > [data-slot="panels"] > [data-slot="item"] > [data-slot="panel"]:focus-visible {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+  }
+  /* Before the script runs, which then writes `hidden`. A closed panel shows once the address
+     points at it, or at something in it, so each tab's link opens its panel with no script. */
+  .tabs > [data-slot="panels"] > [data-slot="item"][data-state="closed"]:not([hidden]):not(:has(:target)) {
+    display: none;
+  }
+
+  /* Vertical tabs sit in a column beside their panel. With no room for both, the panel's share
+     wraps below, so the column ends up above it, and stays a column, as its keys say it is. */
+  .tabs[data-orientation="vertical"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--tabs--gap);
+  }
+  .tabs[data-orientation="vertical"] > [data-slot="list"] {
+    flex: 1 1 var(--tabs--list--width);
+    flex-flow: column nowrap;
+    margin-block-end: 0;
+    border-block-end-width: 0;
+    border-inline-end-width: 1px;
+  }
+  .tabs[data-orientation="vertical"] > [data-slot="panels"] {
+    flex: 999 1 var(--tabs--panel--min-width);
+  }
+  .tabs[data-orientation="vertical"] > [data-slot="list"] > [data-slot="tab"] {
+    border-block-end-width: 0;
+    border-inline-end-width: var(--tabs--mark--size);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--tabs--tab--radius);
+  }
+
+  /* With a touch screen, or any other coarse pointer, tabs are as tall as a fingertip, as the
+     Button's targets are. */
+  @media (any-pointer: coarse) {
+    .tabs:is([data-size="sm"], [data-size="md"]) {
+      --tabs--tab--min-height: 2.75rem;
+    }
+  }
+
+  /* Forced colors mode draws a transparent border too, so closed tabs take the page's color,
+     and the mark stays on the open tab alone. It would also give every tab a link's color. */
+  @media (forced-colors: active) {
+    .tabs > [data-slot="list"] > [data-slot="tab"] {
+      border-color: Canvas;
+      color: CanvasText;
+    }
+    .tabs > [data-slot="list"] > [data-slot="tab"][aria-selected="true"] {
+      border-color: CanvasText;
+      color: CanvasText;
+    }
+    .tabs > [data-slot="list"] > [data-slot="tab"][aria-disabled="true"] {
+      color: GrayText;
+      opacity: 1;
+    }
+    .tabs > [data-slot="list"] > [data-slot="tab"]:focus-visible,
+    .tabs > [data-slot="panels"] > [data-slot="item"] > [data-slot="panel"]:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

@@ -172,10 +172,12 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Input |
 | Link |
 | Popover |
+| Progress |
 | Radio Group |
 | Select |
 | Spinner |
 | Switch |
+| Tabs |
 | Tag |
 | Tag Group |
 | Tags Input |

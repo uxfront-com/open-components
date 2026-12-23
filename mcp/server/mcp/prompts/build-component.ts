@@ -17,7 +17,10 @@ export default defineMcpPrompt({
 		"Build a component that meets the Open Components standard, in your framework: from its contract, its reference implementation and its tests if it has shipped, or following the Button's structure if it's planned.",
 	inputSchema: {
 		component: completable(
-			z.string().max(100).describe("The component, like button, or one on the Roadmap, like tabs."),
+			z
+				.string()
+				.max(100)
+				.describe("The component, like button, or one on the Roadmap, like slider."),
 			(value = "") =>
 				names.buildable.filter((name) =>
 					name.startsWith(
