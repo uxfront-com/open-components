@@ -1,7 +1,7 @@
 ---
 title: Accordion examples run on Inkline
 description: The Accordion page's examples and anatomy now show Inkline's Accordion, a real component built to follow this standard, in the framework you pick.
-date: 2026-12-23T10:40:00Z
+date: 2026-12-23T10:20:00Z
 category: Components
 link:
   label: Read the Accordion page
