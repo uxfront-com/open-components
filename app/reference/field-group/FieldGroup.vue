@@ -82,8 +82,9 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     --field-group--text--radius: 0.5rem;
     --field-group--text--border-color: color-mix(in srgb, currentColor 55%, transparent);
     --field-group--text--background: color-mix(in srgb, currentColor 6%, transparent);
-    /* The least a Select takes where it's the browser's own, which has no width of its own. */
+    /* The least a Select and a Combobox take, so a short value shows next to their buttons. */
     --field-group--select--min-width: 6rem;
+    --field-group--combobox--min-width: 8.5rem;
     /* 1 in a row and 0 in a column, so each rule below is written once for both. */
     --field-group--row: 1;
     /* 1 where the group runs right to left. Its children read it next to their own direction. */
@@ -271,6 +272,15 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     flex-grow: 1;
     min-width: 0;
   }
+  /* An Input can get as narrow as it has to. These two would lose their value to their buttons. */
+  .field-group[data-orientation]
+    > :where(.select, :has(> .select, > :not([popover], dialog) .select)):not([popover], dialog) {
+    min-width: var(--field-group--select--min-width);
+  }
+  .field-group[data-orientation]
+    > :where(.combobox, :has(> .combobox, > :not([popover], dialog) .combobox)):not([popover], dialog) {
+    min-width: var(--field-group--combobox--min-width);
+  }
   .field-group[data-block] > :where(.button, :has(> .button)) {
     flex: 1 1 0;
   }
@@ -399,11 +409,6 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
   }
   .field-group[data-orientation] :is(.input, .select, .combobox, .button)[data-size="xs"] {
     min-height: calc(1.5rem + 2px * var(--field-group--joined, 0) * (1 - var(--field-group--row)));
-  }
-  @media (pointer: coarse) {
-    .field-group[data-orientation] .select[data-native] {
-      min-width: calc(var(--field-group--select--min-width) * var(--field-group--joined, 0));
-    }
   }
   @media (any-pointer: coarse) {
     .field-group[data-orientation] :is(.input, .select, .combobox, .button) {

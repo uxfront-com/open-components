@@ -14,7 +14,7 @@ const currencies = [
 
 <template>
 	<FieldGroupExample>
-		<FieldGroup dir="rtl" lang="ar" label="تحويل الأموال">
+		<FieldGroup orientation="responsive" dir="rtl" lang="ar" label="تحويل الأموال">
 			<Select aria-label="العملة" :options="currencies" model-value="eur" />
 			<Input aria-label="المبلغ" inputmode="decimal" model-value="100" />
 			<Button color="primary">تحويل</Button>

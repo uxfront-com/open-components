@@ -75,8 +75,8 @@ import "~/reference/button/tokens.css";
 	--anatomy--distance: 1rem;
 	--anatomy--padding: 0.375rem;
 	--anatomy--text: 4.5rem;
-	--anatomy--control: 7.5rem;
-	--anatomy--button: 4rem;
+	--anatomy--control: 8rem;
+	--anatomy--button: 3.5rem;
 
 	position: relative;
 }

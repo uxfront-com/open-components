@@ -8,7 +8,7 @@ import Input from "~/reference/input/Input.vue";
 
 <template>
 	<FieldGroupExample>
-		<div>
+		<div class="max-w-full">
 			<FieldGroup>
 				<Input
 					aria-label="Discount code"

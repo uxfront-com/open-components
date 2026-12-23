@@ -16,7 +16,7 @@ import "~/reference/button/tokens.css";
  * ::
  * ```
  */
-const orientation = ref<NonNullable<FieldGroupProps["orientation"]>>("horizontal");
+const orientation = ref<NonNullable<FieldGroupProps["orientation"]>>("responsive");
 const orientations = ["horizontal", "vertical", "responsive"];
 const block = ref(false);
 const named = ref(true);

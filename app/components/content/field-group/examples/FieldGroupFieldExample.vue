@@ -29,7 +29,7 @@ const fields = [
 			hint="Between 1 and 10,000"
 			:error="error"
 		>
-			<FieldGroup label="Convert money">
+			<FieldGroup orientation="responsive" label="Convert money">
 				<Select aria-label="Currency to convert from" :options="currencies" model-value="eur" />
 				<Input inputmode="decimal" :model-value="value" v-bind="control" />
 				<Button color="primary">Convert</Button>
