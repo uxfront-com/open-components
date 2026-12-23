@@ -190,6 +190,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Textarea |
 | Toast |
 | Toaster |
+| Toggle Group |
 | Tooltip |
 | Escape |
 | Claude Code |

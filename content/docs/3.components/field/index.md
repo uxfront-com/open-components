@@ -76,7 +76,9 @@ Our Vue 3 reference implementation does its part of every rule on this page. You
 
 It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
-The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it. If a control of yours names itself, like a toggle button group, add it to `kindOf()`.
+The Field tells the controls apart by their component, so it imports the reference Checkbox, Switch, Checkbox Group and Radio Group. Point those imports at your own. Any other control is laid out as a text control, with its label above it. If a control of yours names itself, add it to `kindOf()`.
+
+A [Toggle Group](/docs/components/toggle-group) names itself too, and it goes outside a Field.
 
 The tests are in `Field.test.ts`, and mount the real controls too. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
