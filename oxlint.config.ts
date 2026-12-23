@@ -85,7 +85,7 @@ export default defineConfig({
 			},
 		},
 		{
-			files: ["app/reference/combobox/Combobox.vue"],
+			files: ["app/reference/select/listbox.ts"],
 			rules: {
 				// ACCENTS matches combining marks on their own, after NFD has split them off their
 				// letters, so the class holds combining marks on purpose, written as escapes.

@@ -94,7 +94,7 @@ Each component also has an accessibility checklist, like `/docs/accessibility/bu
 
 - A checklist holds every rule whose Basis names WCAG, WAI-ARIA or the APG, on all four layers. A rule whose Basis is only `HTML` or `Open Components` stays on its component's pages, since the Basis can't tell the ones about accessibility from the rest, like `HTML` for passing attributes through.
 - Each row names the WCAG 2.2 criteria its Basis cites, with their short names and levels from `server/lib/wcag.ts`, and links to its rules table on the layer's page, since rows have no anchors of their own. `wcag.ts` holds only each criterion's number, short name, level and Understanding page, since WCAG's text isn't ours to copy, and a Basis that cites a criterion it doesn't have, or the wrong level, fails `pnpm test`.
-- A checklist's `title` is `Accessible <component> Checklist (WCAG)`, at most 42 characters, and it has no `seo.title`, since its markdown copy is headed by `seo.title` and the MCP server's by `title`, and `pnpm check-mcp` needs them to be the same.
+- A checklist's `title` is `Accessible <component> Checklist (WCAG)`, at most 42 characters, less "(WCAG)" for a name too long to fit it, like the Command Palette's, and it has no `seo.title`, since its markdown copy is headed by `seo.title` and the MCP server's by `title`, and `pnpm check-mcp` needs them to be the same.
 - The folder has no `index.md`, since one would make the checklists into parts of a split page, and its pages carry no number, since they're named after their components.
 - `server/lib/checklists.test.ts` fails when a page isn't what the tables build, or a page is missing or left over, so run `pnpm test server/lib/checklists.test.ts -u` to write them again after a rule changes.
 

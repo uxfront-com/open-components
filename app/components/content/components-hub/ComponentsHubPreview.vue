@@ -18,6 +18,9 @@ defineProps<{
 // Three rows of options, in a Checkbox Group, a Radio Group or a list.
 const rows = [36, 60, 84];
 
+// The OTP Input's six cells: where each one starts.
+const cells = [36, 65, 94, 123, 152, 181];
+
 // The Tag Group's tags, in two rows: where each starts, how wide it is, and its row.
 const tags = [
 	{ x: 44, width: 64, y: 30 },
@@ -60,6 +63,23 @@ const tags = [
 			<rect class="text" x="62" y="48" width="112" height="5" rx="2.5" />
 			<rect class="text" x="62" y="60" width="72" height="5" rx="2.5" />
 			<path class="stroke" d="M176 92 L184 84 M180 92 L184 88" />
+		</g>
+
+		<!-- OTP Input: a focused row of cells, with half a code and a caret after it. -->
+		<g v-else-if="name === 'otp-input'">
+			<rect class="ring" x="32" y="42" width="176" height="36" rx="9" />
+			<rect v-for="x in cells" :key="x" class="paper" :x="x" y="46" width="23" height="28" rx="5" />
+			<rect
+				v-for="x in cells.slice(0, 3)"
+				:key="`digit-${x}`"
+				class="text"
+				:x="x + 8"
+				y="55"
+				width="7"
+				height="10"
+				rx="2"
+			/>
+			<rect class="accent" x="133.5" y="52" width="1.5" height="16" />
 		</g>
 
 		<!-- Checkbox: checked, with its label. -->
@@ -172,6 +192,16 @@ const tags = [
 			</g>
 		</g>
 
+		<!-- Toggle Group: three items in a row, with the first one on. -->
+		<g v-else-if="name === 'toggle-group'">
+			<rect class="accent" x="36" y="44" width="52" height="32" rx="8" />
+			<rect class="on-accent" x="48" y="57" width="28" height="6" rx="3" />
+			<rect class="paper" x="94" y="44" width="52" height="32" rx="8" />
+			<rect class="text" x="106" y="57" width="28" height="6" rx="3" />
+			<rect class="paper" x="152" y="44" width="52" height="32" rx="8" />
+			<rect class="text" x="164" y="57" width="28" height="6" rx="3" />
+		</g>
+
 		<!-- Dialog: a modal over a dimmed page, with its title, text and actions. -->
 		<g v-else-if="name === 'dialog'">
 			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
@@ -225,6 +255,25 @@ const tags = [
 			<rect class="line" x="68" y="86" width="104" height="1.5" />
 			<circle class="stroke" cx="80" cy="98" r="4" />
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
+		</g>
+
+		<!-- Command Palette: a text field over a dimmed page, and the first match highlighted under it. -->
+		<g v-else-if="name === 'command-palette'">
+			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
+			<rect class="line" x="20" y="32" width="200" height="5" rx="2.5" />
+			<rect class="line" x="20" y="68" width="150" height="5" rx="2.5" />
+			<rect class="line" x="20" y="104" width="180" height="5" rx="2.5" />
+			<rect class="backdrop" width="240" height="120" />
+			<rect class="paper" x="50" y="12" width="140" height="92" rx="8" />
+			<rect class="text" x="62" y="24" width="28" height="6" rx="3" />
+			<rect class="accent" x="93" y="19" width="1.5" height="16" />
+			<rect class="line" x="50" y="41" width="140" height="1.5" />
+			<rect class="tint-accent" x="56" y="48" width="128" height="18" rx="4" />
+			<rect class="accent" x="66" y="54.5" width="56" height="5" rx="2.5" />
+			<rect class="accent" x="160" y="54.5" width="14" height="5" rx="2.5" />
+			<rect class="text" x="66" y="73.5" width="44" height="5" rx="2.5" />
+			<rect class="line" x="160" y="73.5" width="14" height="5" rx="2.5" />
+			<rect class="text" x="66" y="88.5" width="64" height="5" rx="2.5" />
 		</g>
 
 		<!-- Link: an underlined link in a paragraph. -->
@@ -292,6 +341,16 @@ const tags = [
 			<rect class="line" x="162" y="42" width="28" height="6" rx="3" />
 			<rect class="paper" x="50" y="60" width="140" height="12" rx="6" />
 			<rect class="accent" x="50" y="60" width="84" height="12" rx="6" />
+		</g>
+
+		<!-- Slider: a label and a value, above a range with two thumbs. -->
+		<g v-else-if="name === 'slider'">
+			<rect class="text" x="50" y="36" width="42" height="6" rx="3" />
+			<rect class="line" x="150" y="36" width="40" height="6" rx="3" />
+			<rect class="paper" x="50" y="60" width="140" height="8" rx="4" />
+			<rect class="accent" x="82" y="60" width="70" height="8" rx="4" />
+			<circle class="accent" cx="82" cy="64" r="9" />
+			<circle class="accent" cx="152" cy="64" r="9" />
 		</g>
 
 		<!-- Alert: an icon, a heading, a message and an action, in the page between lines of text. -->

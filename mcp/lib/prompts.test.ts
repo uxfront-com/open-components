@@ -145,14 +145,14 @@ describe("buildText", () => {
 	// A planned component has no page to point at yet, so the prompt points at
 	// the whole standard, and at the Button's page for its structure.
 	it("follows the Button's structure for a planned component", () => {
-		const text = buildText(standard, component("slider"));
+		const text = buildText(standard, component("date-picker"));
 		expect(text).toContain(
-			"Build a Slider component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
+			"Build a Date Picker component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
 		);
 		expect(text).toContain(
-			"Work through the UI, UX, DX and AX of sliders, following the WAI-ARIA pattern for sliders if there is one",
+			"Work through the UI, UX, DX and AX of date pickers, following the WAI-ARIA pattern for date pickers if there is one",
 		);
-		expect(text).toContain("like slider/<rule>");
+		expect(text).toContain("like date-picker/<rule>");
 	});
 
 	// As it does for a shipped one, so the agent knows what it's building in.
@@ -166,11 +166,11 @@ describe("buildText", () => {
 	});
 
 	it("names the framework for a planned component", () => {
-		expect(buildText(standard, component("slider"), "svelte")).toContain(
-			"Build a Slider component for our Svelte 5 design system that meets",
+		expect(buildText(standard, component("date-picker"), "svelte")).toContain(
+			"Build a Date Picker component for our Svelte 5 design system that meets",
 		);
-		expect(buildText(standard, component("slider"), "vanilla")).toContain(
-			"Build a Slider for our design system in plain HTML, CSS and JavaScript that meets",
+		expect(buildText(standard, component("date-picker"), "vanilla")).toContain(
+			"Build a Date Picker for our design system in plain HTML, CSS and JavaScript that meets",
 		);
 	});
 });
@@ -232,6 +232,7 @@ describe("plural", () => {
 		["Switch", "switches"],
 		["Category", "categories"],
 		["Day", "days"],
+		["OTP Input", "OTP inputs"],
 	])("%s → %s", (title, expected) => {
 		expect(plural(title)).toBe(expected);
 	});

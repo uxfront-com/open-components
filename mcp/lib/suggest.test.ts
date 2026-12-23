@@ -52,14 +52,16 @@ describe("suggest", () => {
 		expect(suggest("button/focus", IDS).length).toBeLessThanOrEqual(3);
 	});
 
-	// list-rules takes up to 100 IDs of up to 100 characters, and a Worker gets
-	// 10 ms of CPU per request on the Free plan.
+	// list-rules passes at most 5 IDs, of up to 100 characters, to suggest in one
+	// request, and a Worker gets 10 ms of CPU for all of a request on the Free plan,
+	// so those 5 calls have to take less than that. An ID that names no component is
+	// held against every rule.
 	it("stays fast on long IDs that are nowhere near the rules", () => {
 		// The fastest of a few runs, so a busy CI runner or a cold start doesn't fail it.
 		const run = () => {
 			const start = performance.now();
-			for (let i = 0; i < 100; i++) {
-				suggest(`button/${"x".repeat(93)}`, IDS);
+			for (let i = 0; i < 5; i++) {
+				suggest("x".repeat(100), IDS);
 			}
 			return performance.now() - start;
 		};
