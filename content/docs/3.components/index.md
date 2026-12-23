@@ -155,6 +155,16 @@ The Dialog asks for someone's full attention, and holds focus until they're done
 - [DX](/docs/components/dialog/dx)
 - [AX](/docs/components/dialog/ax)
 :::
+:::components-hub-card{preview="drawer"}
+[Drawer](/docs/components/drawer)
+
+The Drawer slides in from an edge with a longer task, and gives the page back after.
+
+- [UI](/docs/components/drawer/ui)
+- [UX](/docs/components/drawer/ux)
+- [DX](/docs/components/drawer/dx)
+- [AX](/docs/components/drawer/ax)
+:::
 :::components-hub-card{preview="popover"}
 [Popover](/docs/components/popover)
 
