@@ -172,6 +172,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Dropdown Menu |
 | Field |
 | Input |
+| Link |
 | Popover |
 | Progress |
 | Radio Group |
