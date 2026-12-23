@@ -83,8 +83,9 @@ const items = computed(() => [
 // Safari doesn't focus a button when it's clicked.
 let asked: number | undefined;
 
-// It runs in the capture phase, so it's done before a router's own listener on the root, which may
-// change the page at once.
+// It runs before a router's own listener on the root, which may change the page at once. It waits for
+// the click to get here, though. In the capture phase, a press that reaches the last page would
+// disable Next first, and the Button would then stop the click before your listeners hear it.
 function onPress(event: MouseEvent) {
   const control = (event.target as Element).closest<HTMLElement>("a[data-page], button[data-page]");
   if (!control || control.getAttribute("aria-disabled") === "true") {
@@ -92,7 +93,7 @@ function onPress(event: MouseEvent) {
   }
   const isLink = control.tagName === "A";
   // These open the link somewhere else, like a new tab, so this page stays as it is.
-  if (isLink && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+  if (isLink && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
     return;
   }
   asked = Number(control.dataset.page);
@@ -119,7 +120,7 @@ watch(current, (next) => {
     :data-color="color"
     :data-variant="variant"
     :data-size="size"
-    @click.capture="onPress"
+    @click="onPress"
     @focusin="prepareAnnouncer"
     @pointerdown="prepareAnnouncer"
   >

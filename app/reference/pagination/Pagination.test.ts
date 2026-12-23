@@ -455,6 +455,11 @@ describe("Pagination", () => {
     expect(said()).toEqual(["Seite 2 von 3"]);
   });
 
+  it("pagination/translatable: fills in a placeholder everywhere it's used", () => {
+    render(Pagination, { props: { pages: 3, pageLabel: "Page {page} ({page} of {pages})" } });
+    expect(control("Page 2 (2 of 3)")).toBeInTheDocument();
+  });
+
   it("pagination/translatable: announces nothing with an empty changedLabel", async () => {
     const user = userEvent.setup();
     render(Pagination, { props: { pages: 3, changedLabel: "" } });
@@ -533,6 +538,20 @@ describe("Pagination", () => {
     expect(pagination.value?.$el).toBe(nav());
     await user.click(next());
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // A browser renders between two listeners of a real click, so changing the page any sooner would
+  // disable Next before the click that reaches the last page gets to it.
+  it("pagination/root-attributes: leaves the page alone until the click reaches the root", async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    render(Pagination, { props: { page: 2, pages: 3, "onUpdate:page": onUpdate } });
+    const updatesBefore: Array<number> = [];
+    next().addEventListener("click", () => updatesBefore.push(onUpdate.mock.calls.length));
+
+    await user.click(next());
+    expect(updatesBefore).toEqual([0]);
+    expect(onUpdate).toHaveBeenCalledExactlyOnceWith(3);
   });
 
   it("pagination/root-attributes: ignores a data-page that isn't one of its controls", async () => {

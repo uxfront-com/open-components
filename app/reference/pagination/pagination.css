@@ -179,9 +179,10 @@
     cursor: not-allowed;
   }
 
-  /* On touch screens, every item is at least 44 × 44px. */
+  /* On touch screens, every item is at least 44 × 44px. The ellipsis grows with the controls, or
+     Next would move whenever a page takes its place. */
   @media (any-pointer: coarse) {
-    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page] {
+    .pagination [data-slot="list"] > [data-slot="item"] > :is([data-kind][data-page], [data-slot="ellipsis"]) {
       min-width: max(2.75rem, var(--pagination--item--size));
       min-height: max(2.75rem, var(--pagination--item--size));
     }

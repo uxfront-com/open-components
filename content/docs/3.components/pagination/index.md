@@ -169,8 +169,9 @@ const items = computed(() => [
 // Safari doesn't focus a button when it's clicked.
 let asked: number | undefined;
 
-// It runs in the capture phase, so it's done before a router's own listener on the root, which may
-// change the page at once.
+// It runs before a router's own listener on the root, which may change the page at once. It waits for
+// the click to get here, though. In the capture phase, a press that reaches the last page would
+// disable Next first, and the Button would then stop the click before your listeners hear it.
 function onPress(event: MouseEvent) {
   const control = (event.target as Element).closest<HTMLElement>("a[data-page], button[data-page]");
   if (!control || control.getAttribute("aria-disabled") === "true") {
@@ -178,7 +179,7 @@ function onPress(event: MouseEvent) {
   }
   const isLink = control.tagName === "A";
   // These open the link somewhere else, like a new tab, so this page stays as it is.
-  if (isLink && (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+  if (isLink && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
     return;
   }
   asked = Number(control.dataset.page);
@@ -205,7 +206,7 @@ watch(current, (next) => {
     :data-color="color"
     :data-variant="variant"
     :data-size="size"
-    @click.capture="onPress"
+    @click="onPress"
     @focusin="prepareAnnouncer"
     @pointerdown="prepareAnnouncer"
   >
@@ -540,9 +541,10 @@ export function paginationRange(page: number, pages: number | undefined, sibling
     cursor: not-allowed;
   }
 
-  /* On touch screens, every item is at least 44 × 44px. */
+  /* On touch screens, every item is at least 44 × 44px. The ellipsis grows with the controls, or
+     Next would move whenever a page takes its place. */
   @media (any-pointer: coarse) {
-    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page] {
+    .pagination [data-slot="list"] > [data-slot="item"] > :is([data-kind][data-page], [data-slot="ellipsis"]) {
       min-width: max(2.75rem, var(--pagination--item--size));
       min-height: max(2.75rem, var(--pagination--item--size));
     }
@@ -1028,6 +1030,11 @@ describe("Pagination", () => {
     expect(said()).toEqual(["Seite 2 von 3"]);
   });
 
+  it("pagination/translatable: fills in a placeholder everywhere it's used", () => {
+    render(Pagination, { props: { pages: 3, pageLabel: "Page {page} ({page} of {pages})" } });
+    expect(control("Page 2 (2 of 3)")).toBeInTheDocument();
+  });
+
   it("pagination/translatable: announces nothing with an empty changedLabel", async () => {
     const user = userEvent.setup();
     render(Pagination, { props: { pages: 3, changedLabel: "" } });
@@ -1106,6 +1113,20 @@ describe("Pagination", () => {
     expect(pagination.value?.$el).toBe(nav());
     await user.click(next());
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // A browser renders between two listeners of a real click, so changing the page any sooner would
+  // disable Next before the click that reaches the last page gets to it.
+  it("pagination/root-attributes: leaves the page alone until the click reaches the root", async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    render(Pagination, { props: { page: 2, pages: 3, "onUpdate:page": onUpdate } });
+    const updatesBefore: Array<number> = [];
+    next().addEventListener("click", () => updatesBefore.push(onUpdate.mock.calls.length));
+
+    await user.click(next());
+    expect(updatesBefore).toEqual([0]);
+    expect(onUpdate).toHaveBeenCalledExactlyOnceWith(3);
   });
 
   it("pagination/root-attributes: ignores a data-page that isn't one of its controls", async () => {
