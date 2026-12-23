@@ -561,6 +561,20 @@ describe("Calendar", () => {
       expect([...months, ...values]).toEqual([]);
       expect(button("2026-12-09")).toHaveAttribute("aria-disabled", "true");
     });
+
+    it("disabled: the keys go to the days shown, and turn nothing", async () => {
+      const { months } = mount({ disabled: true });
+      expect(await keys("2026-12-16", "{ArrowRight}")).toBe("2026-12-17");
+      for (const [date, key] of [
+        ["2026-12-31", "{ArrowRight}"],
+        ["2026-12-01", "{ArrowLeft}"],
+        ["2026-12-16", "{PageDown}"],
+        ["2026-12-16", "{Shift>}{PageUp}{/Shift}"],
+      ] as const) {
+        expect(await keys(date, key)).toBe(date);
+        expect([titles(), months]).toEqual([["December 2026"], []]);
+      }
+    });
   });
 
   describe("unavailable days", () => {

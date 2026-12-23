@@ -33,11 +33,17 @@ How agents read, pick from and check a calendar, from a name on every day that s
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/calendar#reference-implementation). It does its part of every rule in the [checklist](/docs/components/calendar#checklist), apart from `calendar/heard-well`, which we haven't checked with a screen reader yet.
+The examples on these pages run on the Calendar from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can pick days and use the arrow keys as you read.
 
-The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Calendar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/calendar/ax#deterministic). An Astro component runs no script, so there the Calendar only shows dates.
+Inkline's Calendar has the standard's names for its props and its slots, and spells `aria-labelledby` as `ariaLabelledby`. It adds a `variant` for how a picked day looks, and the examples leave it at `solid`.
 
-::calendar-playground
+Our [reference implementation](/docs/components/calendar#reference-implementation) does its part of every rule in the [checklist](/docs/components/calendar#checklist), apart from `calendar/heard-well`. We haven't checked it with a screen reader yet, and Inkline hasn't checked its own.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Calendar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/calendar/ax#deterministic).
+
+An Astro component runs no script, so there the Calendar only shows dates. The playground shows React when you pick Astro. In the other examples, pressing a day, a button or a preset does nothing with Astro picked, since Inkline's Astro preview runs no client code.
+
+::inkline-example{example="calendar/CalendarPlayground" title="Calendar playground" controls :height="420"}
 ::
 
 | Aspect | Calendar |
@@ -77,7 +83,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation powers every example on this page. You can copy it into your design system and change how it looks. Keep how it behaves: dates as strings, one tab stop, a name on every day, and months that stay still as people pick.
+Here's our Vue 3 reference implementation. You can copy it into your design system and change how it looks. Keep how it behaves: dates as strings, one tab stop, a name on every day, and months that stay still as people pick.
 
 It's one component, its date helpers and a stylesheet. The helpers have no Vue in them and need only the browser's `Intl`, so they work in any framework. Copy the [Button](/docs/components/button#reference-implementation)'s `tokens.css` and `announce.ts` too, for its colors and its announcements.
 
@@ -463,6 +469,9 @@ async function onKeydown(date: string, event: KeyboardEvent) {
   event.preventDefault();
   const to = within(asked);
   if (!isShown(to)) {
+    if (disabled) {
+      return;
+    }
     // Only as far as it takes: a later day turns up in the last month shown.
     const start = monthStart(to, locale);
     month.value = to < first.value ? start : addMonths(start, 1 - months, locale);
@@ -1729,6 +1738,20 @@ describe("Calendar", () => {
       await userEvent.click(next());
       expect([...months, ...values]).toEqual([]);
       expect(button("2026-12-09")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("disabled: the keys go to the days shown, and turn nothing", async () => {
+      const { months } = mount({ disabled: true });
+      expect(await keys("2026-12-16", "{ArrowRight}")).toBe("2026-12-17");
+      for (const [date, key] of [
+        ["2026-12-31", "{ArrowRight}"],
+        ["2026-12-01", "{ArrowLeft}"],
+        ["2026-12-16", "{PageDown}"],
+        ["2026-12-16", "{Shift>}{PageUp}{/Shift}"],
+      ] as const) {
+        expect(await keys(date, key)).toBe(date);
+        expect([titles(), months]).toEqual([["December 2026"], []]);
+      }
     });
   });
 
