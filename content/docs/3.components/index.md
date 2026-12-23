@@ -138,6 +138,16 @@ The Tag Group shows a set of tags, like an issue's labels or a search's filters,
 - [DX](/docs/components/tag-group/dx)
 - [AX](/docs/components/tag-group/ax)
 :::
+:::components-hub-card{preview="toggle-group"}
+[Toggle Group](/docs/components/toggle-group)
+
+The Toggle Group puts a few short choices side by side that act at once, like Bold and Italic, or a list and a map.
+
+- [UI](/docs/components/toggle-group/ui)
+- [UX](/docs/components/toggle-group/ux)
+- [DX](/docs/components/toggle-group/dx)
+- [AX](/docs/components/toggle-group/ax)
+:::
 ::
 
 ## Overlays

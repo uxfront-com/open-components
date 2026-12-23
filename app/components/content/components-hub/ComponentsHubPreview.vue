@@ -153,6 +153,16 @@ const tags = [
 			</g>
 		</g>
 
+		<!-- Toggle Group: three items in a row, with the first one on. -->
+		<g v-else-if="name === 'toggle-group'">
+			<rect class="accent" x="36" y="44" width="52" height="32" rx="8" />
+			<rect class="on-accent" x="48" y="57" width="28" height="6" rx="3" />
+			<rect class="paper" x="94" y="44" width="52" height="32" rx="8" />
+			<rect class="text" x="106" y="57" width="28" height="6" rx="3" />
+			<rect class="paper" x="152" y="44" width="52" height="32" rx="8" />
+			<rect class="text" x="164" y="57" width="28" height="6" rx="3" />
+		</g>
+
 		<!-- Dialog: a modal over a dimmed page, with its title, text and actions. -->
 		<g v-else-if="name === 'dialog'">
 			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
