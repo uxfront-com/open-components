@@ -33,13 +33,17 @@ How agents read, build and check a badge, from its accessibility tree to its con
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/badge#reference-implementation). It does its part of every rule in the [checklist](/docs/components/badge#checklist).
+The examples on this page run on the Badge from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Badge with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/badge/ax#deterministic).
 
+Inkline's Badge has the same props and slots as the code here. Its default size is `sm`, and ours is `md`, so an example with no `size` in its code shows an `sm`.
+
+The playground offers two more colors, Inkline's `light` and `dark`. They look the same in both color modes. That's why nobody can read a `light` `outline` badge on a light page, or a `dark` one on a dark page.
+
 A badge marks a status or a count, and nobody acts on it. That's where it ends and the [Tag](/docs/components/tag) begins: a tag says what something is about, and people can remove it or follow it.
 
-::badge-playground
+::inkline-example{example="badge/BadgePlayground" title="Badge playground" controls :height="420"}
 ::
 
 | Aspect   | Badge                                                                                              |
