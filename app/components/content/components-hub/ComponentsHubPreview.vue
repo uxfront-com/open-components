@@ -424,6 +424,14 @@ const tags = [
 			<rect class="line" x="36" y="101" width="152" height="5" rx="2.5" />
 		</g>
 
+		<!-- Skeleton: a circle beside two lines of text, above a block. -->
+		<g v-else-if="name === 'skeleton'">
+			<circle class="line" cx="66" cy="36" r="14" />
+			<rect class="line" x="90" y="26" width="100" height="7" rx="3.5" />
+			<rect class="line" x="90" y="40" width="60" height="7" rx="3.5" />
+			<rect class="line" x="52" y="62" width="138" height="38" rx="6" />
+		</g>
+
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
 		<g v-else-if="name === 'toast'">
 			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />
