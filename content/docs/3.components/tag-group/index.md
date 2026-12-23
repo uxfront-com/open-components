@@ -42,7 +42,7 @@ Inkline's Tag Group takes three props in another form than the code here. `remov
 
 A tag group is a named list of [Tags](/docs/components/tag). It only owns what sits between them: the list that names and counts them, the space between them, where focus goes when one is removed, what screen readers hear about it and what shows once none are left. Each tag is the shipped Tag, unchanged, so its look, its link and its remove button work exactly as the Tag page says.
 
-Nobody selects a tag in a group. A filter that turns on and off is a [toggle button](/docs/components/button/ux#toggle-buttons), and picking from a set is a [Checkbox Group](/docs/components/checkbox-group).
+Nobody selects a tag in a group. Filters that turn on and off are a [Toggle Group](/docs/components/toggle-group), or a [toggle button](/docs/components/button/ux#toggle-buttons) when there's only one. Picking from a set in a form is a [Checkbox Group](/docs/components/checkbox-group).
 
 ::inkline-example{example="tag-group/TagGroupPlayground" title="Tag Group playground" controls :height="420"}
 ::
