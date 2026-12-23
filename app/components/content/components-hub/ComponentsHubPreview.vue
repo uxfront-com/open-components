@@ -320,6 +320,25 @@ const tags = [
 			<rect class="line" x="80" y="81" width="80" height="5" rx="2.5" />
 			<rect class="line" x="80" y="92" width="64" height="5" rx="2.5" />
 		</g>
+
+		<!-- Table: headers with a sort arrow, and three rows, one of them selected. -->
+		<g v-else-if="name === 'table'">
+			<rect class="paper" x="36" y="14" width="168" height="92" rx="8" />
+			<rect class="tint" x="37" y="60" width="166" height="22" />
+			<rect class="line" x="36" y="36" width="168" height="1.5" />
+			<rect class="text" x="66" y="22" width="32" height="6" rx="3" />
+			<path class="stroke-accent" d="M104 27 107.5 23.5 111 27" />
+			<rect class="text" x="152" y="22" width="40" height="6" rx="3" />
+			<rect class="paper" x="46" y="43" width="11" height="11" rx="3" />
+			<rect class="line" x="66" y="46" width="52" height="5" rx="2.5" />
+			<rect class="line" x="168" y="46" width="24" height="5" rx="2.5" />
+			<rect class="accent" x="46" y="65.5" width="11" height="11" rx="3" />
+			<rect class="text" x="66" y="68.5" width="40" height="5" rx="2.5" />
+			<rect class="text" x="160" y="68.5" width="32" height="5" rx="2.5" />
+			<rect class="paper" x="46" y="88" width="11" height="11" rx="3" />
+			<rect class="line" x="66" y="91" width="46" height="5" rx="2.5" />
+			<rect class="line" x="172" y="91" width="20" height="5" rx="2.5" />
+		</g>
 	</svg>
 </template>
 
