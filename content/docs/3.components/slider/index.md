@@ -33,13 +33,19 @@ How agents read, set, build and check a slider, from its accessibility tree to i
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/slider#reference-implementation). It does its part of every rule in the [checklist](/docs/components/slider#checklist).
+The examples on these pages run on the Slider from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can drag the thumbs, press the tracks and use the arrow keys as you read.
+
+Inkline's Slider has the standard's names for its props and its event, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`.
+
+Our [reference implementation](/docs/components/slider#reference-implementation) does its part of every rule in the [checklist](/docs/components/slider#checklist).
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Slider with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/slider/ax#deterministic), and [a short script](/docs/components/slider/dx) moves the drawn parts.
 
+The playground shows React when you pick Astro. In the other examples, the drawn thumb and the text beside it don't follow the value with Astro picked, since Inkline's Astro preview runs no client code. [Developer Experience](/docs/components/slider/dx) shows how to load a Slider that does.
+
 A slider is for a value that can be rough. When people need an exact one, use an [Input](/docs/components/input), or [both together](/docs/components/slider/ux#pair-it-with-an-input).
 
-::slider-playground
+::inkline-example{example="slider/SliderPlayground" title="Slider playground" controls :height="420"}
 ::
 
 | Aspect      | Slider                                                                                          |
