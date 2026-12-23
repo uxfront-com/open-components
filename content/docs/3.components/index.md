@@ -128,6 +128,16 @@ The Combobox filters a list of suggestions as people type, like when they pick a
 - [DX](/docs/components/combobox/dx)
 - [AX](/docs/components/combobox/ax)
 :::
+:::components-hub-card{preview="calendar"}
+[Calendar](/docs/components/calendar)
+
+The Calendar lets people pick a date or a range from a month on the page, in their own language.
+
+- [UI](/docs/components/calendar/ui)
+- [UX](/docs/components/calendar/ux)
+- [DX](/docs/components/calendar/dx)
+- [AX](/docs/components/calendar/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
