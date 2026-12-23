@@ -1,7 +1,7 @@
 ---
 title: The Badge
 description: A new component page, on a badge that marks a status or a count, and that says the same thing to people who can't see its color or its place.
-date: 2026-12-22T16:35:00Z
+date: 2026-12-22T16:32:00Z
 category: Components
 link:
   label: Read the Badge page
