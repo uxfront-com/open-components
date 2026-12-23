@@ -37,7 +37,7 @@ The examples on this page run on the Toast from [Inkline](https://inkline.io), i
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toast with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toast/ax#deterministic).
 
-The Toast settles the message types and the live region rules that the Alert on our [Roadmap](/docs/getting-started/roadmap) will share. It keeps the [Dialog](/docs/components/dialog)'s rules for what stays reachable while a modal is open.
+The Toast settles the message types and the live region rules that the [Alert](/docs/components/alert) shares. It keeps the [Dialog](/docs/components/dialog)'s rules for what stays reachable while a modal is open.
 
 ::inkline-example{example="toast/ToastPlayground" title="Toast playground" controls :height="420"}
 ::
@@ -558,7 +558,7 @@ import { shallowReactive } from "vue";
 
 /**
  * What a message is about. `info` is the default, and the rest are said out loud as well as
- * drawn, so they never rest on color alone. The Alert will share them.
+ * drawn, so they never rest on color alone. The Alert shares them.
  */
 export type ToastType = "info" | "success" | "warning" | "error";
 
