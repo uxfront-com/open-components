@@ -27,7 +27,9 @@ const invalid = computed(() => load.value > LIMIT);
 				:aria-invalid="invalid ? 'true' : undefined"
 				:aria-describedby="invalid ? `${id}-error` : undefined"
 			/>
-			<p v-if="invalid" :id="`${id}-error`" class="text-error">Pick {{ LIMIT }}% or less</p>
+			<p v-if="invalid" :id="`${id}-error`" class="text-(--color--error-text)">
+				Pick {{ LIMIT }}% or less
+			</p>
 		</div>
 		<template v-if="$slots.default" #code><slot /></template>
 	</SliderExample>
