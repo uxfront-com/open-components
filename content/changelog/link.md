@@ -1,7 +1,7 @@
 ---
 title: The Link
 description: A new component page, on a link that people can tell from the text around it, that says where it goes and that works with any router.
-date: 2026-12-22T16:30:00Z
+date: 2026-12-22T16:35:00Z
 category: Components
 link:
   label: Read the Link page
