@@ -331,6 +331,15 @@ const tags = [
 			<rect class="line" x="52" y="80" width="92" height="5" rx="2.5" />
 		</g>
 
+		<!-- Breadcrumb: two steps and the current page, with a chevron before all but the first. -->
+		<g v-else-if="name === 'breadcrumb'">
+			<rect class="accent" x="36" y="57" width="36" height="6" rx="3" />
+			<path class="stroke" d="M82 55l5 5l-5 5" />
+			<rect class="accent" x="97" y="57" width="44" height="6" rx="3" />
+			<path class="stroke" d="M151 55l5 5l-5 5" />
+			<rect class="text" x="166" y="56" width="38" height="8" rx="4" />
+		</g>
+
 		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
 		<g v-else-if="name === 'tabs'">
 			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
