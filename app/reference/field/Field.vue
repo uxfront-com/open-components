@@ -156,10 +156,11 @@ export default defineComponent({
         ...(props.size && typeof control.type !== "string" && { size: props.size }),
       });
 
-      // A Checkbox and a Checkbox Group name themselves, so they get no label.
+      // A Checkbox and a Checkbox Group name themselves, so they get no label. Its own ID lets
+      // a price range, a group of two inputs, take it as its name with aria-labelledby.
       const label =
         props.label && (kind === "text" || kind === "switch")
-          ? h("label", { "data-slot": "label", for: id }, props.label)
+          ? h("label", { "data-slot": "label", id: id && `${id}-label`, for: id }, props.label)
           : null;
       const hint = props.hint ? h("p", { "data-slot": "hint", id: hintId }, props.hint) : null;
       // Rendered only while there's an error, so screen readers never read an empty one.
