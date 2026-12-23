@@ -196,6 +196,16 @@ export function layerRows(file: string, source: string): ChecklistLayer | undefi
 	return layer && rows.length ? { name: layer.name, rows } : undefined;
 }
 
+/** The longest title search results show whole, less the " - Open Components" the site adds. */
+const TITLE_LENGTH = 42;
+
+/** "Accessible Button Checklist (WCAG)", less "(WCAG)" for a name too long to fit it. */
+function pageTitle(component: string): string {
+	const title = `Accessible ${component} Checklist`;
+	const withStandard = `${title} (WCAG)`;
+	return withStandard.length <= TITLE_LENGTH ? withStandard : title;
+}
+
 /**
  * A component's accessibility checklist page, from its title, like "Checkbox Group",
  * the path of its Overview, like /docs/components/checkbox-group, and its layers'
@@ -224,7 +234,7 @@ export function checklistPage(
 	];
 	return [
 		"---",
-		`title: Accessible ${title} Checklist (WCAG)`,
+		`title: ${pageTitle(title)}`,
 		`description: Every ${title} rule that WCAG 2.2, WAI-ARIA or the APG backs, in one checklist, with the success criteria behind each rule and their level.`,
 		"navigation:",
 		`  title: ${title}`,

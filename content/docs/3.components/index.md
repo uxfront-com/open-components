@@ -138,6 +138,16 @@ The Tag Group shows a set of tags, like an issue's labels or a search's filters,
 - [DX](/docs/components/tag-group/dx)
 - [AX](/docs/components/tag-group/ax)
 :::
+:::components-hub-card{preview="toggle-group"}
+[Toggle Group](/docs/components/toggle-group)
+
+The Toggle Group puts a few short choices side by side that act at once, like Bold and Italic, or a list and a map.
+
+- [UI](/docs/components/toggle-group/ui)
+- [UX](/docs/components/toggle-group/ux)
+- [DX](/docs/components/toggle-group/dx)
+- [AX](/docs/components/toggle-group/ax)
+:::
 ::
 
 ## Overlays
@@ -184,6 +194,16 @@ The Dropdown Menu tucks a list of actions behind a single button, like "More act
 - [UX](/docs/components/dropdown-menu/ux)
 - [DX](/docs/components/dropdown-menu/dx)
 - [AX](/docs/components/dropdown-menu/ax)
+:::
+:::components-hub-card{preview="command-palette"}
+[Command Palette](/docs/components/command-palette)
+
+The Command Palette finds and runs any command in an app, as people type its name.
+
+- [UI](/docs/components/command-palette/ui)
+- [UX](/docs/components/command-palette/ux)
+- [DX](/docs/components/command-palette/dx)
+- [AX](/docs/components/command-palette/ax)
 :::
 :::components-hub-card{preview="toast"}
 [Toast](/docs/components/toast)
@@ -280,6 +300,16 @@ The Progress shows how far along a task is, or that it's still going when nobody
 - [UX](/docs/components/progress/ux)
 - [DX](/docs/components/progress/dx)
 - [AX](/docs/components/progress/ax)
+:::
+:::components-hub-card{preview="slider"}
+[Slider](/docs/components/slider)
+
+The Slider lets people pick a value or a range that can be rough, with a press, a drag or the keyboard.
+
+- [UI](/docs/components/slider/ui)
+- [UX](/docs/components/slider/ux)
+- [DX](/docs/components/slider/dx)
+- [AX](/docs/components/slider/ax)
 :::
 :::components-hub-card{preview="alert"}
 [Alert](/docs/components/alert)

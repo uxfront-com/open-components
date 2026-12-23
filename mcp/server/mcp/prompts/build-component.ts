@@ -20,7 +20,7 @@ export default defineMcpPrompt({
 			z
 				.string()
 				.max(100)
-				.describe("The component, like button, or one on the Roadmap, like slider."),
+				.describe("The component, like button, or one on the Roadmap, like date-picker."),
 			(value = "") =>
 				names.buildable.filter((name) =>
 					name.startsWith(
