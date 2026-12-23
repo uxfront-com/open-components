@@ -214,6 +214,14 @@ const tags = [
 			<path class="arc" d="M120 38 A22 22 0 0 1 142 60" />
 		</g>
 
+		<!-- Progress: a label and a count, above a track that's partly filled. -->
+		<g v-else-if="name === 'progress'">
+			<rect class="text" x="50" y="42" width="56" height="6" rx="3" />
+			<rect class="line" x="162" y="42" width="28" height="6" rx="3" />
+			<rect class="paper" x="50" y="60" width="140" height="12" rx="6" />
+			<rect class="accent" x="50" y="60" width="84" height="12" rx="6" />
+		</g>
+
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
 		<g v-else-if="name === 'toast'">
 			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />
