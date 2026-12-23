@@ -172,10 +172,12 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Combobox |
 | Command Palette |
 | Dialog |
+| Drawer |
 | Dropdown Menu |
 | Field |
 | Input |
 | Link |
+| OTP Input |
 | Popover |
 | Progress |
 | Radio Group |
@@ -193,6 +195,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Toaster |
 | Toggle Group |
 | Tooltip |
+| Tree View |
 | Escape |
 | Claude Code |
 | Codex |

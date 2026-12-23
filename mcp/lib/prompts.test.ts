@@ -232,6 +232,7 @@ describe("plural", () => {
 		["Switch", "switches"],
 		["Category", "categories"],
 		["Day", "days"],
+		["OTP Input", "OTP inputs"],
 	])("%s → %s", (title, expected) => {
 		expect(plural(title)).toBe(expected);
 	});

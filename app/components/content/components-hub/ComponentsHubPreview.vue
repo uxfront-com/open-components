@@ -18,6 +18,9 @@ defineProps<{
 // Three rows of options, in a Checkbox Group, a Radio Group or a list.
 const rows = [36, 60, 84];
 
+// The OTP Input's six cells: where each one starts.
+const cells = [36, 65, 94, 123, 152, 181];
+
 // The Tag Group's tags, in two rows: where each starts, how wide it is, and its row.
 const tags = [
 	{ x: 44, width: 64, y: 30 },
@@ -60,6 +63,23 @@ const tags = [
 			<rect class="text" x="62" y="48" width="112" height="5" rx="2.5" />
 			<rect class="text" x="62" y="60" width="72" height="5" rx="2.5" />
 			<path class="stroke" d="M176 92 L184 84 M180 92 L184 88" />
+		</g>
+
+		<!-- OTP Input: a focused row of cells, with half a code and a caret after it. -->
+		<g v-else-if="name === 'otp-input'">
+			<rect class="ring" x="32" y="42" width="176" height="36" rx="9" />
+			<rect v-for="x in cells" :key="x" class="paper" :x="x" y="46" width="23" height="28" rx="5" />
+			<rect
+				v-for="x in cells.slice(0, 3)"
+				:key="`digit-${x}`"
+				class="text"
+				:x="x + 8"
+				y="55"
+				width="7"
+				height="10"
+				rx="2"
+			/>
+			<rect class="accent" x="133.5" y="52" width="1.5" height="16" />
 		</g>
 
 		<!-- Checkbox: checked, with its label. -->
@@ -180,6 +200,24 @@ const tags = [
 			<rect class="accent" x="136" y="76" width="34" height="14" rx="4" />
 		</g>
 
+		<!-- Drawer: a panel on the end edge, at full height, with the page dimmed behind it. -->
+		<g v-else-if="name === 'drawer'">
+			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
+			<rect class="line" x="20" y="32" width="200" height="5" rx="2.5" />
+			<rect class="line" x="20" y="44" width="180" height="5" rx="2.5" />
+			<rect class="line" x="20" y="56" width="196" height="5" rx="2.5" />
+			<rect class="line" x="20" y="68" width="150" height="5" rx="2.5" />
+			<rect class="backdrop" width="240" height="120" />
+			<rect class="paper" x="136" y="-1" width="105" height="122" />
+			<rect class="text" x="148" y="14" width="48" height="7" rx="3.5" />
+			<path class="stroke" d="M218 14 l7 7 m0 -7 l-7 7" />
+			<rect class="line" x="148" y="34" width="76" height="5" rx="2.5" />
+			<rect class="line" x="148" y="46" width="60" height="5" rx="2.5" />
+			<rect class="line" x="148" y="58" width="70" height="5" rx="2.5" />
+			<rect class="paper" x="148" y="94" width="34" height="14" rx="4" />
+			<rect class="accent" x="190" y="94" width="34" height="14" rx="4" />
+		</g>
+
 		<!-- Popover: a panel open above the button that opened it, pointing at it. -->
 		<g v-else-if="name === 'popover'">
 			<rect class="paper" x="52" y="14" width="136" height="48" rx="8" />
@@ -272,6 +310,20 @@ const tags = [
 			<rect class="line" x="52" y="85" width="136" height="1.5" />
 			<rect class="text" x="64" y="94" width="52" height="6" rx="3" />
 			<path class="stroke" d="M167 94.5 l5 5 l5 -5" />
+		</g>
+
+		<!-- Tree View: an open branch with its items, one of them selected, and a closed branch. -->
+		<g v-else-if="name === 'tree-view'">
+			<rect class="paper" x="52" y="12" width="136" height="96" rx="8" />
+			<path class="stroke" d="M65 26.5 l4 4 l4 -4" />
+			<rect class="text" x="80" y="25" width="56" height="6" rx="3" />
+			<rect class="line" x="68.5" y="38" width="1" height="42" />
+			<rect class="line" x="94" y="43" width="64" height="5" rx="2.5" />
+			<rect class="tint" x="76" y="55" width="104" height="17" rx="3" />
+			<rect class="accent" x="76" y="55" width="3" height="17" rx="1.5" />
+			<rect class="text" x="94" y="60.5" width="48" height="6" rx="3" />
+			<path class="stroke" d="M67 85 l4 4 l-4 4" />
+			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
 		</g>
 
 		<!-- Spinner: a track, and the arc that turns around it. -->

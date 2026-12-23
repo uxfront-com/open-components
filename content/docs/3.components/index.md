@@ -58,6 +58,16 @@ The Textarea takes longer text, like a comment or a message.
 - [DX](/docs/components/textarea/dx)
 - [AX](/docs/components/textarea/ax)
 :::
+:::components-hub-card{preview="otp-input"}
+[OTP Input](/docs/components/otp-input)
+
+The OTP Input takes a one-time code, like the 6 digits in a text message.
+
+- [UI](/docs/components/otp-input/ui)
+- [UX](/docs/components/otp-input/ux)
+- [DX](/docs/components/otp-input/dx)
+- [AX](/docs/components/otp-input/ax)
+:::
 :::components-hub-card{preview="checkbox"}
 [Checkbox](/docs/components/checkbox)
 
@@ -165,6 +175,16 @@ The Dialog asks for someone's full attention, and holds focus until they're done
 - [DX](/docs/components/dialog/dx)
 - [AX](/docs/components/dialog/ax)
 :::
+:::components-hub-card{preview="drawer"}
+[Drawer](/docs/components/drawer)
+
+The Drawer slides in from an edge with a longer task, and gives the page back after.
+
+- [UI](/docs/components/drawer/ui)
+- [UX](/docs/components/drawer/ux)
+- [DX](/docs/components/drawer/dx)
+- [AX](/docs/components/drawer/ax)
+:::
 :::components-hub-card{preview="popover"}
 [Popover](/docs/components/popover)
 
@@ -253,6 +273,17 @@ The Accordion opens and closes the sections of a page, like the questions in an 
 - [UX](/docs/components/accordion/ux)
 - [DX](/docs/components/accordion/dx)
 - [AX](/docs/components/accordion/ax)
+:::
+
+:::components-hub-card{preview="tree-view"}
+[Tree View](/docs/components/tree-view)
+
+The Tree View lets people browse nested items and pick from them, like the folders in a file explorer.
+
+- [UI](/docs/components/tree-view/ui)
+- [UX](/docs/components/tree-view/ux)
+- [DX](/docs/components/tree-view/dx)
+- [AX](/docs/components/tree-view/ax)
 :::
 ::
 
