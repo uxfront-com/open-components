@@ -133,7 +133,7 @@ const tags = [
 			<path class="stroke" d="M80 19 l-4 4 l4 4" />
 			<rect class="text" x="98" y="20" width="44" height="6" rx="3" />
 			<path class="stroke" d="M160 19 l4 4 l-4 4" />
-			<rect class="tint-accent" x="90" y="69" width="46" height="14" rx="4" />
+			<rect class="tint-accent" x="88" y="69" width="46" height="14" rx="4" />
 			<g v-for="(y, week) in [40, 58, 76, 94]" :key="y">
 				<circle
 					v-for="(x, day) in [79, 95, 111, 127, 143, 159]"
