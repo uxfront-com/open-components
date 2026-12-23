@@ -1,6 +1,6 @@
 ---
 name: build-component
-description: Builds a UI component that meets the Open Components standard, in the user's framework, from its contract, its reference implementation and its tests, or, for one the standard only plans, following the Button's structure. Use when building, porting or rewriting a UI component, like a button, input, spinner, dialog or slider, for a design system or component library, or when the user asks for one that meets Open Components.
+description: Builds a UI component that meets the Open Components standard, in the user's framework, from its contract, its reference implementation and its tests, or, for one the standard only plans, following the Button's structure. Use when building, porting or rewriting a UI component, like a button, input, spinner, dialog or date picker, for a design system or component library, or when the user asks for one that meets Open Components.
 license: CC-BY-4.0
 compatibility: Reads the standard from the open-components MCP server this plugin connects, or from opencomponents.dev, so it needs network access.
 ---
@@ -39,7 +39,7 @@ Planned components have no page or contract yet, so follow the Button page's str
 4. `get-reference-implementation {"component": "button"}` shows how a component and its tests meet those rules.
 5. `get-page {"path": "button", "sections": ["Developer Experience (DX)"], "framework": "<framework>"}` shows how the Button's API looks in the user's framework, which every component's follows.
 
-Then work through the component's UI, UX, DX and AX, following the WAI-ARIA pattern for it if there is one. Write a checklist with a stable ID for every rule, like `slider/<rule>`, and a test for each one.
+Then work through the component's UI, UX, DX and AX, following the WAI-ARIA pattern for it if there is one. Write a checklist with a stable ID for every rule, like `date-picker/<rule>`, and a test for each one.
 
 ## Report back
 

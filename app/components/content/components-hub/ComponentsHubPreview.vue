@@ -304,6 +304,16 @@ const tags = [
 			<rect class="accent" x="50" y="60" width="84" height="12" rx="6" />
 		</g>
 
+		<!-- Slider: a label and a value, above a range with two thumbs. -->
+		<g v-else-if="name === 'slider'">
+			<rect class="text" x="50" y="36" width="42" height="6" rx="3" />
+			<rect class="line" x="150" y="36" width="40" height="6" rx="3" />
+			<rect class="paper" x="50" y="60" width="140" height="8" rx="4" />
+			<rect class="accent" x="82" y="60" width="70" height="8" rx="4" />
+			<circle class="accent" cx="82" cy="64" r="9" />
+			<circle class="accent" cx="152" cy="64" r="9" />
+		</g>
+
 		<!-- Alert: an icon, a heading, a message and an action, in the page between lines of text. -->
 		<g v-else-if="name === 'alert'">
 			<rect class="line" x="36" y="14" width="120" height="5" rx="2.5" />
