@@ -33,11 +33,11 @@ How agents read, open and check tabs, from their accessibility tree and a link t
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/tabs#reference-implementation). It does its part of every rule in the [checklist](/docs/components/tabs#checklist), apart from `tabs/heard-as-tabs`, which we haven't checked with a screen reader yet.
+The examples on this page run on the Tabs from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. With Astro picked, the playground shows React. The other examples have no arrow keys there, and a press shows a panel beside the open one, since Inkline's Astro preview runs no client code.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Tabs with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/tabs/ax#deterministic).
 
-::tabs-playground
+::inkline-example{example="tabs/TabsPlayground" title="Tabs playground" controls :height="420"}
 ::
 
 | Aspect | Tabs |
@@ -75,7 +75,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation powers every example on this page. You can copy it into your design system and change how it looks. Keep how it behaves: a link for every tab, one tab stop, `hidden` on the wrapper and never on the panel, and panels that stay in the page.
+Our Vue 3 reference implementation does its part of every rule in the [checklist](/docs/components/tabs#checklist), apart from `tabs/heard-as-tabs`, which we haven't checked with a screen reader yet. You can copy it into your design system and change how it looks. Keep how it behaves: a link for every tab, one tab stop, `hidden` on the wrapper and never on the panel, and panels that stay in the page.
 
 It's one component and a stylesheet. Copy the [Button](/docs/components/button#reference-implementation)'s `tokens.css` into your theme too, for its colors.
 
