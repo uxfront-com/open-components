@@ -1,7 +1,7 @@
 ---
 title: Tabs examples run on Inkline
 description: The Tabs page's examples and anatomy now show Inkline's Tabs, a real component built to follow this standard, in the framework you pick.
-date: 2026-12-23T07:30:00Z
+date: 2026-12-23T07:40:00Z
 category: Components
 link:
   label: Read the Tabs page
