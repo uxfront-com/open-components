@@ -123,7 +123,8 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
   </div>
 </template>
 
-<!-- Not scoped, since the controls it joins belong to the page. Every rule starts at .field-group. -->
+<!-- Not scoped, since the controls it joins belong to the page. Every rule starts at .field-group,
+     but the three that note the direction. -->
 <style>
 /* The same layer order as Tailwind CSS. The group's styles go in `components`,
    so they win over the resets in `base`, and give way to utilities and to any
@@ -138,6 +139,19 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
    doesn't, and neither does a panel (a popover, a menu, a tooltip or a dialog), or a wrapper
    with nothing else in it. */
 @layer components {
+  /* 1 where the direction is right to left, for everything inside. It's read from the attribute,
+     since some builds turn :dir(rtl) into a list of languages. dir="auto" has nothing else to
+     read, so keep :dir() in your build if you use it. */
+  :where([dir="ltr"]) {
+    --field-group--dir: 0;
+  }
+  :where([dir="rtl"], [dir="auto"]:dir(rtl)) {
+    --field-group--dir: 1;
+  }
+  :where([dir="auto"]:dir(ltr)) {
+    --field-group--dir: 0;
+  }
+
   .field-group {
     /* Around the focus ring, so it shows on a neighbor of its own color. It's the color
        behind the group, so set it when the group sits on a card of another color. */
@@ -154,8 +168,8 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     --field-group--select--min-width: 6rem;
     /* 1 in a row and 0 in a column, so each rule below is written once for both. */
     --field-group--row: 1;
-    /* 1 where the group itself runs right to left. */
-    --field-group--rtl: 0;
+    /* 1 where the group runs right to left. Its children read it next to their own direction. */
+    --field-group--rtl: var(--field-group--dir, 0);
 
     display: inline-flex;
     /* Never wraps: CSS can't tell which control starts a new line, so its corners would be wrong. */
@@ -166,9 +180,6 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     max-width: 100%;
     vertical-align: middle;
     color: var(--color--neutral-text);
-  }
-  .field-group:dir(rtl) {
-    --field-group--rtl: 1;
   }
   .field-group:is([data-orientation="vertical"], [data-orientation="responsive"]) {
     --field-group--row: 0;
@@ -240,11 +251,9 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
      1 where an element's start is on the side of the group's end. */
   .field-group > *,
   .field-group :is(.input, .textarea > [data-slot="control"], .select, .combobox, .button) {
-    --field-group--flip: var(--field-group--rtl);
-  }
-  .field-group > :dir(rtl),
-  .field-group :is(.input, .textarea > [data-slot="control"], .select, .combobox, .button):dir(rtl) {
-    --field-group--flip: calc(1 - var(--field-group--rtl));
+    --field-group--flip: calc(
+      var(--field-group--dir, 0) * (1 - var(--field-group--rtl)) + (1 - var(--field-group--dir, 0)) * var(--field-group--rtl)
+    );
   }
 
   /* Each one overlaps the one before by 1px, so every control keeps its four borders, and
