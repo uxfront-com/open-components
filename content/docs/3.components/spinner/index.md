@@ -175,3 +175,4 @@ describe("Spinner", () => {
 - [Nielsen Norman Group: Progress Indicators Make a Slow System Less Insufferable](https://www.nngroup.com/articles/progress-indicators/)
 - [Primer: Spinner](https://primer.style/product/components/spinner/), for leaving the announcement to visible text and the delay before it appears
 - [Primer: Loading](https://primer.style/product/ui-patterns/loading/), for spinners, skeletons and `aria-busy`
+- [Gerard K. Cohen: aria-busy is not your friend](https://www.gerardkcohen.me/writing/2025/aria-busy-not-your-friend.html), for what `aria-busy` does to a live region

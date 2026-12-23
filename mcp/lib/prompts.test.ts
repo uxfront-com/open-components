@@ -145,14 +145,14 @@ describe("buildText", () => {
 	// A planned component has no page to point at yet, so the prompt points at
 	// the whole standard, and at the Button's page for its structure.
 	it("follows the Button's structure for a planned component", () => {
-		const text = buildText(standard, component("tabs"));
+		const text = buildText(standard, component("slider"));
 		expect(text).toContain(
-			"Build a Tabs component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
+			"Build a Slider component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
 		);
 		expect(text).toContain(
-			"Work through the UI, UX, DX and AX of tabs, following the WAI-ARIA pattern for tabs if there is one",
+			"Work through the UI, UX, DX and AX of sliders, following the WAI-ARIA pattern for sliders if there is one",
 		);
-		expect(text).toContain("like tabs/<rule>");
+		expect(text).toContain("like slider/<rule>");
 	});
 
 	// As it does for a shipped one, so the agent knows what it's building in.
@@ -166,11 +166,11 @@ describe("buildText", () => {
 	});
 
 	it("names the framework for a planned component", () => {
-		expect(buildText(standard, component("tabs"), "svelte")).toContain(
-			"Build a Tabs component for our Svelte 5 design system that meets",
+		expect(buildText(standard, component("slider"), "svelte")).toContain(
+			"Build a Slider component for our Svelte 5 design system that meets",
 		);
-		expect(buildText(standard, component("tabs"), "vanilla")).toContain(
-			"Build a Tabs for our design system in plain HTML, CSS and JavaScript that meets",
+		expect(buildText(standard, component("slider"), "vanilla")).toContain(
+			"Build a Slider for our design system in plain HTML, CSS and JavaScript that meets",
 		);
 	});
 });

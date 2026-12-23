@@ -197,6 +197,23 @@ The Toast confirms something briefly, like "Changes saved", without taking focus
 :::
 ::
 
+## Navigation and disclosure
+
+These help people find their way around a site, or show and hide what's on a page:
+
+::components-hub
+:::components-hub-card{preview="tabs"}
+[Tabs](/docs/components/tabs)
+
+The Tabs switches between panels of related content, one at a time.
+
+- [UI](/docs/components/tabs/ui)
+- [UX](/docs/components/tabs/ux)
+- [DX](/docs/components/tabs/dx)
+- [AX](/docs/components/tabs/ax)
+:::
+::
+
 ## Feedback and display
 
 These tell people what's going on, or group what they need to know about one thing:
@@ -211,6 +228,16 @@ The Spinner shows that something is busy, for a wait of unknown length.
 - [UX](/docs/components/spinner/ux)
 - [DX](/docs/components/spinner/dx)
 - [AX](/docs/components/spinner/ax)
+:::
+:::components-hub-card{preview="progress"}
+[Progress](/docs/components/progress)
+
+The Progress shows how far along a task is, or that it's still going when nobody can tell.
+
+- [UI](/docs/components/progress/ui)
+- [UX](/docs/components/progress/ux)
+- [DX](/docs/components/progress/dx)
+- [AX](/docs/components/progress/ax)
 :::
 :::components-hub-card{preview="alert"}
 [Alert](/docs/components/alert)
