@@ -305,6 +305,17 @@ The Accordion opens and closes the sections of a page, like the questions in an 
 - [AX](/docs/components/accordion/ax)
 :::
 
+:::components-hub-card{preview="breadcrumb"}
+[Breadcrumb](/docs/components/breadcrumb)
+
+The Breadcrumb shows where a page sits in the site, and takes people back up a level.
+
+- [UI](/docs/components/breadcrumb/ui)
+- [UX](/docs/components/breadcrumb/ux)
+- [DX](/docs/components/breadcrumb/dx)
+- [AX](/docs/components/breadcrumb/ax)
+:::
+
 :::components-hub-card{preview="tree-view"}
 [Tree View](/docs/components/tree-view)
 
