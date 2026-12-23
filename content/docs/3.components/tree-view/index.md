@@ -1034,6 +1034,17 @@ describe("TreeView", () => {
       expect(row("Work")).toHaveFocus();
     });
 
+    it("goes back to the first item when the one that had focus leaves while focus is elsewhere", async () => {
+      const { items } = renderOwned();
+      row("Readme").focus();
+      screen.getByRole("button", { name: "Outside" }).focus();
+      items.value = items.value.slice(0, 2);
+      await settled();
+      expect(stops()).toEqual(["Documents"]);
+      await userEvent.tab({ shift: true });
+      expect(row("Documents")).toHaveFocus();
+    });
+
     it("starts on the first picked item on screen", () => {
       renderOwned({ expanded: ["docs"], selected: ["plan", "cv"] });
       expect(stops()).toEqual(["CV.pdf"]);
@@ -1047,12 +1058,20 @@ describe("TreeView", () => {
     expect(row("Documents")).toHaveFocus();
     await press("{ArrowDown}{ArrowDown}");
     expect(row("CV.pdf")).toHaveFocus();
+    await press("{ArrowUp}");
+    expect(row("Work")).toHaveFocus();
     await press("{End}");
     expect(row("Readme")).toHaveFocus();
     await press("{ArrowDown}");
     expect(row("Readme")).toHaveFocus();
     await press("{Home}");
     expect(row("Documents")).toHaveFocus();
+    // The browser would scroll the page with these as well.
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End", " "]) {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      document.activeElement?.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
   });
 
   it("tree-view/open-close-keys: Right opens a branch, then goes in, and Left closes it, then goes to its parent", async () => {
@@ -1109,7 +1128,7 @@ describe("TreeView", () => {
       expect(row("Alpha")).toHaveFocus();
     });
 
-    it.each(["{ArrowDown}", "{ArrowUp}", "{ArrowLeft}", "{ArrowRight}", "{Home}", "{End}", "{Enter}"])("ends with %s, so Space picks right after it", async (key) => {
+    it.each(["{ArrowDown}", "{ArrowUp}", "{ArrowLeft}", "{ArrowRight}", "{Home}", "{End}", "{Enter}", "*"])("ends with %s, so Space picks right after it", async (key) => {
       const { onSelected } = renderOwned({ items });
       row("Alpha").focus();
       await press(`b${key}`);
@@ -1150,12 +1169,14 @@ describe("TreeView", () => {
   describe("tree-view/press-opens", () => {
     it.each(["none", "single", "multiple"] as const)("a press on a branch's name opens and closes it, and so does Enter, with selection %s", async (selection) => {
       const { selected } = renderOwned({ selection });
+      const picked = selection === "single" ? ["docs"] : [];
       await userEvent.click(part("Documents", "label"));
       expect(row("Documents")).toHaveAttribute("aria-expanded", "true");
+      expect(selected.value).toEqual(picked);
       expect(row("Documents")).toHaveFocus();
       await press("{Enter}");
       expect(row("Documents")).toHaveAttribute("aria-expanded", "false");
-      expect(selected.value).toEqual(selection === "single" ? ["docs"] : []);
+      expect(selected.value).toEqual(picked);
     });
 
     it("a press on the chevron opens it and picks nothing", async () => {
@@ -1238,6 +1259,16 @@ describe("TreeView", () => {
     expect(selected.value).toEqual(["budget", "cv"]);
   });
 
+  it("tree-view/selected-ends: a branch's id leaves out its disabled items", async () => {
+    const items = [{ id: "docs", label: "Documents", children: [{ id: "a", label: "A" }, { id: "b", label: "B", disabled: true }, { id: "c", label: "C" }] }];
+    const { selected } = renderOwned({ items, expanded: ["docs"], selection: "multiple", selected: ["docs"] });
+    expect(row("A")).toHaveAttribute("aria-checked", "true");
+    expect(row("B")).toHaveAttribute("aria-checked", "false");
+    expect(row("Documents")).toHaveAttribute("aria-checked", "mixed");
+    await userEvent.click(part("C", "label"));
+    expect(selected.value).toEqual(["a"]);
+  });
+
   it("tree-view/selected-ends: a branch checked before it loads checks what loads", async () => {
     const { selected, change } = renderOwned({ expanded: ["photos"], selection: "multiple" });
     await userEvent.click(part("Photos", "check"));
@@ -1270,6 +1301,14 @@ describe("TreeView", () => {
       expect(row("Documents")).toHaveFocus();
     });
 
+    it("goes to the branch when it closes around its loading row", async () => {
+      const { expanded } = renderOwned({ expanded: ["photos"] });
+      row("Loading…").focus();
+      expanded.value = [];
+      await settled();
+      expect(row("Photos")).toHaveFocus();
+    });
+
     it("goes to the branch when its chevron closes it around the focus", async () => {
       renderOwned({ expanded: ["docs", "work"] });
       row("Plan.md").focus();
@@ -1277,6 +1316,19 @@ describe("TreeView", () => {
       part("Documents", "toggle").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
       await settled();
       expect(row("Documents")).toHaveFocus();
+    });
+
+    it("goes to the item now in a top-level one's place, or the last, wherever it was", async () => {
+      const items = ["A", "B", "C", "D"].map((label) => ({ id: label, label }));
+      const { items: shown } = renderOwned({ items });
+      row("B").focus();
+      shown.value = items.filter(({ id }) => id !== "B");
+      await settled();
+      expect(row("C")).toHaveFocus();
+      row("D").focus();
+      shown.value = items.filter(({ id }) => id === "A" || id === "C");
+      await settled();
+      expect(row("C")).toHaveFocus();
     });
 
     it("goes to the item now in a top-level one's place, then the last, then the message", async () => {
@@ -1306,6 +1358,15 @@ describe("TreeView", () => {
       items.value = [...items.value].reverse();
       await settled();
       expect(row("Site")).toHaveFocus();
+    });
+
+    it("leaves focus where the app moved it as the item left", async () => {
+      const { items } = renderOwned();
+      row("Readme").focus();
+      items.value = items.value.slice(0, 2);
+      nextTick(() => screen.getByRole("button", { name: "Outside" }).focus());
+      await settled();
+      expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
     });
 
     it("takes no focus that was somewhere else", async () => {
@@ -1379,6 +1440,10 @@ describe("TreeView", () => {
         setTimeout(resolve, 150);
       });
       expect(announced()).toBe("");
+      // Opening it later is no news either, since the load ended long ago.
+      await userEvent.click(part("Photos", "toggle"));
+      expect(row("Cat.jpg")).toBeInTheDocument();
+      expect(announced()).toBe("");
     });
   });
 
@@ -1424,8 +1489,21 @@ describe("TreeView", () => {
       expect(onLoad).toHaveBeenCalledTimes(2);
     });
 
+    it("fires again for a branch whose load ended while it was closed, once its items are taken away", async () => {
+      const { onLoad, change } = renderOwned({ expanded: ["photos"] });
+      await userEvent.click(part("Photos", "toggle"));
+      await change("photos", { children: PHOTOS });
+      await change("photos", { children: undefined });
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      await userEvent.click(part("Photos", "toggle"));
+      await settled();
+      expect(onLoad).toHaveBeenCalledTimes(2);
+    });
+
     it("fires for a branch that's open as the page starts, and for one the app opens", async () => {
       const { onLoad, unmount } = renderOwned({ expanded: ["photos"] });
+      // The live region is there long before the load ends, or screen readers wouldn't hear it.
+      expect(document.querySelector('[role="status"]')).toBeInTheDocument();
       expect(onLoad.mock.calls).toEqual([["photos"]]);
       unmount();
 
@@ -1443,6 +1521,12 @@ describe("TreeView", () => {
       await userEvent.click(part("Photos", "toggle"));
       await settled();
       expect(onLoad.mock.calls).toEqual([["trip"]]);
+      // A change somewhere else doesn't end it, however deep it is.
+      await userEvent.click(part("Documents", "toggle"));
+      await settled();
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      await change("trip", { children: PHOTOS });
+      await waitFor(() => expect(announced()).toBe("Trip: 2 loaded"));
     });
   });
 
@@ -1470,6 +1554,13 @@ describe("TreeView", () => {
       expect(onSelected.mock.calls).toEqual([[["docs"]]]);
       await userEvent.click(part("Documents", "label"));
       expect(onSelected).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports nothing when a branch holds only disabled items", async () => {
+      const items = [{ id: "docs", label: "Documents", children: [{ id: "a", label: "A", disabled: true }] }];
+      const { onSelected } = renderOwned({ items, selection: "multiple" });
+      await userEvent.click(part("Documents", "check"));
+      expect(onSelected).not.toHaveBeenCalled();
     });
 
     it("follows the app when it keeps what it had", async () => {
@@ -1507,6 +1598,12 @@ describe("TreeView", () => {
       renderOwned({ items: [{ id: "site", label: "Site", href: "#site" }], selection: "multiple" });
       expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('selection="multiple"'), expect.anything());
       expect(warn).toHaveBeenCalledTimes(3);
+
+      // It reads the items again as they change, since they often come from a server.
+      const { items } = renderOwned();
+      items.value = [...FILES, { id: "readme", label: "Readme" }];
+      await settled();
+      expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('the id "readme"'), expect.anything());
     });
   });
 
@@ -1539,9 +1636,9 @@ describe("TreeView", () => {
       expect(row("Guide")).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("leaves the tree as it was when a link opens in a new tab", async () => {
+    it.each(["ctrlKey", "metaKey", "shiftKey", "altKey"])("leaves the tree as it was when a press with %s opens a link elsewhere", async (modifier) => {
       const { onExpanded, onSelected } = renderOwned({ items });
-      const event = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true, [modifier]: true });
       part("Guide", "label").dispatchEvent(event);
       await settled();
       expect(event.defaultPrevented).toBe(false);
