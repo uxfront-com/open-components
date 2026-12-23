@@ -33,13 +33,15 @@ How agents read, build and check a progress bar, from its accessibility tree to 
 
 ## At a glance
 
-Every example on this page runs on our [reference implementation](/docs/components/progress#reference-implementation). It does its part of every rule in the [checklist](/docs/components/progress#checklist).
+The examples on these pages run on the Progress from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard.
+
+Inkline's Progress has the standard's names for its props, and spells the two ARIA ones `ariaLabelledby` and `ariaDescribedby`.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Progress with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/progress/ax#deterministic).
 
 A Progress is for a task you can measure, or one that takes over 10 seconds. For a few seconds of unknown length, use a [Spinner](/docs/components/spinner). [Which one to use](/docs/components/progress/ux#which-one-to-use) has the whole list.
 
-::progress-playground
+::inkline-example{example="progress/ProgressPlayground" title="Progress playground" controls :height="393"}
 ::
 
 | Aspect   | Progress                                                                                          |
