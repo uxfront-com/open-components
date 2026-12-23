@@ -179,6 +179,8 @@ function measure() {
 }
 
 let resizes: ResizeObserver | undefined;
+// Hears of every control that goes, whether its row goes too or its cell shows something else.
+let removals: MutationObserver | undefined;
 onMounted(() => {
   // The live region has to be in the page before the first message.
   prepareAnnouncer();
@@ -188,8 +190,15 @@ onMounted(() => {
       resizes.observe(el);
     }
   }
+  removals = new MutationObserver(keepFocus);
+  if (table.value) {
+    removals.observe(table.value, { childList: true, subtree: true });
+  }
 });
-onBeforeUnmount(() => resizes?.disconnect());
+onBeforeUnmount(() => {
+  resizes?.disconnect();
+  removals?.disconnect();
+});
 watch(() => [stickyHeader, stickyColumn], measure, { flush: "post" });
 
 // The control people are on, until they leave it.
@@ -208,7 +217,7 @@ function onFocusout() {
   });
 }
 
-// When the control people were on has gone with its row, like "Try again" or a deleted row's
+// When the control people were on has gone, like "Try again" or a deleted row's
 // button, focus would drop to the top of the page. The table takes it, and says its name.
 function keepFocus() {
   const el = table.value;
@@ -234,7 +243,6 @@ watch(
     if (to.sort !== from.sort) {
       sorted = to.sort;
     }
-    keepFocus();
     if (to.loading) {
       if (!from.loading) {
         announce(loadingLabel);
@@ -250,7 +258,10 @@ watch(
     } else if (settled) {
       message = to.count ? sorted || fill(loadedLabel, "count", String(to.count)) : emptyLabel;
     }
-    sorted = "";
+    // After a failure, a sort still waits for its rows.
+    if (!failed) {
+      sorted = "";
+    }
     if (message) {
       announce(message);
     }
@@ -363,7 +374,7 @@ if (import.meta.env.DEV) {
               </div>
             </td>
           </tr>
-          <!-- Keyed by id, so a row keeps its elements, and the focus in them, when the order changes. -->
+          <!-- Keyed by id, so a row keeps its elements, and what people typed in them, when the order changes. -->
           <tr
             v-for="row in rows"
             :key="row.id"
@@ -647,10 +658,12 @@ if (import.meta.env.DEV) {
   .table[data-sticky-column][data-sticky-header] [data-slot="column"]:nth-child(1 of [data-slot="column"]) {
     z-index: 3;
   }
-  /* On a short screen, or at a high zoom, a header that sticks would leave little room for rows. */
+  /* On a short screen, or at a high zoom, a header that sticks would leave little room for rows.
+     The region drops its limit here, and not through the token, since a class of yours that sets
+     the token would win, and leave the rows in a box with no headers. */
   @media (max-height: 30rem) {
-    .table[data-sticky-header] {
-      --table--max-height: none;
+    .table[data-sticky-header] > [data-slot="scroll"] {
+      max-height: none;
     }
     .table[data-sticky-header] [data-slot="head"] > tr > * {
       inset-block-start: auto;

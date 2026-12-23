@@ -265,6 +265,8 @@ function measure() {
 }
 
 let resizes: ResizeObserver | undefined;
+// Hears of every control that goes, whether its row goes too or its cell shows something else.
+let removals: MutationObserver | undefined;
 onMounted(() => {
   // The live region has to be in the page before the first message.
   prepareAnnouncer();
@@ -274,8 +276,15 @@ onMounted(() => {
       resizes.observe(el);
     }
   }
+  removals = new MutationObserver(keepFocus);
+  if (table.value) {
+    removals.observe(table.value, { childList: true, subtree: true });
+  }
 });
-onBeforeUnmount(() => resizes?.disconnect());
+onBeforeUnmount(() => {
+  resizes?.disconnect();
+  removals?.disconnect();
+});
 watch(() => [stickyHeader, stickyColumn], measure, { flush: "post" });
 
 // The control people are on, until they leave it.
@@ -294,7 +303,7 @@ function onFocusout() {
   });
 }
 
-// When the control people were on has gone with its row, like "Try again" or a deleted row's
+// When the control people were on has gone, like "Try again" or a deleted row's
 // button, focus would drop to the top of the page. The table takes it, and says its name.
 function keepFocus() {
   const el = table.value;
@@ -320,7 +329,6 @@ watch(
     if (to.sort !== from.sort) {
       sorted = to.sort;
     }
-    keepFocus();
     if (to.loading) {
       if (!from.loading) {
         announce(loadingLabel);
@@ -336,7 +344,10 @@ watch(
     } else if (settled) {
       message = to.count ? sorted || fill(loadedLabel, "count", String(to.count)) : emptyLabel;
     }
-    sorted = "";
+    // After a failure, a sort still waits for its rows.
+    if (!failed) {
+      sorted = "";
+    }
     if (message) {
       announce(message);
     }
@@ -449,7 +460,7 @@ if (import.meta.env.DEV) {
               </div>
             </td>
           </tr>
-          <!-- Keyed by id, so a row keeps its elements, and the focus in them, when the order changes. -->
+          <!-- Keyed by id, so a row keeps its elements, and what people typed in them, when the order changes. -->
           <tr
             v-for="row in rows"
             :key="row.id"
@@ -733,10 +744,12 @@ if (import.meta.env.DEV) {
   .table[data-sticky-column][data-sticky-header] [data-slot="column"]:nth-child(1 of [data-slot="column"]) {
     z-index: 3;
   }
-  /* On a short screen, or at a high zoom, a header that sticks would leave little room for rows. */
+  /* On a short screen, or at a high zoom, a header that sticks would leave little room for rows.
+     The region drops its limit here, and not through the token, since a class of yours that sets
+     the token would win, and leave the rows in a box with no headers. */
   @media (max-height: 30rem) {
-    .table[data-sticky-header] {
-      --table--max-height: none;
+    .table[data-sticky-header] > [data-slot="scroll"] {
+      max-height: none;
     }
     .table[data-sticky-header] [data-slot="head"] > tr > * {
       inset-block-start: auto;
@@ -980,6 +993,21 @@ describe("Table", () => {
       expect(root()).toHaveAttribute("data-loading", "");
     });
 
+    it("aligns the first column's values with their header", () => {
+      renderPage({ columns: [{ key: "amount", label: "Amount", align: "end" }, { key: "name", label: "Name" }] });
+      expect(screen.getByRole("columnheader", { name: "Amount" })).toHaveAttribute("data-align", "end");
+      expect(screen.getByRole("rowheader", { name: "1200" })).toHaveAttribute("data-align", "end");
+    });
+
+    it("gives every checkbox the table's size", async () => {
+      const { page } = renderPage({ selectable: true, size: "sm" });
+      const boxes = () => [...document.querySelectorAll<HTMLElement>(".checkbox")].map((box) => box.dataset.size);
+      expect(boxes()).toEqual(["sm", "sm", "sm", "sm"]);
+      page.size = "lg";
+      await nextTick();
+      expect(boxes()).toEqual(["lg", "lg", "lg", "lg"]);
+    });
+
     it("shows a missing value as an empty cell, and spans every column with its message", () => {
       const rows = [{ id: "mary", name: "Mary Jackson", role: undefined, amount: null }];
       render(Table as never, { props: { id: "team", caption: "Team", columns: COLUMNS, rows, error: "No.", selectable: true } as never });
@@ -1088,6 +1116,21 @@ describe("Table", () => {
       page.loading = false;
       await nextTick();
       expect(await said()).toEqual(["Loading", "Sorted by Name, ascending"]);
+    });
+
+    it("still announces a sort whose rows only come after a failure (table/sort-announced)", async () => {
+      const { page } = renderPage({ loading: true });
+      page.sort = { key: "name", direction: "ascending" };
+      await nextTick();
+      page.loading = false;
+      page.error = "Couldn't load the team.";
+      await nextTick();
+      page.loading = true;
+      page.error = undefined;
+      await nextTick();
+      page.loading = false;
+      await nextTick();
+      expect(await said()).toEqual(["Couldn't load the team.", "Loading", "Sorted by Name, ascending"]);
     });
 
     it("never sorts, filters or changes the rows (table/leaves-data)", async () => {
@@ -1403,6 +1446,21 @@ describe("Table", () => {
         },
       );
       await user.click(screen.getByRole("button", { name: "Try again" }));
+      expect(screen.getByRole("table", { name: "Team" })).toHaveFocus();
+    });
+
+    it("moves to the table when a control goes and its row stays (table/focus-after-removal)", async () => {
+      const approved = reactive({ ada: false });
+      renderPage(
+        {},
+        {
+          cell: ({ row, column, value }: { row: Person; column: TableColumn; value: string }) =>
+            column.key === "role" && row.id === "ada" && !approved.ada ? h("button", { type: "button" }, "Approve") : value,
+        },
+      );
+      screen.getByRole("button", { name: "Approve" }).focus();
+      approved.ada = true;
+      await nextTick();
       expect(screen.getByRole("table", { name: "Team" })).toHaveFocus();
     });
 

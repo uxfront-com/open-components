@@ -192,6 +192,21 @@ describe("Table", () => {
       expect(root()).toHaveAttribute("data-loading", "");
     });
 
+    it("aligns the first column's values with their header", () => {
+      renderPage({ columns: [{ key: "amount", label: "Amount", align: "end" }, { key: "name", label: "Name" }] });
+      expect(screen.getByRole("columnheader", { name: "Amount" })).toHaveAttribute("data-align", "end");
+      expect(screen.getByRole("rowheader", { name: "1200" })).toHaveAttribute("data-align", "end");
+    });
+
+    it("gives every checkbox the table's size", async () => {
+      const { page } = renderPage({ selectable: true, size: "sm" });
+      const boxes = () => [...document.querySelectorAll<HTMLElement>(".checkbox")].map((box) => box.dataset.size);
+      expect(boxes()).toEqual(["sm", "sm", "sm", "sm"]);
+      page.size = "lg";
+      await nextTick();
+      expect(boxes()).toEqual(["lg", "lg", "lg", "lg"]);
+    });
+
     it("shows a missing value as an empty cell, and spans every column with its message", () => {
       const rows = [{ id: "mary", name: "Mary Jackson", role: undefined, amount: null }];
       render(Table as never, { props: { id: "team", caption: "Team", columns: COLUMNS, rows, error: "No.", selectable: true } as never });
@@ -300,6 +315,21 @@ describe("Table", () => {
       page.loading = false;
       await nextTick();
       expect(await said()).toEqual(["Loading", "Sorted by Name, ascending"]);
+    });
+
+    it("still announces a sort whose rows only come after a failure (table/sort-announced)", async () => {
+      const { page } = renderPage({ loading: true });
+      page.sort = { key: "name", direction: "ascending" };
+      await nextTick();
+      page.loading = false;
+      page.error = "Couldn't load the team.";
+      await nextTick();
+      page.loading = true;
+      page.error = undefined;
+      await nextTick();
+      page.loading = false;
+      await nextTick();
+      expect(await said()).toEqual(["Couldn't load the team.", "Loading", "Sorted by Name, ascending"]);
     });
 
     it("never sorts, filters or changes the rows (table/leaves-data)", async () => {
@@ -615,6 +645,21 @@ describe("Table", () => {
         },
       );
       await user.click(screen.getByRole("button", { name: "Try again" }));
+      expect(screen.getByRole("table", { name: "Team" })).toHaveFocus();
+    });
+
+    it("moves to the table when a control goes and its row stays (table/focus-after-removal)", async () => {
+      const approved = reactive({ ada: false });
+      renderPage(
+        {},
+        {
+          cell: ({ row, column, value }: { row: Person; column: TableColumn; value: string }) =>
+            column.key === "role" && row.id === "ada" && !approved.ada ? h("button", { type: "button" }, "Approve") : value,
+        },
+      );
+      screen.getByRole("button", { name: "Approve" }).focus();
+      approved.ada = true;
+      await nextTick();
       expect(screen.getByRole("table", { name: "Team" })).toHaveFocus();
     });
 
