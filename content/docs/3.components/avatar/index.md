@@ -33,11 +33,13 @@ How agents read, build and check an avatar, from its accessibility tree to its c
 
 ## At a glance
 
-The examples on this page run on our reference implementation, which is written in Vue. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Avatar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/avatar/ax#deterministic).
+The examples on this page run on the Avatar from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can try them as you read.
 
-Set the photo to "fails" to see the initials take its place. The photos are drawings, and nobody's portrait.
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Avatar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/avatar/ax#deterministic).
 
-::avatar-playground
+Pick a status, a shape or a size in the playground to see the avatar change. A photo covers the color, so [Colors and variants](/docs/components/avatar/ui#colors-and-variants) shows those with initials. The photos are drawings, and nobody's portrait.
+
+::inkline-example{example="avatar/AvatarPlayground" title="Avatar playground" controls :height="420"}
 ::
 
 | Aspect   | Avatar                                                                                       |
