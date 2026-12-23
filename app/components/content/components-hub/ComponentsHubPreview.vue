@@ -2,7 +2,7 @@
 /**
  * A drawing of a component, for its card on the components hub. They're simple
  * shapes rather than the live reference components, since a Dialog, a Popover or
- * a Tooltip can't sit open inside a card, and 18 live components would load their
+ * a Tooltip can't sit open inside a card, and that many live components would load their
  * code on the hub just for a picture.
  *
  * Every shape takes its color from a class below, which reads the docs' color
@@ -247,6 +247,18 @@ const tags = [
 			<rect class="line" x="162" y="42" width="28" height="6" rx="3" />
 			<rect class="paper" x="50" y="60" width="140" height="12" rx="6" />
 			<rect class="accent" x="50" y="60" width="84" height="12" rx="6" />
+		</g>
+
+		<!-- Alert: an icon, a heading, a message and an action, in the page between lines of text. -->
+		<g v-else-if="name === 'alert'">
+			<rect class="line" x="36" y="14" width="120" height="5" rx="2.5" />
+			<rect class="tint-accent" x="36" y="30" width="168" height="60" rx="6" />
+			<path class="stroke-accent" d="M54 40 l9 15 h-18 Z M54 46 v3" />
+			<rect class="text" x="72" y="42" width="80" height="6" rx="3" />
+			<rect class="line" x="72" y="54" width="104" height="5" rx="2.5" />
+			<rect class="paper" x="72" y="67" width="36" height="14" rx="4" />
+			<path class="stroke" d="M186 41 l7 7 m0 -7 l-7 7" />
+			<rect class="line" x="36" y="101" width="152" height="5" rx="2.5" />
 		</g>
 
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
