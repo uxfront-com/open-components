@@ -240,6 +240,16 @@ The Spinner shows that something is busy, for a wait of unknown length.
 - [DX](/docs/components/spinner/dx)
 - [AX](/docs/components/spinner/ax)
 :::
+:::components-hub-card{preview="avatar"}
+[Avatar](/docs/components/avatar)
+
+The Avatar shows a person or a team, with a photo, their initials or an icon, and the initials are still there when the photo fails or goes away.
+
+- [UI](/docs/components/avatar/ui)
+- [UX](/docs/components/avatar/ux)
+- [DX](/docs/components/avatar/dx)
+- [AX](/docs/components/avatar/ax)
+:::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
 
