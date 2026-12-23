@@ -202,6 +202,17 @@ The Toast confirms something briefly, like "Changes saved", without taking focus
 These help people find their way around a site, or show and hide what's on a page:
 
 ::components-hub
+:::components-hub-card{preview="link"}
+[Link](/docs/components/link)
+
+The Link takes people to another page, a section or a file, from a sentence or a menu.
+
+- [UI](/docs/components/link/ui)
+- [UX](/docs/components/link/ux)
+- [DX](/docs/components/link/dx)
+- [AX](/docs/components/link/ax)
+:::
+
 :::components-hub-card{preview="tabs"}
 [Tabs](/docs/components/tabs)
 
@@ -239,6 +250,16 @@ The Spinner shows that something is busy, for a wait of unknown length.
 - [UX](/docs/components/spinner/ux)
 - [DX](/docs/components/spinner/dx)
 - [AX](/docs/components/spinner/ax)
+:::
+:::components-hub-card{preview="avatar"}
+[Avatar](/docs/components/avatar)
+
+The Avatar shows a person or a team, with a photo, their initials or an icon, and the initials are still there when the photo fails or goes away.
+
+- [UI](/docs/components/avatar/ui)
+- [UX](/docs/components/avatar/ux)
+- [DX](/docs/components/avatar/dx)
+- [AX](/docs/components/avatar/ax)
 :::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)

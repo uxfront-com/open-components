@@ -208,6 +208,16 @@ const tags = [
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
 		</g>
 
+		<!-- Link: an underlined link in a paragraph. -->
+		<g v-else-if="name === 'link'">
+			<rect class="line" x="52" y="38" width="136" height="5" rx="2.5" />
+			<rect class="line" x="52" y="57" width="36" height="5" rx="2.5" />
+			<rect class="accent" x="96" y="56" width="56" height="7" rx="3.5" />
+			<rect class="accent" x="96" y="67" width="56" height="2" />
+			<rect class="line" x="160" y="57" width="28" height="5" rx="2.5" />
+			<rect class="line" x="52" y="80" width="92" height="5" rx="2.5" />
+		</g>
+
 		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
 		<g v-else-if="name === 'tabs'">
 			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
@@ -239,6 +249,22 @@ const tags = [
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
 			<path class="arc" d="M120 38 A22 22 0 0 1 142 60" />
+		</g>
+
+		<!-- Avatar: a photo, initials with a status, and a team's square with an icon. -->
+		<g v-else-if="name === 'avatar'">
+			<circle class="tint-accent" cx="64" cy="60" r="22" />
+			<circle class="accent" cx="64" cy="53" r="7" />
+			<path class="accent" d="M50.5 74 A13.5 11 0 0 1 77.5 74 A20 20 0 0 1 50.5 74 Z" />
+			<circle class="paper" cx="120" cy="60" r="22" />
+			<path class="stroke" d="M109 67 L114.5 53 L120 67 M111 62.5 H118 M125 53 V67 H132" />
+			<circle class="cover" cx="136" cy="76" r="8" />
+			<circle class="accent" cx="136" cy="76" r="5.5" />
+			<rect class="paper" x="154" y="38" width="44" height="44" rx="8" />
+			<rect class="line" x="165" y="49" width="9" height="9" rx="2" />
+			<rect class="line" x="178" y="49" width="9" height="9" rx="2" />
+			<rect class="line" x="165" y="62" width="9" height="9" rx="2" />
+			<rect class="line" x="178" y="62" width="9" height="9" rx="2" />
 		</g>
 
 		<!-- Progress: a label and a count, above a track that's partly filled. -->
