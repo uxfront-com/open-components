@@ -1,0 +1,309 @@
+/* What the Calendar draws. The root sets every variable, so one class on it restyles the
+   header, the days and every state's mark.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .calendar {
+    /* Between two months. */
+    --calendar--gap: 1.5rem;
+    --calendar--font-size: 0.875rem;
+
+    --calendar--control--size: 2.25rem;
+    --calendar--icon--size: 1rem;
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --calendar--weekday--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --calendar--weekday--font-size: 0.75rem;
+    --calendar--weekday--height: 1.5rem;
+    --calendar--message--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --calendar--message--font-size: 0.8125rem;
+
+    /* A day's height, and the width it starts from. A narrow screen makes it narrower. */
+    --calendar--day--size: 2.5rem;
+    --calendar--day--radius: 0.375rem;
+    --calendar--day--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    /* A picked day is filled, with 3:1 against the page, so it never rests on its text's color. */
+    --calendar--day--selected--background: var(--color--primary);
+    --calendar--day--selected--color: var(--color--primary-contrast);
+    /* The rest of a range has a pale band, which is decoration, and lines with 3:1 that join it up. */
+    --calendar--day--in-range--background: color-mix(in srgb, var(--color--primary) 12%, transparent);
+    --calendar--day--in-range--border-color: var(--color--primary);
+    /* Today's bar takes the number's color, so it shows on a filled day too. */
+    --calendar--day--today--size: 2px;
+    --calendar--day--unavailable--color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+
+    display: grid;
+    /* No wider than its box, whatever the longest month in the select asks for. */
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    inline-size: calc(7 * var(--calendar--day--size));
+    max-inline-size: 100%;
+    color: var(--color--neutral-text);
+    font-size: var(--calendar--font-size);
+    line-height: 1.25;
+  }
+  .calendar:has([data-slot="month"] + [data-slot="month"]) {
+    inline-size: calc(14 * var(--calendar--day--size) + var(--calendar--gap));
+  }
+
+  /* Sizes */
+  .calendar[data-size="sm"] {
+    --calendar--font-size: 0.8125rem;
+    --calendar--control--size: 2rem;
+    --calendar--day--size: 2rem;
+  }
+  .calendar[data-size="lg"] {
+    --calendar--font-size: 1rem;
+    --calendar--control--size: 2.5rem;
+    --calendar--icon--size: 1.25rem;
+    --calendar--weekday--font-size: 0.875rem;
+    --calendar--weekday--height: 1.75rem;
+    --calendar--message--font-size: 0.875rem;
+    --calendar--day--size: 3rem;
+  }
+
+  /* The header. The buttons sit over the row of titles, at its two ends. With the selects, it's
+     a row of its own. */
+  .calendar > [data-slot="header"] {
+    z-index: 1;
+    grid-area: 1 / 1;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    pointer-events: none;
+  }
+  .calendar > [data-slot="header"] > * {
+    pointer-events: auto;
+  }
+  .calendar > [data-slot="header"] > [data-slot="next"] {
+    margin-inline-start: auto;
+  }
+  .calendar > [data-slot="header"] > button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--calendar--control--size);
+    block-size: var(--calendar--control--size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--calendar--day--radius);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .calendar > [data-slot="header"] > button[aria-disabled="true"] {
+    color: var(--calendar--day--unavailable--color);
+    cursor: not-allowed;
+  }
+  .calendar > [data-slot="header"] > button > svg {
+    inline-size: var(--calendar--icon--size);
+    block-size: var(--calendar--icon--size);
+  }
+  .calendar > [data-slot="header"] > button > svg:dir(rtl) {
+    scale: -1 1;
+  }
+  /* With no room for it all, the next button goes on a line below, and no month or year is cut off. */
+  .calendar > [data-slot="header"]:has(select) {
+    flex-wrap: wrap;
+  }
+  .calendar > [data-slot="header"] > select {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: var(--calendar--control--size);
+    padding-inline: 0.25rem;
+    border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: var(--calendar--day--radius);
+    background: Canvas;
+    color: inherit;
+    font: inherit;
+  }
+
+  /* The months, side by side while there's room for both, and stacked when there isn't. */
+  .calendar > [data-slot="months"] {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7 * var(--calendar--day--size)), 1fr));
+    gap: var(--calendar--gap);
+  }
+  .calendar:has(select) > [data-slot="months"] {
+    grid-area: 2 / 1;
+    margin-block-start: 0.5rem;
+  }
+  /* Room for the title, the weekday names and six weeks, the most a month has. So turning to
+     another month moves nothing, and neither does the script, which fills in an empty one. */
+  .calendar [data-slot="month"] {
+    min-inline-size: 0;
+    min-block-size: calc(var(--calendar--control--size) + var(--calendar--weekday--height) + 6 * (var(--calendar--day--size) + 2px));
+  }
+  .calendar [data-slot="title"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--calendar--control--size);
+    padding-inline: var(--calendar--control--size);
+    font-weight: 600;
+    text-align: center;
+  }
+  /* With one month, the selects say which it is. */
+  .calendar:has(select) [data-slot="month"]:only-child {
+    min-block-size: calc(var(--calendar--weekday--height) + 6 * (var(--calendar--day--size) + 2px));
+  }
+  .calendar:has(select) [data-slot="month"]:only-child > [data-slot="title"] {
+    display: none;
+  }
+
+  /* The grid keeps a table's own layout. With `display: contents` or a grid on its rows, some
+     browsers no longer say it's a table. */
+  .calendar [data-slot="grid"] {
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .calendar [data-slot="weekday"] {
+    block-size: var(--calendar--weekday--height);
+    padding: 0;
+    border: 0;
+    color: var(--calendar--weekday--color);
+    font-size: var(--calendar--weekday--font-size);
+    font-weight: 400;
+    text-align: center;
+  }
+  .calendar [data-slot="cell"] {
+    /* Between weeks, so two rows of a range don't run into each other. */
+    padding: 0;
+    padding-block-end: 2px;
+    border: 0;
+  }
+
+  /* A day. A min-height, so larger text grows it and nothing is cut off. */
+  .calendar [data-slot="day"] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 1.5rem;
+    min-block-size: var(--calendar--day--size);
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    border-radius: var(--calendar--day--radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    /* No delay or double-tap zoom on a tap. */
+    touch-action: manipulation;
+  }
+  @media (hover: hover) {
+    .calendar :is([data-slot="day"], [data-slot="previous"], [data-slot="next"]):hover:not([aria-disabled="true"]) {
+      background-color: var(--calendar--day--hover--background);
+    }
+  }
+
+  /* Today has a bar under its number. */
+  .calendar [aria-current="date"] > [data-slot="day"]::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0.25rem;
+    inset-inline: 30%;
+    border-block-end: var(--calendar--day--today--size) solid currentColor;
+  }
+
+  /* The middle of a range, then its ends and a single picked day, which are filled. */
+  .calendar [data-range="middle"] > [data-slot="day"] {
+    border-block: 2px solid var(--calendar--day--in-range--border-color);
+    border-radius: 0;
+    background-color: var(--calendar--day--in-range--background);
+  }
+  .calendar [aria-selected="true"]:not([data-range="middle"]) > [data-slot="day"],
+  .calendar [aria-selected="true"]:not([data-range="middle"]) > [data-slot="day"]:hover {
+    background-color: var(--calendar--day--selected--background);
+    color: var(--calendar--day--selected--color);
+  }
+  .calendar [data-range="start"] > [data-slot="day"] {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .calendar [data-range="end"] > [data-slot="day"] {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  /* An unavailable day is faded and struck through. A booked one has a dashed frame too. */
+  .calendar [data-slot="day"][aria-disabled="true"] {
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+  .calendar [aria-selected]:not([aria-selected="true"]) > [data-slot="day"][aria-disabled="true"] {
+    color: var(--calendar--day--unavailable--color);
+  }
+  .calendar [data-slot="day"][data-booked]::before {
+    content: "";
+    position: absolute;
+    inset: 0.1875rem;
+    border: 1px dashed currentColor;
+    border-radius: inherit;
+  }
+
+  /* Outside the day and over its neighbors, so the ring shows on a filled day too. */
+  .calendar :is([data-slot="day"], [data-slot="header"] > *):focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+  }
+
+  .calendar > [data-slot="message"] {
+    min-block-size: 1.25em;
+    margin-block-start: 0.5rem;
+    color: var(--calendar--message--color);
+    font-size: var(--calendar--message--font-size);
+    overflow-wrap: anywhere;
+  }
+
+  /* With a touch screen, or any other coarse pointer, a day is 44px, or as wide as a seventh of
+     the room there is. */
+  @media (any-pointer: coarse) {
+    .calendar:is([data-size="sm"], [data-size="md"]) {
+      --calendar--control--size: 2.75rem;
+      --calendar--day--size: 2.75rem;
+    }
+    /* Below 16px, Safari on iOS zooms in when a select takes focus. */
+    .calendar > [data-slot="header"] > select {
+      font-size: max(1rem, 16px);
+    }
+  }
+
+  /* Forced colors mode drops every fill, so a picked day takes the system's own pair for one,
+     and the band is its two lines. */
+  @media (forced-colors: active) {
+    .calendar [data-range="middle"] > [data-slot="day"] {
+      border-color: Highlight;
+    }
+    .calendar [aria-selected="true"]:not([data-range="middle"]) > [data-slot="day"],
+    .calendar [aria-selected="true"]:not([data-range="middle"]) > [data-slot="day"]:hover {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .calendar [data-slot="day"][aria-disabled="true"],
+    .calendar [aria-selected]:not([aria-selected="true"]) > [data-slot="day"][aria-disabled="true"],
+    .calendar > [data-slot="header"] > button[aria-disabled="true"] {
+      color: GrayText;
+    }
+    .calendar :is([data-slot="day"], [data-slot="header"] > *):focus-visible {
+      outline-color: CanvasText;
+    }
+  }
+}
