@@ -208,6 +208,16 @@ const tags = [
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
 		</g>
 
+		<!-- Link: an underlined link in a paragraph. -->
+		<g v-else-if="name === 'link'">
+			<rect class="line" x="52" y="38" width="136" height="5" rx="2.5" />
+			<rect class="line" x="52" y="57" width="36" height="5" rx="2.5" />
+			<rect class="accent" x="96" y="56" width="56" height="7" rx="3.5" />
+			<rect class="accent" x="96" y="67" width="56" height="2" />
+			<rect class="line" x="160" y="57" width="28" height="5" rx="2.5" />
+			<rect class="line" x="52" y="80" width="92" height="5" rx="2.5" />
+		</g>
+
 		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
 		<g v-else-if="name === 'tabs'">
 			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
