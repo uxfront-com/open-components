@@ -14,7 +14,7 @@ const OPEN = "data-context-open";
 // the meantime, in pixels, before it's a scroll.
 const HOLD = 500;
 const SLOP = 10;
-// How long after a press lifts its click can still come, in milliseconds.
+// How long after a press ends its click, or Windows' `contextmenu`, can still come, in milliseconds.
 const LIFT = 300;
 // How far under the thing it opens from the keyboard, and how close it gets to the screen's
 // edges, in pixels.
@@ -99,7 +99,7 @@ provide(dropdownMenuKey, {
 
 // The thing it's open for, what focus goes back to, and where it goes: at a point on the
 // thing, which moves with it as the page scrolls, or under the element that had focus.
-let thing: Element | null = null;
+let thing: Element | undefined;
 let trigger: HTMLElement | undefined;
 let anchor: { el: Element; point?: { x: number; y: number } } | undefined;
 
@@ -108,7 +108,8 @@ let reason: ContextMenuCloseReason | null = "closed";
 // Whether people have yet to press a key or point at an item since it opened.
 let settling = false;
 
-// The press under way, or the last one, until people press a key.
+// The press under way, or one that just ended. A `contextmenu` with neither comes from a key or
+// a screen reader.
 interface Press {
   touch: boolean;
   x: number;
@@ -119,7 +120,6 @@ interface Press {
   selection: boolean;
   /** It opened the menu, so lifting it does nothing. */
   opened: boolean;
-  lifted: boolean;
 }
 let press: Press | undefined;
 let holding: ReturnType<typeof setTimeout> | undefined;
@@ -158,9 +158,6 @@ function returnTarget(target: Element, on: Element) {
   }
   if (focused && on.contains(focused)) {
     return focused;
-  }
-  if (on.matches(FOCUSABLE)) {
-    return on as HTMLElement;
   }
   const controls = [...on.querySelectorAll<HTMLElement>(FOCUSABLE)];
   return controls.find((el) => el.checkVisibility({ visibilityProperty: true }) && !menu.value?.contains(el)) ?? focused;
@@ -218,8 +215,6 @@ function onBeforetoggle(event: Event) {
     trigger?.focus();
   }
   thing?.removeAttribute(OPEN);
-  thing = null;
-  forgetTyped();
 }
 
 function onToggle(event: Event) {
@@ -239,7 +234,8 @@ function onItemsChange() {
   place();
 }
 
-function onPointermove(event: PointerEvent) {
+// With a mouse, a tap or a screen reader's click, before the item it's on does anything.
+function onPoint(event: Event) {
   if ((event.target as Element).closest(ITEMS)) {
     settling = false;
   }
@@ -285,13 +281,12 @@ function onPagePointerdown(event: PointerEvent) {
     // Read now, since a right-click selects the word under it in Safari.
     selection: isSelected(target),
     opened: false,
-    lifted: false,
   };
   press = current;
   // Safari on iOS never fires `contextmenu`, so the menu times a long press itself.
-  if (current.touch && thingFor(target) && !keepsNative(target)) {
+  if (current.touch && !keepsNative(target)) {
     holding = setTimeout(() => {
-      // Looked up again, since the page can change under a held finger.
+      // Looked up now, since the page can change under a held finger.
       const on = thingFor(target);
       if (on) {
         current.opened = true;
@@ -302,7 +297,7 @@ function onPagePointerdown(event: PointerEvent) {
 }
 
 function onPagePointermove(event: PointerEvent) {
-  if (press?.touch && Math.hypot(event.clientX - press.x, event.clientY - press.y) > SLOP) {
+  if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > SLOP) {
     clearTimeout(holding);
   }
 }
@@ -312,24 +307,26 @@ function onPagePointerup(event: PointerEvent) {
   if (!press || !event.isPrimary) {
     return;
   }
-  press.lifted = true;
-  if (press.opened) {
-    // Its click comes right after it, if it comes at all.
-    lifting = setTimeout(() => (press = undefined), LIFT);
-    return;
-  }
   // A right-click is `contextmenu`'s to handle, except with Shift, when Firefox doesn't fire it.
   const rightClick = event.button === 2 && !event.shiftKey;
-  if (showing && press.outside && !rightClick && !menu.value?.contains(event.target as Node)) {
+  if (press.outside && !press.opened && !rightClick && !menu.value?.contains(event.target as Node)) {
     close("outside");
+  }
+  if (press.opened || press.touch || event.button === 2) {
+    forgetPressSoon();
+  } else {
+    // A plain click, which no `contextmenu` follows.
+    press = undefined;
   }
 }
 
 function onPagePointercancel() {
   clearTimeout(holding);
-  if (press?.opened) {
-    lifting = setTimeout(() => (press = undefined), LIFT);
-  }
+  forgetPressSoon();
+}
+
+function forgetPressSoon() {
+  lifting = setTimeout(() => (press = undefined), LIFT);
 }
 
 // The mouse events and the click that a press ends with belong to it once it has opened the
@@ -353,10 +350,11 @@ function onContextmenu(event: MouseEvent) {
     return;
   }
   clearTimeout(holding);
-  // With no press before it, it comes from a key or a screen reader.
   const pointer = press;
   const on = event.defaultPrevented || keepsNative(target) || (pointer && event.shiftKey) ? null : thingFor(target);
   if (!on) {
+    // The browser's own menu can keep the end of this press to itself.
+    press = undefined;
     close("outside");
     return;
   }
@@ -368,8 +366,7 @@ function onContextmenu(event: MouseEvent) {
   if (!pointer) {
     openFor(on, target);
   } else if (!pointer.opened) {
-    // On Windows it comes once the button has lifted, with nothing left to swallow.
-    pointer.opened = !pointer.lifted;
+    pointer.opened = true;
     openFor(on, target, { x: event.clientX, y: event.clientY });
   }
 }
@@ -382,17 +379,10 @@ function onPageKeydown(event: KeyboardEvent) {
     return;
   }
   press = undefined;
+  settling = false;
   const target = event.target as Element;
-  const inside = !!menu.value?.contains(target);
   const asks = event.shiftKey ? event.key === "F10" : event.key === "ContextMenu";
   if (!asks || event.ctrlKey || event.altKey || event.metaKey) {
-    if (inside) {
-      settling = false;
-    }
-    return;
-  }
-  if (inside) {
-    event.preventDefault();
     return;
   }
   const on = event.defaultPrevented || keepsNative(target) ? null : thingFor(target);
@@ -414,7 +404,7 @@ function onEscape(event: KeyboardEvent) {
 // The browser doesn't close it for another menu that your code opens.
 function onOtherMenu(event: Event) {
   const other = event.target as Element;
-  if (other !== menu.value && (event as ToggleEvent).newState === "open" && other.getAttribute("role") === "menu") {
+  if ((event as ToggleEvent).newState === "open" && other.getAttribute("role") === "menu") {
     close("outside");
   }
 }
@@ -485,10 +475,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   close(null);
-  listen(false);
   listenToPage(false);
   if (menu.value) {
-    trackOpen(menu.value, undefined);
     areas.delete(menu.value);
   }
   clearTimeout(holding);
@@ -513,7 +501,9 @@ onBeforeUnmount(() => {
     @toggle="onToggle"
     @keydown="onKeydown"
     @mousedown="onMousedown"
-    @pointermove="onPointermove"
+    @pointerdown="onPoint"
+    @pointermove="onPoint"
+    @click.capture="onPoint"
   >
     <slot />
   </div>

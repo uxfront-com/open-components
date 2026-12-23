@@ -6,6 +6,7 @@ import type { VNodeChild } from "vue";
 import { renderToString } from "vue/server-renderer";
 import Dialog from "../dialog/Dialog.vue";
 import DropdownMenu from "../dropdown-menu/DropdownMenu.vue";
+import DropdownMenuCheckboxItem from "../dropdown-menu/DropdownMenuCheckboxItem.vue";
 import DropdownMenuItem from "../dropdown-menu/DropdownMenuItem.vue";
 import ContextMenu from "./ContextMenu.vue";
 
@@ -170,7 +171,7 @@ function key(target: Element, name: string, init: KeyboardEventInit = {}) {
   return target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
 }
 
-const KEYS: Array<[string, () => void]> = [
+const KEYS: Array<[string, () => boolean]> = [
   ["Shift+F10", () => key(document.activeElement!, "F10", { shiftKey: true })],
   ["the Menu key", () => key(document.activeElement!, "ContextMenu")],
 ];
@@ -243,11 +244,14 @@ describe("ContextMenu", () => {
 
     it("context-menu/root-attributes: puts attributes, classes and listeners on the menu", () => {
       const onToggle = vi.fn();
-      page({ props: { class: "wide", "data-testid": "menu", onToggle } });
+      const onKeydown = vi.fn();
+      page({ props: { class: "wide", "data-testid": "menu", onToggle, onKeydown } });
       expect(byId("menu")).toBe(el());
       expect(el()).toHaveClass("context-menu", "dropdown-menu", "wide");
       rightClick(byId("report"));
       expect(onToggle).toHaveBeenCalledOnce();
+      key(item("Open"), "Escape");
+      expect(onKeydown).toHaveBeenCalledOnce();
     });
   });
 
@@ -267,6 +271,15 @@ describe("ContextMenu", () => {
       for (const target of [link("report"), more("photo"), screen.getByRole("checkbox", { name: "Pick" })]) {
         expect(rightClick(target).native).toBe(false);
       }
+    });
+
+    it("context-menu/right-click: opens for Ctrl and a click, as on a Mac, and the click does nothing more", () => {
+      const { onLink } = page();
+      press("pointerdown", link("report"), { pointerType: "mouse" });
+      link("report").dispatchEvent(new MouseEvent("contextmenu", { ctrlKey: true, bubbles: true, cancelable: true }));
+      lift(link("report"), { pointerType: "mouse" });
+      expect(isOpen()).toBe(true);
+      expect(onLink).not.toHaveBeenCalled();
     });
 
     it("context-menu/right-click: leaves a contextmenu the page has already handled alone", () => {
@@ -305,6 +318,21 @@ describe("ContextMenu", () => {
       // jsdom drops a selection as focus moves, and browsers keep it.
       expect(cleared).toHaveBeenCalledOnce();
       expect(rightClick(text).native).toBe(false);
+    });
+
+    it("context-menu/leaves-text: keeps a selection that isn't the right-click's", () => {
+      page();
+      getSelection()?.selectAllChildren(byId("report-text"));
+      const cleared = vi.spyOn(getSelection()!, "removeAllRanges");
+      rightClick(byId("photo-text"));
+      el().hidePopover();
+      vi.useFakeTimers();
+      press("pointerdown", byId("photo-text"), { pointerType: "mouse" });
+      press("pointerup", byId("photo-text"), { pointerType: "mouse" });
+      getSelection()?.selectAllChildren(byId("report-text"));
+      byId("report-text").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      expect(isOpen()).toBe(true);
+      expect(cleared).not.toHaveBeenCalled();
     });
 
     it("context-menu/leaves-outside: leaves the browser's menu outside its area and between its things", () => {
@@ -362,7 +390,7 @@ describe("ContextMenu", () => {
     it.each(KEYS)("context-menu/keyboard-opens: opens with %s on the thing with focus", (_, send) => {
       const { onOpen } = page();
       link("photo").focus();
-      send();
+      expect(send()).toBe(false);
       expect(onOpen).toHaveBeenCalledExactlyOnceWith("photo");
       expect(item("Open")).toHaveFocus();
     });
@@ -383,10 +411,38 @@ describe("ContextMenu", () => {
       expect(onOpen).toHaveBeenCalledExactlyOnceWith("report");
     });
 
+    it("context-menu/keyboard-opens: opens with a key after a press on selected text", () => {
+      page();
+      getSelection()?.selectAllChildren(byId("report"));
+      press("pointerdown", link("report"), { pointerType: "mouse" });
+      expect(key(link("report"), "ContextMenu")).toBe(false);
+      expect(isOpen()).toBe(true);
+    });
+
+    // Under the link, and not at the event's own point.
+    const asks = (init: MouseEventInit = {}) => link("report").dispatchEvent(new MouseEvent("contextmenu", { clientX: 340, clientY: 110, bubbles: true, cancelable: true, ...init }));
+    it.each<[string, () => void]>([
+      ["a click", () => (press("pointerdown", link("report"), { pointerType: "mouse" }), press("pointerup", link("report"), { pointerType: "mouse" }))],
+      ["a click that started on selected text", () => (getSelection()?.selectAllChildren(byId("report")), press("pointerdown", link("report"), { pointerType: "mouse" }), press("pointerup", link("report"), { pointerType: "mouse" }))],
+      ["a tap", () => (press("pointerdown", link("report")), press("pointerup", link("report")), vi.advanceTimersByTime(300))],
+      ["a scroll", () => (press("pointerdown", link("report")), press("pointercancel", link("report")), vi.advanceTimersByTime(300))],
+      ["a right-click whose menu your code closed", () => (rightClick(link("report")), el().hidePopover(), vi.advanceTimersByTime(300))],
+      ["a right-click that the browser's menu took", () => (press("pointerdown", byId("space"), { pointerType: "mouse" }), byId("space").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })))],
+    ])("context-menu/keyboard-opens: opens under the thing for a screen reader's contextmenu after %s", (_, act) => {
+      page();
+      boxes.set(link("report"), { left: 300, top: 100, width: 80, height: 20 });
+      vi.useFakeTimers();
+      act();
+      expect(asks({ shiftKey: true })).toBe(false);
+      expect(at()).toEqual({ left: 300, top: 124 });
+    });
+
     it("context-menu/keyboard-opens: leaves other keys, and those keys outside its area, to the page", () => {
       page();
       expect(key(link("report"), "F10")).toBe(true);
-      expect(key(link("report"), "F10", { shiftKey: true, ctrlKey: true })).toBe(true);
+      for (const modifier of ["ctrlKey", "altKey", "metaKey"]) {
+        expect(key(link("report"), "F10", { shiftKey: true, [modifier]: true })).toBe(true);
+      }
       expect(key(screen.getByRole("button", { name: "After" }), "ContextMenu")).toBe(true);
       expect(isOpen()).toBe(false);
     });
@@ -419,17 +475,39 @@ describe("ContextMenu", () => {
     it("context-menu/long-press: never opens for a held mouse button, a short tap, a second finger or a text field", () => {
       page();
       vi.useFakeTimers();
+      const stays = () => {
+        vi.advanceTimersByTime(600);
+        expect(isOpen()).toBe(false);
+      };
       press("pointerdown", link("report"), { pointerType: "mouse" });
-      vi.advanceTimersByTime(600);
+      stays();
       press("pointerdown", link("report"));
       press("pointerup", link("report"));
-      vi.advanceTimersByTime(600);
+      stays();
       press("pointerdown", link("report"));
       link("report").dispatchEvent(new PointerEvent("pointerdown", { isPrimary: false, pointerType: "touch", bubbles: true }));
-      vi.advanceTimersByTime(600);
+      stays();
       press("pointerdown", screen.getByRole("textbox", { name: "Name" }));
-      vi.advanceTimersByTime(600);
+      stays();
+    });
+
+    it("context-menu/long-press: opens nothing when the thing has gone by the time the hold ends", () => {
+      const { onOpen } = page();
+      vi.useFakeTimers();
+      press("pointerdown", byId("report-text"));
+      vi.advanceTimersByTime(300);
+      byId("report").remove();
+      vi.advanceTimersByTime(200);
       expect(isOpen()).toBe(false);
+      expect(onOpen).not.toHaveBeenCalled();
+    });
+
+    it("context-menu/long-press: opens at the finger when contextmenu comes as it lifts, as on Windows", () => {
+      page();
+      press("pointerdown", link("report"), { x: 200, y: 220 });
+      press("pointerup", link("report"), { x: 200, y: 220 });
+      link("report").dispatchEvent(new MouseEvent("contextmenu", { clientX: 200, clientY: 220, bubbles: true, cancelable: true }));
+      expect(at()).toEqual({ left: 200, top: 220 });
     });
 
     it("context-menu/scroll-opens-nothing: opens nothing once a finger moves more than 10px, or the browser takes it to scroll", () => {
@@ -468,10 +546,32 @@ describe("ContextMenu", () => {
       expect(onRename).toHaveBeenCalledOnce();
     });
 
+    it("context-menu/lift-does-nothing: follows no link when the long press comes right after a tap", () => {
+      const { onLink } = page();
+      vi.useFakeTimers();
+      press("pointerdown", link("report"));
+      press("pointerup", link("report"));
+      vi.advanceTimersByTime(100);
+      press("pointerdown", link("report"));
+      vi.advanceTimersByTime(500);
+      lift(link("report"));
+      expect(isOpen()).toBe(true);
+      expect(onLink).not.toHaveBeenCalled();
+    });
+
     it("context-menu/lift-does-nothing: hears a click of its own that comes later, as a screen reader sends", () => {
       const { onRename } = page();
       hold(link("report"));
       press("pointerup", link("report"));
+      vi.advanceTimersByTime(300);
+      item("Rename").click();
+      expect(onRename).toHaveBeenCalledOnce();
+    });
+
+    it("context-menu/lift-does-nothing: hears the next click after the browser takes the finger away", () => {
+      const { onRename } = page();
+      hold(link("report"));
+      press("pointercancel", link("report"));
       vi.advanceTimersByTime(300);
       item("Rename").click();
       expect(onRename).toHaveBeenCalledOnce();
@@ -528,6 +628,26 @@ describe("ContextMenu", () => {
       expect(at()).toEqual({ left: 700, top: 540 });
     });
 
+    it("context-menu/on-screen: comes back on the screen when its items change and make it taller", async () => {
+      const more = ref(false);
+      page({ items: () => [h(DropdownMenuItem, null, () => "Open"), more.value ? h(DropdownMenuItem, null, () => "Rename") : null] });
+      rightClick(byId("report"), { x: 300, y: 600 });
+      expect(at()).toEqual({ left: 300, top: 600 });
+      more.value = true;
+      size = { width: 200, height: 220 };
+      await nextTick();
+      await nextTick();
+      expect(at()).toEqual({ left: 300, top: 380 });
+    });
+
+    it("context-menu/on-screen: comes back on the screen when the window gets smaller", () => {
+      page();
+      rightClick(byId("report"), { x: 300, y: 600 });
+      viewport(400, 700);
+      fireEvent(window, new Event("resize"));
+      expect(at()).toEqual({ left: 100, top: 440 });
+    });
+
     it("context-menu/fits-screen: starts at the screen's edge when it's as tall as a 320 × 256 screen allows", () => {
       viewport(320, 256);
       size = { width: 288, height: 240 };
@@ -551,7 +671,9 @@ describe("ContextMenu", () => {
 
     it("context-menu/follows-thing: stays where it is when the thing leaves the page", () => {
       page();
+      boxes.set(byId("report"), { left: 100, top: 200, width: 400, height: 40 });
       rightClick(byId("report"), { x: 150, y: 210 });
+      boxes.delete(byId("report"));
       byId("report").remove();
       fireEvent.scroll(document);
       expect(at()).toEqual({ left: 150, top: 210 });
@@ -601,6 +723,7 @@ describe("ContextMenu", () => {
     it.each([
       ["press a key", () => key(item("Open"), "ArrowDown")],
       ["point at an item", () => press("pointermove", item("Rename"), { pointerType: "mouse" })],
+      ["put a finger on an item", () => (press("pointerdown", item("Rename")), item("Rename").focus())],
     ])("context-menu/focus-first-item: leaves focus where people put it once they %s", async (_, act) => {
       const { folder } = changing();
       rightClick(byId("report"));
@@ -610,6 +733,77 @@ describe("ContextMenu", () => {
       await nextTick();
       await nextTick();
       expect(item("Rename")).toHaveFocus();
+    });
+
+    it("context-menu/focus-first-item: stays on the first item when people only point at the padding", async () => {
+      const { folder } = changing();
+      rightClick(byId("report"));
+      press("pointermove", el(), { pointerType: "mouse" });
+      folder.value = true;
+      await nextTick();
+      await nextTick();
+      expect(item("Expand")).toHaveFocus();
+    });
+
+    it("context-menu/focus-return: moves no focus when your code clicks an item of a closed menu", () => {
+      page();
+      key(link("report"), "ContextMenu");
+      const open = item("Open");
+      key(open, "Escape");
+      const after = screen.getByRole("button", { name: "After" });
+      after.focus();
+      open.click();
+      expect(after).toHaveFocus();
+    });
+
+    it.each(["a tap", "a screen reader's click"])("context-menu/focus-first-item: leaves focus on an item that %s checks, when that changes the items", async (from) => {
+      const grid = ref(false);
+      page({
+        items: () => [
+          h(DropdownMenuItem, null, () => "Reset"),
+          h(DropdownMenuCheckboxItem, { checked: grid.value, "onUpdate:checked": (on: boolean) => (grid.value = on) }, () => "Show grid"),
+          grid.value ? h(DropdownMenuItem, null, () => "Grid size") : null,
+        ],
+      });
+      hold(byId("report"));
+      lift(byId("report"));
+      vi.advanceTimersByTime(300);
+      vi.useRealTimers();
+      const option = screen.getByRole("menuitemcheckbox", { name: "Show grid" });
+      if (from === "a tap") {
+        press("pointerdown", option);
+        press("pointerup", option);
+      }
+      option.focus();
+      option.click();
+      await nextTick();
+      await nextTick();
+      expect(item("Grid size")).toBeInTheDocument();
+      expect(option).toHaveFocus();
+    });
+
+    it("context-menu/focus-first-item: keeps focus on its item when people press a separator or the padding", () => {
+      page();
+      vi.useFakeTimers();
+      rightClick(byId("report"));
+      vi.advanceTimersByTime(300);
+      const mousedown = () => new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+      expect(el().dispatchEvent(mousedown())).toBe(false);
+      expect(item("Rename").dispatchEvent(mousedown())).toBe(true);
+    });
+
+    it("context-menu/focus-first-item: forgets the letters people typed when it moves to another thing, or closes", () => {
+      page();
+      rightClick(byId("report"));
+      key(item("Open"), "d");
+      expect(item("Delete file")).toHaveFocus();
+      rightClick(byId("photo"));
+      key(item("Open"), "r");
+      expect(item("Rename")).toHaveFocus();
+      key(item("Rename"), "Escape");
+      rightClick(byId("report"));
+      key(item("Open"), "d");
+      expect(item("Delete file")).toHaveFocus();
     });
 
     it("context-menu/focus-first-item: goes to the first item when the one with focus goes away", async () => {
@@ -687,6 +881,48 @@ describe("ContextMenu", () => {
       expect(after).toHaveFocus();
     });
 
+    it("context-menu/focus-return: goes to what had focus before another Context Menu, which closes first", () => {
+      render({
+        render: () => [
+          h("div", { id: "two", "data-context-value": "b", "data-testid": "b" }, "b"),
+          h(ContextMenu, { id: "second", area: "two", label: "Second" }, () => h(DropdownMenuItem, null, () => "Copy")),
+          h("a", { id: "one", href: "#a", "data-context-value": "a" }, "a"),
+          h(ContextMenu, { id: "first", area: "one", label: "First" }, () => h(DropdownMenuItem, null, () => "Open")),
+        ],
+      });
+      rightClick(link("a"));
+      rightClick(byId("b"));
+      expect([...shown].map((menu) => menu.id)).toEqual(["second"]);
+      key(item("Copy"), "Escape");
+      expect(link("a")).toHaveFocus();
+    });
+
+    it("context-menu/focus-return: gives focus back when it leaves the page while it's open, unless it has moved on", async () => {
+      const there = ref(true);
+      const onClose = vi.fn();
+      render({
+        render: () => [
+          h("a", { id: "a", href: "#a", "data-context-value": "a" }, "a"),
+          h("button", { type: "button" }, "After"),
+          there.value ? h(ContextMenu, { id: "m", area: "a", label: "File actions", onClose }, () => h(DropdownMenuItem, null, () => "Open")) : null,
+        ],
+      });
+      const after = screen.getByRole("button", { name: "After" });
+      for (const moved of [false, true]) {
+        there.value = true;
+        await nextTick();
+        rightClick(link("a"));
+        if (moved) {
+          after.focus();
+        }
+        there.value = false;
+        await nextTick();
+        expect(moved ? after : link("a")).toHaveFocus();
+        expect(link("a")).not.toHaveAttribute("data-context-open");
+      }
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("context-menu/focus-return: never loses focus when your code hides it or takes it off the page", () => {
       const { unmount, onClose } = page();
       rightClick(link("report"));
@@ -722,7 +958,7 @@ describe("ContextMenu", () => {
       // Focus elsewhere in the Dialog, like after your code moved it.
       const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
       elsewhere.focus();
-      key(elsewhere, "Escape");
+      expect(key(elsewhere, "Escape")).toBe(false);
       expect(isOpen()).toBe(false);
       expect(link("a")).toHaveFocus();
       // Not even a layer that ignores whether the key was handled hears it.
@@ -754,6 +990,17 @@ describe("ContextMenu", () => {
       press("pointerdown", item("Open"));
       press("pointerup", after);
       expect(isOpen()).toBe(true);
+    });
+
+    it("context-menu/light-dismiss: waits for the first finger to lift, and not for a second one", () => {
+      page();
+      const after = screen.getByRole("button", { name: "After" });
+      rightClick(byId("report"));
+      press("pointerdown", after);
+      after.dispatchEvent(new PointerEvent("pointerup", { isPrimary: false, pointerType: "touch", bubbles: true }));
+      expect(isOpen()).toBe(true);
+      press("pointerup", after);
+      expect(isOpen()).toBe(false);
     });
 
     it("context-menu/light-dismiss: closes on a right-click that opens the browser's menu", () => {
@@ -809,6 +1056,7 @@ describe("ContextMenu", () => {
       watchers[0]?.onclose();
       expect(onClose).toHaveBeenCalledExactlyOnceWith("closed");
       expect(link("report")).toHaveFocus();
+      expect(watchers).toHaveLength(1);
       expect(watchers[0]?.destroy).toHaveBeenCalled();
       vi.unstubAllGlobals();
     });
@@ -854,6 +1102,26 @@ describe("ContextMenu", () => {
       other.showPopover();
       expect([...shown]).toEqual([other]);
       expect(onClose).toHaveBeenCalledExactlyOnceWith("outside");
+    });
+
+    it("context-menu/one-at-a-time: stays open as a tooltip opens, and as another library's menu closes", () => {
+      page();
+      const layer = (role: string) => {
+        const popover = Object.assign(document.createElement("div"), { popover: "manual" });
+        popover.setAttribute("role", role);
+        document.body.append(popover);
+        return popover;
+      };
+      const other = layer("menu");
+      other.showPopover();
+      rightClick(byId("report"));
+      other.hidePopover();
+      expect(isOpen()).toBe(true);
+      const tooltip = layer("tooltip");
+      tooltip.showPopover();
+      expect(isOpen()).toBe(true);
+      other.remove();
+      tooltip.remove();
     });
 
     it("context-menu/nested-areas: opens only the innermost area's menu, and closes the outer one", () => {
@@ -903,6 +1171,14 @@ describe("ContextMenu", () => {
       render({ render: () => h(ContextMenu, { id: "m", area: "nowhere", label: "File actions" }, () => h(DropdownMenuItem, null, () => "")) });
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('no element has the id "nowhere"'), el());
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("has an item with no text"), expect.anything());
+    });
+
+    it("context-menu/dev-warnings: warns of nothing in production", () => {
+      vi.stubEnv("DEV", false);
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render({ render: () => h(ContextMenu, { id: "m", area: "nowhere", label: "File actions" }) });
+      expect(warn).not.toHaveBeenCalled();
+      vi.unstubAllEnvs();
     });
 
     it("context-menu/dev-warnings: stays quiet when it's built as the page shows", () => {
