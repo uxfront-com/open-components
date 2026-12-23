@@ -1431,8 +1431,11 @@ describe("Calendar", () => {
     });
 
     it("calendar/browser-today: marks no day on the server, and the browser's own once it runs", async () => {
-      // 23:30 on the last day of the year, on the clock of whoever runs this.
-      vi.useFakeTimers({ now: new Date(2026, 11, 31, 23, 30), toFake: ["Date"] });
+      // Half past midnight and 23:30 on the last day of the year, on the clock of whoever runs this.
+      // In UTC it's the day before for people in the east, and the day after for people in the west.
+      vi.useFakeTimers({ now: new Date(2026, 11, 31, 0, 30), toFake: ["Date"] });
+      expect(localToday()).toBe("2026-12-31");
+      vi.setSystemTime(new Date(2026, 11, 31, 23, 30));
       expect(localToday()).toBe("2026-12-31");
       const html = await renderToString(createSSRApp(Calendar, { label: "Date", month: "2026-12-01" }));
       expect(html).not.toContain("aria-current");
