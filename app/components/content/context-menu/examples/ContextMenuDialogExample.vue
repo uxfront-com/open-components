@@ -6,7 +6,8 @@ import DropdownMenuItem from "~/reference/dropdown-menu/DropdownMenuItem.vue";
 
 /**
  * `::context-menu-dialog-example`: a list inside a Dialog, with its Context Menu inside it too.
- * The first `Escape` closes only the menu, and the second closes the Dialog.
+ * The first `Escape` closes only the menu. The next one is for the Tooltip on the button that
+ * gets focus back, and then the Dialog.
  */
 const files = ["logo.svg", "cover.png"];
 const open = ref(false);

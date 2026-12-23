@@ -40,7 +40,7 @@ const LANGUAGES = new Map<string, string>(
 const LIST = [
 	'<ul id="files">',
 	'  <li data-context-value="report">',
-	'    <a href="/files/report">report.pdf</a>',
+	"    report.pdf",
 	"    <!-- A More actions button, with the same items in a Dropdown Menu -->",
 	"  </li>",
 	"</ul>",

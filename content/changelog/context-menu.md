@@ -1,7 +1,7 @@
 ---
 title: The Context Menu
 description: A new component page, on a menu that opens where people right-click, works from the keyboard and by touch, and leaves the browser's own menu on text.
-date: 2026-12-23T12:00:00Z
+date: 2026-12-23T04:00:00Z
 category: Components
 link:
   label: Read the Context Menu page

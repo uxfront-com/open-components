@@ -212,7 +212,7 @@ const tags = [
 		<g v-else-if="name === 'context-menu'">
 			<rect class="paper" x="32" y="12" width="176" height="96" rx="6" />
 			<rect class="line" x="46" y="25" width="64" height="5" rx="2.5" />
-			<rect class="accent-stroke" x="36" y="38" width="168" height="24" rx="4" />
+			<rect class="stroke-accent" x="36" y="38" width="168" height="24" rx="4" />
 			<rect class="text" x="46" y="47.5" width="48" height="5" rx="2.5" />
 			<rect class="line" x="46" y="70" width="56" height="5" rx="2.5" />
 			<rect class="line" x="46" y="92" width="40" height="5" rx="2.5" />

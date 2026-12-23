@@ -299,8 +299,11 @@ describe("ContextMenu", () => {
     it("context-menu/leaves-text: opens when the right-click is what selected the text, as in Safari, the next time too", () => {
       page();
       const text = byId("report-text");
+      const cleared = vi.spyOn(getSelection()!, "removeAllRanges");
       text.addEventListener("pointerdown", () => getSelection()?.selectAllChildren(text));
       expect(rightClick(text).native).toBe(false);
+      // jsdom drops a selection as focus moves, and browsers keep it.
+      expect(cleared).toHaveBeenCalledOnce();
       expect(rightClick(text).native).toBe(false);
     });
 
@@ -701,11 +704,13 @@ describe("ContextMenu", () => {
   describe("closing", () => {
     it("context-menu/contain-escape: takes the Escape that closes it, so a Dialog around it stays open", () => {
       const onDialogClose = vi.fn();
+      const heard = vi.fn();
       render({
         render: () =>
-          h(Dialog, { id: "d", title: "Files", open: true, onClose: onDialogClose }, () => [
+          h(Dialog, { id: "d", title: "Files", open: true, onClose: onDialogClose, onKeydown: (event: KeyboardEvent) => event.key === "Escape" && heard() }, () => [
             h("div", { id: "files" }, h("a", { href: "#a", "data-context-value": "a" }, "a")),
             h(ContextMenu, { id: "m", area: "files", label: "File actions" }, () => h(DropdownMenuItem, null, () => "Open")),
+            h("button", { type: "button" }, "Elsewhere"),
           ]),
       });
       const show = () => key(link("a"), "ContextMenu");
@@ -715,9 +720,13 @@ describe("ContextMenu", () => {
       expect(isOpen()).toBe(false);
       show();
       // Focus elsewhere in the Dialog, like after your code moved it.
-      link("a").focus();
-      key(link("a"), "Escape");
+      const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+      elsewhere.focus();
+      key(elsewhere, "Escape");
       expect(isOpen()).toBe(false);
+      expect(link("a")).toHaveFocus();
+      // Not even a layer that ignores whether the key was handled hears it.
+      expect(heard).not.toHaveBeenCalled();
       expect(onDialogClose).not.toHaveBeenCalled();
       key(link("a"), "Escape");
       expect(onDialogClose).toHaveBeenCalledOnce();
