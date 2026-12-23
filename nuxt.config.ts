@@ -123,6 +123,10 @@ export default defineNuxtConfig({
 	// 1200 × 600.
 	ogImage: {
 		defaults: { width: 1200, height: 630 },
+		// In milliseconds, from when an image is asked for. The build renders dozens of
+		// routes at once on one thread, so on a busy machine an image can wait past the
+		// default 15 seconds for its turn. One that never finishes still fails the build.
+		security: { renderTimeout: 5 * 60 * 1000 },
 	},
 
 	// llms.txt points agents at the MCP server (mcp/) and the agent plugin
