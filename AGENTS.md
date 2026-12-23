@@ -170,6 +170,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Checkbox |
 | Checkbox Group |
 | Combobox |
+| Context Menu |
 | Dialog |
 | Dropdown Menu |
 | Field |

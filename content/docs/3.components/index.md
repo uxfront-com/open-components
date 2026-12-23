@@ -185,6 +185,16 @@ The Dropdown Menu tucks a list of actions behind a single button, like "More act
 - [DX](/docs/components/dropdown-menu/dx)
 - [AX](/docs/components/dropdown-menu/ax)
 :::
+:::components-hub-card{preview="context-menu"}
+[Context Menu](/docs/components/context-menu)
+
+The Context Menu opens the actions for a file, a row or a shape where people right-click it.
+
+- [UI](/docs/components/context-menu/ui)
+- [UX](/docs/components/context-menu/ux)
+- [DX](/docs/components/context-menu/dx)
+- [AX](/docs/components/context-menu/ax)
+:::
 :::components-hub-card{preview="toast"}
 [Toast](/docs/components/toast)
 

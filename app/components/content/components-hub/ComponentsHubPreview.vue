@@ -208,6 +208,22 @@ const tags = [
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
 		</g>
 
+		<!-- Context Menu: a list with a marked row, and the menu open at the pointer over it. -->
+		<g v-else-if="name === 'context-menu'">
+			<rect class="paper" x="32" y="12" width="176" height="96" rx="6" />
+			<rect class="line" x="46" y="25" width="64" height="5" rx="2.5" />
+			<rect class="accent-stroke" x="36" y="38" width="168" height="24" rx="4" />
+			<rect class="text" x="46" y="47.5" width="48" height="5" rx="2.5" />
+			<rect class="line" x="46" y="70" width="56" height="5" rx="2.5" />
+			<rect class="line" x="46" y="92" width="40" height="5" rx="2.5" />
+			<rect class="paper" x="112" y="50" width="84" height="62" rx="6" />
+			<rect class="tint" x="116" y="54" width="76" height="18" rx="4" />
+			<rect class="text" x="124" y="60.5" width="40" height="5" rx="2.5" />
+			<rect class="line" x="124" y="78.5" width="52" height="5" rx="2.5" />
+			<rect class="line" x="116" y="91" width="76" height="1.5" />
+			<rect class="line" x="124" y="99.5" width="34" height="5" rx="2.5" />
+		</g>
+
 		<!-- Link: an underlined link in a paragraph. -->
 		<g v-else-if="name === 'link'">
 			<rect class="line" x="52" y="38" width="136" height="5" rx="2.5" />
