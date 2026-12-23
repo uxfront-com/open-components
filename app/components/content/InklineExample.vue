@@ -158,3 +158,19 @@ iframe,
 	height: v-bind(frameHeight);
 }
 </style>
+
+<style>
+/* An example can scroll the page, like an Accordion that brings a pressed header back into view,
+   and it can't know about this site's sticky header. So a page with an example leaves room for it. */
+html:has(.inkline-example) {
+	scroll-padding-top: calc(var(--ui-header-height) + 1rem);
+
+	/* Nuxt UI gives each heading an offset that has the header's height in it, and the browser adds
+	   the two. This takes the page's padding out of it, so links to headings land where they did. */
+	h2,
+	h3,
+	h4 {
+		--ui-header-height: -1rem;
+	}
+}
+</style>
