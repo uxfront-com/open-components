@@ -375,6 +375,9 @@ async function onKeydown(date: string, event: KeyboardEvent) {
   event.preventDefault();
   const to = within(asked);
   if (!isShown(to)) {
+    if (disabled) {
+      return;
+    }
     // Only as far as it takes: a later day turns up in the last month shown.
     const start = monthStart(to, locale);
     month.value = to < first.value ? start : addMonths(start, 1 - months, locale);
