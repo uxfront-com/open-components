@@ -33,9 +33,13 @@ How agents read, build and check a toggle group, from its accessibility tree to 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can press the items and use the arrow keys as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toggle Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toggle-group/ax#deterministic).
+The examples on these pages run on the Toggle Group from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press the items and use the arrow keys as you read.
 
-::toggle-group-playground
+Inkline's Toggle Group has the standard's names for its props and its slot, and adds a `color` and a `variant`. The examples leave both at their defaults, `neutral` and `solid`.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toggle Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toggle-group/ax#deterministic).
+
+::inkline-example{example="toggle-group/ToggleGroupPlayground" title="Toggle Group playground" controls :height="420"}
 ::
 
 | Aspect   | One on                                                             | Several on, with `multiple`                       |
@@ -160,9 +164,9 @@ function toggle(value: string) {
   model.value = values.includes(value) ? values.filter((other) => other !== value) : [...values, value];
 }
 
-// A form's reset goes back to each radio's `checked` attribute, which a client render never
-// writes. So the first value is written as the default right before the browser reads it, and
-// the app hears the change once the reset is done, unless the page cancelled it.
+// A form's reset goes back to each radio's `checked` attribute, and Vue moves that attribute
+// with the value. So the first value is written as the default right before the browser reads
+// it, and the app hears the change once the reset is done, unless the page cancelled it.
 const first = model.value;
 let form: HTMLFormElement | null = null;
 function onReset(event: Event) {
