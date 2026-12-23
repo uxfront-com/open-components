@@ -278,9 +278,35 @@ function onClose(reason: DialogCloseReason) {
   }
 }
 
+// Whether a key was pressed since it opened, so one may still be down as it closes.
+let pressed = false;
+
+// The palette closes on the first press and gives focus back, while the key may still be
+// down. Its repeats would press the button behind it, submit the form there or close the
+// Dialog under it, so the page never gets them. Another key can't repeat before it's
+// pressed, so the next press ends this. Waiting for the key to be let go wouldn't do, since
+// a Mac says nothing when that happens under ⌘. It outlives the palette, for a page that
+// takes it away as it closes.
+function ignoreHeldKey() {
+  if (!pressed) {
+    return;
+  }
+  pressed = false;
+  const onAnyKey = (event: KeyboardEvent) => {
+    if (event.repeat) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    } else {
+      window.removeEventListener("keydown", onAnyKey, true);
+    }
+  };
+  window.addEventListener("keydown", onAnyKey, true);
+}
+
 // An Escape that ends a composition is the input method's, and one that's held down is
 // still the first press, so neither reaches the Dialog.
-function onEscapeCapture(event: KeyboardEvent) {
+function onKeydownCapture(event: KeyboardEvent) {
+  pressed = true;
   if (event.key === "Escape" && (event.repeat || composing(event))) {
     event.stopPropagation();
     if (event.repeat) {
@@ -312,6 +338,7 @@ watch(
         sayStatusAfterTyping();
       }
     } else {
+      ignoreHeldKey();
       pages.value = [];
       startOver();
     }
@@ -469,6 +496,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopListening();
+  ignoreHeldKey();
   window.visualViewport?.removeEventListener("resize", fit);
   clearTimeout(hearTimer);
   clearTimeout(statusTimer);
@@ -491,7 +519,7 @@ onUnmounted(runChosen);
     :close-label="closeLabel"
     :style="room && { '--command-palette--room': room }"
     @close="onClose"
-    @keydown.capture="onEscapeCapture"
+    @keydown.capture="onKeydownCapture"
   >
     <div data-slot="palette">
       <div data-slot="search">

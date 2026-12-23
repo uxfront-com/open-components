@@ -19,7 +19,8 @@ const MODIFIERS = new Set(["mod", "ctrl", "meta", "alt", "shift"]);
  * arrive as letters, and of a screen reader's own keys.
  */
 function parse(shortcut: string): Shortcut | undefined {
-  const parts = shortcut.toLowerCase().split("+");
+  // A last + is the key itself, as in `mod++`.
+  const parts = shortcut.toLowerCase().split(/\+(?!$)/);
   const key = parts.pop();
   const has = (name: string) => parts.includes(name);
   if (!key || !parts.every((part) => MODIFIERS.has(part)) || !parts.some((part) => part !== "shift")) {

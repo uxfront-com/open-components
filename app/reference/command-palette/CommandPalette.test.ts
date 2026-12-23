@@ -210,6 +210,16 @@ describe("CommandPalette", () => {
       expect(highlighted()).toBeUndefined();
     });
 
+    it("lets go of the command people moved to when the page changes the text", async () => {
+      const { user, state } = await openPalette();
+      await user.keyboard("pro{ArrowDown}");
+      expect(highlighted()).toBe("Duplicate project");
+
+      state.text = "project";
+      await nextTick();
+      expect(highlighted()).toBe("New project");
+    });
+
     it("gives the highlighted command alone aria-selected (command-palette/highlight-selected)", async () => {
       const { user } = await openPalette();
       await user.keyboard("{ArrowDown}");
@@ -363,6 +373,32 @@ describe("CommandPalette", () => {
       }
     });
 
+    it("puts a group with nothing that can run last", async () => {
+      const { user } = await openPalette({
+        commands: [
+          { label: "A", commands: [{ value: "a", label: "Port", disabled: true }] },
+          { label: "B", commands: [{ value: "b", label: "Prot" }] },
+        ],
+      });
+      await user.keyboard("port");
+
+      expect(labels()).toEqual(["Prot", "Port"]);
+    });
+
+    it("finds a word of the name with one of its keywords, ahead of a typo", () => {
+      const command = { value: "new", label: "New project", keywords: ["create"] };
+      expect(rank(command, "create proj")).toBe(4);
+      expect(rank(command, "craete proj")).toBe(5);
+    });
+
+    it("goes back to the top of the list for a new search", async () => {
+      const { user } = await openPalette({ filter: false });
+      screen.getByRole("listbox").scrollTop = 80;
+      await user.keyboard("a");
+
+      expect(screen.getByRole("listbox").scrollTop).toBe(0);
+    });
+
     it("shows a command that's in two groups once while people type, in the first (command-palette/shown-once)", async () => {
       const { user } = await openPalette({
         commands: [{ label: "Recent", commands: [{ value: "duplicate", label: "Duplicate project" }] }, ...commands],
@@ -442,6 +478,18 @@ describe("CommandPalette", () => {
       expect(announced()).toEqual(["3 commands", "1 command. Duplicate project"]);
     });
 
+    it("counts a command that's in two groups once", async () => {
+      vi.useFakeTimers();
+      const { user } = await openPalette({
+        commands: [{ label: "Recent", commands: [people[0]!] }, { label: "Everyone", commands: people }],
+      });
+      await user.keyboard("a{Backspace}");
+      await later(1400);
+
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      expect(announced()).toEqual(["2 commands"]);
+    });
+
     it("says that nothing matches, in text that isn't an option (command-palette/no-results)", async () => {
       vi.useFakeTimers();
       const { user } = await openPalette();
@@ -474,12 +522,20 @@ describe("CommandPalette", () => {
     it("says nothing about results for older text", async () => {
       vi.useFakeTimers();
       const { user, state } = await openPalette({ filter: false, resultsFor: "", commands: people });
+      const shown = () => palette().querySelector('[data-slot="empty"]')?.textContent;
       await user.keyboard("dupl");
       await later(1400);
       expect(announced()).toEqual([]);
+      expect(shown()).toBeUndefined();
+
+      // An older answer that found nothing says nothing about the newer text, so it's still loading.
+      state.props = { filter: false, resultsFor: "dup", commands: [] };
+      await later(0);
+      expect(shown()).toBe("Loading commands");
 
       state.props = { filter: false, resultsFor: "dupl", commands: [] };
       await later(0);
+      expect(shown()).toBe("No commands found");
       expect(announced()).toEqual(["No commands found"]);
     });
   });
@@ -646,6 +702,79 @@ describe("CommandPalette", () => {
       expect(onRun.mock.calls).toEqual([["duplicate"], ["duplicate"]]);
     });
 
+    it("runs nothing for an Enter that's held down from before", async () => {
+      const { user } = await openPalette();
+      await user.keyboard("assign{Enter>4}{/Enter}");
+      expect(screen.getByRole("dialog", { name: "Assign to…" })).toBeVisible();
+
+      await user.keyboard("a");
+      await fireEvent.keyDown(field(), { key: "Enter", repeat: true });
+      expect(palette()).toBeVisible();
+    });
+
+    it("keeps a key that's still held down as it closes from the page behind it (command-palette/held-keys)", async () => {
+      const { user, onRun } = await openPalette();
+      const onKeydown = vi.fn();
+      const press = async (init: KeyboardEventInit) => {
+        const event = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init });
+        document.activeElement!.dispatchEvent(event);
+        await nextTick();
+        return event.defaultPrevented;
+      };
+
+      for (const [key, text] of [["Enter", "dupl"], ["Escape", ""]] as const) {
+        if (text) {
+          await user.keyboard(text);
+        }
+        await press({ key });
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+        expect(opener()).toHaveFocus();
+        opener().addEventListener("keydown", onKeydown);
+        // Browsers click a button for each Enter that isn't canceled.
+        expect(await press({ key, repeat: true })).toBe(true);
+        expect(await press({ key, repeat: true })).toBe(true);
+        expect(onKeydown).not.toHaveBeenCalled();
+
+        // From the next press, the keys are the page's again.
+        expect(await press({ key })).toBe(false);
+        expect(await press({ key, repeat: true })).toBe(false);
+        expect(onKeydown).toHaveBeenCalledTimes(2);
+        opener().removeEventListener("keydown", onKeydown);
+        onKeydown.mockClear();
+        await user.click(opener());
+      }
+      expect(onRun).toHaveBeenCalledExactlyOnceWith("duplicate");
+    });
+
+    it("leaves a key held down on the page alone when the page takes a closed palette away", async () => {
+      const { user, unmount } = await openPalette();
+      await user.keyboard("{Escape}");
+      await user.keyboard("a");
+      unmount();
+      const repeat = new KeyboardEvent("keydown", { key: "ArrowDown", repeat: true, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(repeat);
+
+      expect(repeat.defaultPrevented).toBe(false);
+    });
+
+    it("keeps a held key from the page that takes the palette away as it closes too", async () => {
+      const state = reactive({ open: true });
+      render({
+        render: () =>
+          state.open
+            ? h(CommandPalette, { id: "commands", commands, open: true, "onUpdate:open": (open: boolean) => (state.open = open) })
+            : h("button", "Delete"),
+      });
+      const user = userEvent.setup();
+      await user.click(field());
+      await user.keyboard("dupl{Enter>}");
+
+      const repeat = new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true });
+      screen.getByRole("button", { name: "Delete" }).dispatchEvent(repeat);
+      expect(repeat.defaultPrevented).toBe(true);
+      await user.keyboard("{/Enter}");
+    });
+
     it("fires run with the value, and never for a command with a page (command-palette/run-event)", async () => {
       vi.useFakeTimers();
       const { user, onRun } = await openPalette();
@@ -662,10 +791,16 @@ describe("CommandPalette", () => {
       vi.useFakeTimers();
       const onRun = vi.fn();
       // `open` stays true whatever it asks, until the page changes its mind.
-      const { rerender } = render(CommandPalette, { props: { id: "commands", commands, open: true, onRun } });
+      const onUpdate = vi.fn();
+      const { rerender } = render(CommandPalette, {
+        props: { id: "commands", commands, open: true, onRun, "onUpdate:open": onUpdate },
+      });
       const user = userEvent.setup({ advanceTimers: async (ms) => { await vi.advanceTimersByTimeAsync(ms); } });
+      await later(1);
       await user.click(field());
       await user.keyboard("dupl{Enter}");
+      expect(onUpdate).toHaveBeenCalledExactlyOnceWith(false);
+      expect(palette()).toBeVisible();
       await user.click(screen.getByRole("button", { name: "Close" }));
       await rerender({ open: false });
       await later(50);
@@ -799,8 +934,12 @@ describe("CommandPalette", () => {
 
       expect(press({ shiftKey: true })).toBe(false);
       expect(press()).toBe(true);
-      expect(press({ repeat: true })).toBe(true);
-      expect(state.open).toBe(true);
+      for (let repeats = 0; repeats < 3; repeats++) {
+        // Drawn in between, as it is while people hold the keys down.
+        await nextTick();
+        expect(press({ repeat: true })).toBe(true);
+        expect(state.open).toBe(true);
+      }
     });
 
     it("leaves a keydown with no key alone, like the one browsers fire as they fill in a form", () => {
@@ -849,6 +988,14 @@ describe("CommandPalette", () => {
       expect(state.open).toBe(false);
       await fireEvent.keyDown(document.body, { key: "P", ctrlKey: true, shiftKey: true });
       expect(state.open).toBe(true);
+    });
+
+    it("takes the plus key too", async () => {
+      const { state } = page({ openShortcut: "mod++" });
+      await fireEvent.keyDown(document.body, { key: "+", ctrlKey: true });
+
+      expect(state.open).toBe(true);
+      expect(warn).not.toHaveBeenCalled();
     });
 
     it("stops listening once it's gone", async () => {
