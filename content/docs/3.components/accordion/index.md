@@ -33,9 +33,13 @@ How agents read, build and check an accordion, from its accessibility tree to it
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can open the sections and tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Accordion with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/accordion/ax#deterministic).
+The examples on these pages run on the Accordion from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the sections and tab through them as you read.
 
-::accordion-playground
+Inkline's Accordion has the standard's names for its props and slots, and adds three props of its own: `color`, `variant` and `size`. The playground lets you change all three.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Accordion with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/accordion/ax#deterministic).
+
+::inkline-example{example="accordion/AccordionPlayground" title="Accordion playground" controls :height="420"}
 ::
 
 | Aspect   | Accordion                                                                                           |

@@ -3,7 +3,7 @@ import "~/reference/button/tokens.css";
 
 /**
  * The frame around each live example on the Command Palette's pages, the same as
- * AccordionExample on the Accordion's: the button that opens the palette, what ran last, and
+ * ButtonExample on the Button's: the button that opens the palette, what ran last, and
  * under them the code, which is the page's `::framework-switcher`. Nest it with as many
  * colons as the example:
  *
