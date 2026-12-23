@@ -241,10 +241,11 @@ export default defineComponent({
         ...(props.size && typeof control.type !== "string" && { size: props.size }),
       });
 
-      // A Checkbox and a Checkbox Group name themselves, so they get no label.
+      // A Checkbox and a Checkbox Group name themselves, so they get no label. Its own ID lets
+      // a price range, a group of two inputs, take it as its name with aria-labelledby.
       const label =
         props.label && (kind === "text" || kind === "switch")
-          ? h("label", { "data-slot": "label", for: id }, props.label)
+          ? h("label", { "data-slot": "label", id: id && `${id}-label`, for: id }, props.label)
           : null;
       const hint = props.hint ? h("p", { "data-slot": "hint", id: hintId }, props.hint) : null;
       // Rendered only while there's an error, so screen readers never read an empty one.
@@ -415,21 +416,21 @@ describe("Field", () => {
     expect(parts(container.firstElementChild!)).toEqual(["label", "hint", "input", "error"]);
   });
 
-  it("takes the control's id from its own id, else the control's id, else its name, and builds the hint's and error's from it", () => {
+  it("takes the control's id from its own id, else the control's id, else its name, and builds the label's, hint's and error's from it", () => {
     const ids = (props: Record<string, string>, control: Record<string, string>) => {
       const { unmount } = render(Field, {
         props: { label: "Name", hint: "As on your card", error: "Enter your name", ...props },
         slots: { default: () => h(Input, control) },
       });
       const input = screen.getByRole("textbox", { name: "Name" });
-      const result = [input.id, input.getAttribute("aria-describedby")];
+      const result = [input.id, screen.getByText("Name").id, input.getAttribute("aria-describedby")];
       unmount();
       return result;
     };
 
-    expect(ids({ id: "field" }, { id: "own", name: "full-name" })).toEqual(["field", "field-hint field-error"]);
-    expect(ids({}, { id: "own", name: "full-name" })).toEqual(["own", "own-hint own-error"]);
-    expect(ids({}, { name: "full-name" })).toEqual(["full-name", "full-name-hint full-name-error"]);
+    expect(ids({ id: "field" }, { id: "own", name: "full-name" })).toEqual(["field", "field-label", "field-hint field-error"]);
+    expect(ids({}, { id: "own", name: "full-name" })).toEqual(["own", "own-label", "own-hint own-error"]);
+    expect(ids({}, { name: "full-name" })).toEqual(["full-name", "full-name-label", "full-name-hint full-name-error"]);
   });
 
   it("describes the control with its hint, then its error, which makes it invalid, only while it has one", async () => {
@@ -661,7 +662,7 @@ describe("Field", () => {
     expect(markup(server)).toEqual(markup(container));
     expect(server.textContent).toBe(container.textContent);
     const ids = [...container.querySelectorAll("[id]")].map((element) => element.id);
-    expect(ids).toEqual(["email-hint", "email", "email-error"]);
+    expect(ids).toEqual(["email-label", "email-hint", "email", "email-error"]);
   });
 
   it("renders the same markup every time, and keeps the control across states", async () => {

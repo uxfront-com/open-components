@@ -179,6 +179,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Progress |
 | Radio Group |
 | Select |
+| Slider |
 | Spinner |
 | Switch |
 | Tabs |

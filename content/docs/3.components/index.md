@@ -281,6 +281,16 @@ The Progress shows how far along a task is, or that it's still going when nobody
 - [DX](/docs/components/progress/dx)
 - [AX](/docs/components/progress/ax)
 :::
+:::components-hub-card{preview="slider"}
+[Slider](/docs/components/slider)
+
+The Slider lets people pick a value or a range that can be rough, with a press, a drag or the keyboard.
+
+- [UI](/docs/components/slider/ui)
+- [UX](/docs/components/slider/ux)
+- [DX](/docs/components/slider/dx)
+- [AX](/docs/components/slider/ax)
+:::
 :::components-hub-card{preview="alert"}
 [Alert](/docs/components/alert)
 

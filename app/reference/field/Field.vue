@@ -157,7 +157,7 @@ export default defineComponent({
       });
 
       // A Checkbox and a Checkbox Group name themselves, so they get no label. Its own ID lets
-      // a range Slider, a group of two inputs, take it as its name with aria-labelledby.
+      // a price range, a group of two inputs, take it as its name with aria-labelledby.
       const label =
         props.label && (kind === "text" || kind === "switch")
           ? h("label", { "data-slot": "label", id: id && `${id}-label`, for: id }, props.label)
