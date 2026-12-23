@@ -185,6 +185,16 @@ The Dropdown Menu tucks a list of actions behind a single button, like "More act
 - [DX](/docs/components/dropdown-menu/dx)
 - [AX](/docs/components/dropdown-menu/ax)
 :::
+:::components-hub-card{preview="command-palette"}
+[Command Palette](/docs/components/command-palette)
+
+The Command Palette finds and runs any command in an app, as people type its name.
+
+- [UI](/docs/components/command-palette/ui)
+- [UX](/docs/components/command-palette/ux)
+- [DX](/docs/components/command-palette/dx)
+- [AX](/docs/components/command-palette/ax)
+:::
 :::components-hub-card{preview="toast"}
 [Toast](/docs/components/toast)
 
