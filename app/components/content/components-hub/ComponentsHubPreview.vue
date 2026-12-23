@@ -230,6 +230,21 @@ const tags = [
 			<rect class="line" x="56" y="84" width="112" height="5" rx="2.5" />
 		</g>
 
+		<!-- Accordion: three sections with a line between them, the first one open. -->
+		<g v-else-if="name === 'accordion'">
+			<rect class="paper" x="52" y="12" width="136" height="96" rx="8" />
+			<rect class="text" x="64" y="24" width="64" height="6" rx="3" />
+			<path class="stroke" d="M167 29.5 l5 -5 l5 5" />
+			<rect class="line" x="64" y="39" width="104" height="5" rx="2.5" />
+			<rect class="line" x="64" y="49" width="80" height="5" rx="2.5" />
+			<rect class="line" x="52" y="62" width="136" height="1.5" />
+			<rect class="text" x="64" y="71" width="76" height="6" rx="3" />
+			<path class="stroke" d="M167 71.5 l5 5 l5 -5" />
+			<rect class="line" x="52" y="85" width="136" height="1.5" />
+			<rect class="text" x="64" y="94" width="52" height="6" rx="3" />
+			<path class="stroke" d="M167 94.5 l5 5 l5 -5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />

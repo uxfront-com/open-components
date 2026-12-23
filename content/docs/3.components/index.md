@@ -223,6 +223,17 @@ The Tabs switches between panels of related content, one at a time.
 - [DX](/docs/components/tabs/dx)
 - [AX](/docs/components/tabs/ax)
 :::
+
+:::components-hub-card{preview="accordion"}
+[Accordion](/docs/components/accordion)
+
+The Accordion opens and closes the sections of a page, like the questions in an FAQ.
+
+- [UI](/docs/components/accordion/ui)
+- [UX](/docs/components/accordion/ux)
+- [DX](/docs/components/accordion/dx)
+- [AX](/docs/components/accordion/ax)
+:::
 ::
 
 ## Feedback and display
