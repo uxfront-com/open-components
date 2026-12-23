@@ -1,7 +1,7 @@
 ---
 title: The Skeleton
 description: A new component page, on a skeleton that holds the layout while content loads, moves nothing when it arrives and leaves the words to the page.
-date: 2026-12-23T16:20:00Z
+date: 2026-12-23T15:45:00Z
 category: Components
 link:
   label: Read the Skeleton page
