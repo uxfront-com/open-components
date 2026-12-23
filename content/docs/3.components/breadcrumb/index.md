@@ -241,7 +241,8 @@ const isCurrent = (item: BreadcrumbItem) => item === items.at(-1);
     padding: 0;
     list-style: none;
   }
-  /* A step can shrink, so a long name wraps inside it, beside its separator. */
+  /* A long name wraps inside its step, beside its separator. The Link's own least width lets it
+     shrink that far, and keeps a short name 24px wide, so nothing here sets another. */
   .breadcrumb [data-slot="item"] {
     display: inline-flex;
     align-items: flex-start;
@@ -249,9 +250,6 @@ const isCurrent = (item: BreadcrumbItem) => item === items.at(-1);
     margin: 0;
     padding: 0;
     vertical-align: top;
-  }
-  .breadcrumb [data-slot="item"] > :deep(*) {
-    min-width: 0;
   }
 
   /* As tall as a step's first line, and mirrored in right-to-left, whatever is in it. */
