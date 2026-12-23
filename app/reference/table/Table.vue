@@ -179,8 +179,6 @@ function measure() {
 }
 
 let resizes: ResizeObserver | undefined;
-// Hears of every control that goes, whether its row goes too or its cell shows something else.
-let removals: MutationObserver | undefined;
 onMounted(() => {
   // The live region has to be in the page before the first message.
   prepareAnnouncer();
@@ -190,15 +188,12 @@ onMounted(() => {
       resizes.observe(el);
     }
   }
-  removals = new MutationObserver(keepFocus);
   if (table.value) {
-    removals.observe(table.value, { childList: true, subtree: true });
+    // Hears of every control that goes, whether its row goes too or its cell shows something else.
+    new MutationObserver(keepFocus).observe(table.value, { childList: true, subtree: true });
   }
 });
-onBeforeUnmount(() => {
-  resizes?.disconnect();
-  removals?.disconnect();
-});
+onBeforeUnmount(() => resizes?.disconnect());
 watch(() => [stickyHeader, stickyColumn], measure, { flush: "post" });
 
 // The control people are on, until they leave it.

@@ -207,6 +207,27 @@ describe("Table", () => {
       expect(boxes()).toEqual(["lg", "lg", "lg", "lg"]);
     });
 
+    it("marks every checkbox's cell, and what a message row holds (table/data-attributes)", () => {
+      const { page } = renderPage({ selectable: true });
+      const cells = screen.getAllByRole("checkbox").map((box) => box.closest("td")?.dataset.slot);
+      expect(cells).toEqual(["check", "check", "check", "check"]);
+      page.rows = [];
+      return nextTick(() => {
+        expect(document.querySelector('[data-slot="message"] [data-slot="content"]')).toHaveTextContent("Nothing to show");
+      });
+    });
+
+    it("draws both arrows in a hidden picture, on a sort button and on a column sorted without one", () => {
+      renderPage({ sort: { key: "role", direction: "ascending" } });
+      const arrows = [...document.querySelectorAll('[data-slot="arrow"]')];
+      // The two sortable columns, and Role, which is sorted and has no button.
+      expect(arrows).toHaveLength(3);
+      for (const arrow of arrows) {
+        expect(arrow).toHaveAttribute("aria-hidden", "true");
+        expect([...arrow.querySelectorAll("path")].map((path) => path.dataset.mark)).toEqual(["up", "down"]);
+      }
+    });
+
     it("shows a missing value as an empty cell, and spans every column with its message", () => {
       const rows = [{ id: "mary", name: "Mary Jackson", role: undefined, amount: null }];
       render(Table as never, { props: { id: "team", caption: "Team", columns: COLUMNS, rows, error: "No.", selectable: true } as never });
@@ -238,6 +259,7 @@ describe("Table", () => {
     it("keeps a sort button's name when its label is hidden from sight", () => {
       renderPage({ columns: [{ key: "name", label: "Name", sortable: true, hiddenLabel: true }] });
       expect(screen.getByRole("button", { name: "Name" })).toBeInTheDocument();
+      expect(document.querySelector('[data-slot="sort"] [data-slot="label"]')).toHaveAttribute("data-hidden", "");
     });
 
     it("asks for ascending first, then for the other direction, and for ascending on another column (table/sort-order)", async () => {
