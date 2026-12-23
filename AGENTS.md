@@ -189,6 +189,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Toast |
 | Toaster |
 | Tooltip |
+| Tree View |
 | Escape |
 | Claude Code |
 | Codex |

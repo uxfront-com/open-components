@@ -245,6 +245,20 @@ const tags = [
 			<path class="stroke" d="M167 94.5 l5 5 l5 -5" />
 		</g>
 
+		<!-- Tree View: an open branch with its items, one of them selected, and a closed branch. -->
+		<g v-else-if="name === 'tree-view'">
+			<rect class="paper" x="52" y="12" width="136" height="96" rx="8" />
+			<path class="stroke" d="M65 26.5 l4 4 l4 -4" />
+			<rect class="text" x="80" y="25" width="56" height="6" rx="3" />
+			<rect class="line" x="68.5" y="38" width="1" height="42" />
+			<rect class="line" x="94" y="43" width="64" height="5" rx="2.5" />
+			<rect class="tint" x="76" y="55" width="104" height="17" rx="3" />
+			<rect class="accent" x="76" y="55" width="3" height="17" rx="1.5" />
+			<rect class="text" x="94" y="60.5" width="48" height="6" rx="3" />
+			<path class="stroke" d="M67 85 l4 4 l-4 4" />
+			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />

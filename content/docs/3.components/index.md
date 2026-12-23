@@ -234,6 +234,17 @@ The Accordion opens and closes the sections of a page, like the questions in an 
 - [DX](/docs/components/accordion/dx)
 - [AX](/docs/components/accordion/ax)
 :::
+
+:::components-hub-card{preview="tree-view"}
+[Tree View](/docs/components/tree-view)
+
+The Tree View lets people browse nested items and pick from them, like the folders in a file explorer.
+
+- [UI](/docs/components/tree-view/ui)
+- [UX](/docs/components/tree-view/ux)
+- [DX](/docs/components/tree-view/dx)
+- [AX](/docs/components/tree-view/ax)
+:::
 ::
 
 ## Feedback and display
