@@ -240,6 +240,16 @@ The Spinner shows that something is busy, for a wait of unknown length.
 - [DX](/docs/components/spinner/dx)
 - [AX](/docs/components/spinner/ax)
 :::
+:::components-hub-card{preview="badge"}
+[Badge](/docs/components/badge)
+
+The Badge marks a status or a count, like "New" or "3".
+
+- [UI](/docs/components/badge/ui)
+- [UX](/docs/components/badge/ux)
+- [DX](/docs/components/badge/dx)
+- [AX](/docs/components/badge/ax)
+:::
 :::components-hub-card{preview="avatar"}
 [Avatar](/docs/components/avatar)
 

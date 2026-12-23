@@ -287,6 +287,16 @@ const tags = [
 			<path class="stroke" d="M206 88 L214 96 M214 88 L206 96" />
 		</g>
 
+		<!-- Badge: a heading's text with a count after it, and a status in a softer badge. -->
+		<g v-else-if="name === 'badge'">
+			<rect class="text" x="66" y="37" width="72" height="8" rx="4" />
+			<circle class="accent" cx="160" cy="41" r="13" />
+			<rect class="on-accent" x="155" y="38.5" width="10" height="5" rx="2.5" />
+			<rect class="line" x="66" y="77" width="44" height="6" rx="3" />
+			<rect class="tint-accent" x="120" y="68" width="54" height="24" rx="12" />
+			<rect class="accent" x="132" y="77.5" width="30" height="5" rx="2.5" />
+		</g>
+
 		<!-- Card: a container with media, a title and text. -->
 		<g v-else-if="name === 'card'">
 			<rect class="paper" x="72" y="14" width="96" height="92" rx="8" />
