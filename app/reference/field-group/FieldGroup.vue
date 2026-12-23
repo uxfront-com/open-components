@@ -72,6 +72,8 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     --field-group--select--min-width: 6rem;
     /* 1 in a row and 0 in a column, so each rule below is written once for both. */
     --field-group--row: 1;
+    /* 1 where the group itself runs right to left. */
+    --field-group--rtl: 0;
 
     display: inline-flex;
     /* Never wraps: CSS can't tell which control starts a new line, so its corners would be wrong. */
@@ -82,6 +84,9 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     max-width: 100%;
     vertical-align: middle;
     color: var(--color--neutral-text);
+  }
+  .field-group:dir(rtl) {
+    --field-group--rtl: 1;
   }
   .field-group:is([data-orientation="vertical"], [data-orientation="responsive"]) {
     --field-group--row: 0;
@@ -148,11 +153,24 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     ) {
     --field-group--before: 1;
   }
+  /* Logical sides follow the element's own direction, and a seam follows the group's. The two
+     differ for https:// or an empty dir="auto" Textarea in a right-to-left group, so this is
+     1 where an element's start is on the side of the group's end. */
+  .field-group > *,
+  .field-group :is(.input, .textarea > [data-slot="control"], .select, .combobox, .button) {
+    --field-group--flip: var(--field-group--rtl);
+  }
+  .field-group > :dir(rtl),
+  .field-group :is(.input, .textarea > [data-slot="control"], .select, .combobox, .button):dir(rtl) {
+    --field-group--flip: calc(1 - var(--field-group--rtl));
+  }
+
   /* Each one overlaps the one before by 1px, so every control keeps its four borders, and
      nothing moves when another one comes on top. */
   .field-group[data-orientation] > :not([popover], dialog) {
     margin-block-start: calc(-1px * var(--field-group--after, 0) * (1 - var(--field-group--row)));
-    margin-inline-start: calc(-1px * var(--field-group--after, 0) * var(--field-group--row));
+    margin-inline-start: calc(-1px * var(--field-group--after, 0) * var(--field-group--row) * (1 - var(--field-group--flip)));
+    margin-inline-end: calc(-1px * var(--field-group--after, 0) * var(--field-group--row) * var(--field-group--flip));
   }
   .field-group[data-orientation="vertical"] > * {
     --field-group--clip-x: visible;
@@ -278,21 +296,35 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     --field-group--radius: var(--field-group--text--radius);
   }
 
-  /* The corners. In a row, the two at the start of a control are square after another, and the
-     two at its end before one. In a column, it's the two at its top, and the two under it.
+  /* The corners. In a row, the two on the side of the control before it are square, and the two
+     on the side of the one after it. In a column, it's the two at its top, and the two under it.
      [data-orientation] is here so these win over the controls' own, whichever loads first. */
   .field-group[data-orientation]
     :is(.input, .textarea > [data-slot="control"], .select, .combobox, .button),
   .field-group[data-orientation] > :is(.badge, [data-slot="text"]) {
-    border-start-start-radius: calc(var(--field-group--radius) * (1 - var(--field-group--after, 0)));
-    border-end-end-radius: calc(var(--field-group--radius) * (1 - var(--field-group--before, 0)));
+    /* What's at the element's own start and end in a row: 1 for a neighbor, and 0 for none. */
+    --field-group--start: calc(
+      var(--field-group--after, 0) * (1 - var(--field-group--flip)) + var(--field-group--before, 0) * var(--field-group--flip)
+    );
+    --field-group--end: calc(
+      var(--field-group--before, 0) * (1 - var(--field-group--flip)) + var(--field-group--after, 0) * var(--field-group--flip)
+    );
+
+    border-start-start-radius: calc(
+      var(--field-group--radius) *
+        (1 - var(--field-group--start) * var(--field-group--row) - var(--field-group--after, 0) * (1 - var(--field-group--row)))
+    );
+    border-end-end-radius: calc(
+      var(--field-group--radius) *
+        (1 - var(--field-group--end) * var(--field-group--row) - var(--field-group--before, 0) * (1 - var(--field-group--row)))
+    );
     border-start-end-radius: calc(
       var(--field-group--radius) *
-        (1 - var(--field-group--before, 0) * var(--field-group--row) - var(--field-group--after, 0) * (1 - var(--field-group--row)))
+        (1 - var(--field-group--end) * var(--field-group--row) - var(--field-group--after, 0) * (1 - var(--field-group--row)))
     );
     border-end-start-radius: calc(
       var(--field-group--radius) *
-        (1 - var(--field-group--after, 0) * var(--field-group--row) - var(--field-group--before, 0) * (1 - var(--field-group--row)))
+        (1 - var(--field-group--start) * var(--field-group--row) - var(--field-group--before, 0) * (1 - var(--field-group--row)))
     );
   }
 
@@ -311,12 +343,12 @@ const role = computed(() => (ariaLabelledby || label ? "group" : undefined));
     );
     border-inline-start-color: color-mix(
       in srgb,
-      currentColor calc(var(--field-group--line--strength) * var(--field-group--line-after, 0) * var(--field-group--row)),
+      currentColor calc(var(--field-group--line--strength) * (var(--field-group--line-after, 0) * (1 - var(--field-group--flip)) + var(--field-group--line-before, 0) * var(--field-group--flip)) * var(--field-group--row)),
       transparent
     );
     border-inline-end-color: color-mix(
       in srgb,
-      currentColor calc(var(--field-group--line--strength) * var(--field-group--line-before, 0) * var(--field-group--row)),
+      currentColor calc(var(--field-group--line--strength) * (var(--field-group--line-before, 0) * (1 - var(--field-group--flip)) + var(--field-group--line-after, 0) * var(--field-group--flip)) * var(--field-group--row)),
       transparent
     );
   }

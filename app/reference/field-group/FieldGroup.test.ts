@@ -35,6 +35,17 @@ describe("field-group/role-with-name", () => {
     expect(screen.getByRole("group", { name: "Convert money" })).not.toHaveAttribute("aria-label");
   });
 
+  it("is a group when only visible text names it", () => {
+    render({
+      render: () => [
+        h("h2", { id: "convert" }, "Convert money"),
+        h(FieldGroup, { ariaLabelledby: "convert" }, controls),
+      ],
+    });
+
+    expect(screen.getByRole("group", { name: "Convert money" })).toBeVisible();
+  });
+
   it("has no role without a name, and none with an empty one", async () => {
     const { container, rerender } = render(FieldGroup, { slots: { default: controls } });
     expect(root(container)).not.toHaveAttribute("role");
