@@ -202,6 +202,17 @@ const tags = [
 			<rect class="text" x="164" y="57" width="28" height="6" rx="3" />
 		</g>
 
+		<!-- Field Group: a select, an input and a button, joined into one bar. -->
+		<g v-else-if="name === 'field-group'">
+			<path class="paper" d="M84 44 h-48 a8 8 0 0 0 -8 8 v16 a8 8 0 0 0 8 8 h48 z" />
+			<rect class="text" x="40" y="57" width="20" height="6" rx="3" />
+			<path class="stroke" d="M67 58 l4 4 l4 -4" />
+			<rect class="paper" x="84" y="44" width="72" height="32" />
+			<rect class="line" x="96" y="57" width="36" height="6" rx="3" />
+			<path class="accent" d="M156 44 h48 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-48 z" />
+			<rect class="on-accent" x="168" y="57" width="32" height="6" rx="3" />
+		</g>
+
 		<!-- Dialog: a modal over a dimmed page, with its title, text and actions. -->
 		<g v-else-if="name === 'dialog'">
 			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />

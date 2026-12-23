@@ -252,7 +252,11 @@ export default defineNuxtConfig({
 				// sets. The Button's tokens are on :root, but the examples set color-scheme
 				// on their frame, so every token came out invalid and the buttons lost
 				// their colors. light-dark() has been Baseline since May 2024, so keep it.
-				exclude: Features.LightDark,
+				//
+				// It also rewrites :dir(rtl) into a list of languages, which misses a part
+				// whose direction isn't its language's, like https:// or an empty
+				// dir="auto" field in Arabic. :dir() has been Baseline since December 2023.
+				exclude: Features.LightDark | Features.DirSelector,
 			},
 		},
 	},

@@ -5,12 +5,14 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 import Checkbox from "../checkbox/Checkbox.vue";
 import CheckboxGroup from "../checkbox-group/CheckboxGroup.vue";
+import FieldGroup from "../field-group/FieldGroup.vue";
 import Input from "../input/Input.vue";
 import Radio from "../radio-group/Radio.vue";
 import RadioGroup from "../radio-group/RadioGroup.vue";
 import Switch from "../switch/Switch.vue";
 import Textarea from "../textarea/Textarea.vue";
 import Field from "./Field.vue";
+import type { FieldControlAttrs } from "./Field.vue";
 
 const parts = (root: Element) => [...root.children].map((part) => part.getAttribute("data-slot") ?? part.className);
 
@@ -281,6 +283,66 @@ describe("Field", () => {
 
     const other = render(Field, { props: { id: "name", label: "Full name" }, slots: { default: () => h(Input, { size: "sm" }) } });
     expect(other.container.firstElementChild).toHaveAttribute("data-size", "sm");
+  });
+
+  // field-group/field-around: the Field labels the group's main control, and the group stays as it is.
+  it("hands a Field Group's main control its id, description and states, and sets none of them on the group", async () => {
+    const { container, rerender } = render(Field, {
+      props: { id: "amount", label: "Amount", hint: "Between 1 and 10,000", required: true },
+      slots: {
+        default: (control: FieldControlAttrs) =>
+          h(FieldGroup, { label: "Convert money" }, () => [
+            h(Input, { "aria-label": "Currency" }),
+            h(Input, control),
+          ]),
+      },
+    });
+
+    const group = screen.getByRole("group", { name: "Convert money" });
+    const amount = within(group).getByRole("textbox", { name: "Amount" });
+    const currency = within(group).getByRole("textbox", { name: "Currency" });
+    expect(parts(container.firstElementChild!)).toEqual(["label", "hint", "field-group"]);
+    expect(container.firstElementChild).toHaveAttribute("data-control", "field-group");
+    expect(amount).toHaveAttribute("id", "amount");
+    expect(amount).toBeRequired();
+    expect(amount).toHaveAccessibleDescription("Between 1 and 10,000");
+    expect(amount).not.toHaveAttribute("aria-invalid");
+
+    await rerender({ error: "Enter an amount of 1 or more", disabled: true });
+    expect(amount).toHaveAttribute("aria-invalid", "true");
+    expect(amount).toHaveAccessibleDescription("Between 1 and 10,000 Enter an amount of 1 or more");
+    expect(amount).toBeDisabled();
+
+    for (const name of ["id", "aria-invalid", "aria-describedby", "required", "disabled", "size"]) {
+      expect(group).not.toHaveAttribute(name);
+    }
+    for (const name of ["id", "aria-invalid", "aria-describedby", "required", "disabled"]) {
+      expect(currency).not.toHaveAttribute(name);
+    }
+
+    await rerender({ disabled: false });
+    await userEvent.click(screen.getByText("Amount"));
+    expect(amount).toHaveFocus();
+  });
+
+  it("warns in development when nothing in a Field Group has the Field's id", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const mount = (id: string | undefined, control: Record<string, string>) => {
+      warn.mockClear();
+      render(Field, {
+        props: { id, label: "Amount" },
+        slots: { default: () => h(FieldGroup, { id: "group" }, () => h(Input, control)) },
+      }).unmount();
+    };
+
+    mount("amount", { id: "amount" });
+    expect(warn).not.toHaveBeenCalled();
+    // The group's own ID isn't the control's, so it doesn't stand in for the Field's.
+    mount(undefined, { id: "amount" });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("has no id"));
+    mount("amount", {});
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("main control"));
+    warn.mockRestore();
   });
 
   it("renders the same markup on the server as on the client, with no generated IDs", async () => {
