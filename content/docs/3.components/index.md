@@ -362,6 +362,16 @@ The Progress shows how far along a task is, or that it's still going when nobody
 - [DX](/docs/components/progress/dx)
 - [AX](/docs/components/progress/ax)
 :::
+:::components-hub-card{preview="skeleton"}
+[Skeleton](/docs/components/skeleton)
+
+The Skeleton holds the layout while content loads, so nothing moves when it arrives.
+
+- [UI](/docs/components/skeleton/ui)
+- [UX](/docs/components/skeleton/ux)
+- [DX](/docs/components/skeleton/dx)
+- [AX](/docs/components/skeleton/ax)
+:::
 :::components-hub-card{preview="slider"}
 [Slider](/docs/components/slider)
 
