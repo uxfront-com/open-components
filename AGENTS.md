@@ -165,6 +165,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Alert |
 | Avatar |
 | Badge |
+| Breadcrumb |
 | Button |
 | Calendar |
 | Card |
