@@ -1,0 +1,210 @@
+/* What the Pagination draws. The root sets every variable, so one class on it restyles the row.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .pagination {
+    --pagination--gap: 0.25rem;
+    /* The height of every item, and the least width of a page and an ellipsis. */
+    --pagination--item--size: 2.5rem;
+    --pagination--item--padding: 0.75rem;
+    --pagination--item--gap: 0.375rem;
+    --pagination--item--radius: 0.5rem;
+    --pagination--item--font-size: 0.875rem;
+    --pagination--item--color: var(--color--neutral-text);
+    --pagination--item--background: transparent;
+    --pagination--item--border-color: transparent;
+    /* The current page: the text's color as its fill, and the color behind the text as its text. */
+    --pagination--current--color: var(--color--neutral-contrast);
+    --pagination--current--background: var(--color--neutral-text);
+    --pagination--current--border-color: transparent;
+    --pagination--icon--size: 1rem;
+
+    color: var(--color--neutral-text);
+    font-size: var(--pagination--item--font-size);
+    line-height: 1.25;
+    /* Every digit is as wide as the next, so a page is as wide as any other with as many digits. */
+    font-variant-numeric: tabular-nums;
+  }
+  /* The theme's tokens use light-dark(), so a surface that's always light, or always dark, picks its side. */
+  .pagination[data-color="light"] {
+    color-scheme: light;
+  }
+  .pagination[data-color="dark"] {
+    color-scheme: dark;
+  }
+
+  .pagination[data-size="sm"] {
+    --pagination--item--size: 2rem;
+    --pagination--item--padding: 0.5rem;
+    --pagination--item--gap: 0.25rem;
+    --pagination--item--radius: 0.375rem;
+    --pagination--item--font-size: 0.75rem;
+    --pagination--icon--size: 0.875rem;
+  }
+  .pagination[data-size="lg"] {
+    --pagination--item--size: 3rem;
+    --pagination--item--padding: 1rem;
+    --pagination--item--gap: 0.5rem;
+    --pagination--item--font-size: 1rem;
+    --pagination--icon--size: 1.25rem;
+  }
+
+  .pagination[data-variant="solid"] {
+    --pagination--item--color: var(--color--neutral-contrast);
+    --pagination--item--background: var(--color--neutral);
+    --pagination--current--color: var(--color--neutral);
+    --pagination--current--background: var(--color--neutral-contrast);
+    /* The fill is the page's own color here, so the border gives it its shape. */
+    --pagination--current--border-color: var(--color--neutral);
+  }
+  .pagination[data-variant="outline"] {
+    --pagination--item--border-color: color-mix(in srgb, var(--color--neutral-text) 40%, transparent);
+  }
+  .pagination:is([data-variant="soft"], [data-variant="subtle"]) {
+    --pagination--item--background: color-mix(in srgb, var(--color--neutral) 12%, transparent);
+  }
+  .pagination[data-variant="subtle"] {
+    --pagination--item--border-color: color-mix(in srgb, var(--color--neutral-text) 25%, transparent);
+  }
+
+  /* It wraps, in its own order, and drops nothing on a small screen. */
+  .pagination > [data-slot="list"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pagination--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pagination [data-slot="item"] {
+    display: flex;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The Link and the Button share this look. Both attributes are here to outrank their own styles,
+     which are in this layer too. */
+  .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page] {
+    --link--gap: 0px;
+    --link--icon--size: var(--pagination--icon--size);
+    --button--icon--size: var(--pagination--icon--size);
+    /* The state layer lays the text's color over the background. */
+    --pagination--state: 0%;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pagination--item--gap);
+    box-sizing: border-box;
+    min-width: var(--pagination--item--size);
+    min-height: var(--pagination--item--size);
+    padding: 0.125rem 0.25rem;
+    /* Transparent until a variant colors it. Forced colors mode draws it either way. */
+    border: 1px solid var(--pagination--item--border-color);
+    border-radius: var(--pagination--item--radius);
+    background-color: var(--pagination--item--background);
+    background-image: linear-gradient(color-mix(in srgb, currentColor var(--pagination--state), transparent) 0 0);
+    color: var(--pagination--item--color);
+    font: inherit;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pagination [data-slot="list"] > [data-slot="item"] > :is([data-kind="previous"], [data-kind="next"])[data-page] {
+    padding-inline: var(--pagination--item--padding);
+  }
+  .pagination[data-variant="link"] [data-slot="list"] > [data-slot="item"] > [data-kind][data-page] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .pagination [data-slot="item"] > * > :is([data-slot="leading"], [data-slot="trailing"]) {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .pagination [data-slot="icon"] {
+    flex-shrink: 0;
+    width: var(--pagination--icon--size);
+    height: var(--pagination--icon--size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pagination [data-slot="icon"]:dir(rtl) {
+    scale: -1 1;
+  }
+  .pagination [data-slot="ellipsis"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pagination--item--size);
+    min-height: var(--pagination--item--size);
+  }
+
+  /* States. Each one reads the attribute that exposes it. */
+  @media (hover: hover) {
+    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page]:hover {
+      --pagination--state: 8%;
+    }
+  }
+  .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page]:active {
+    --pagination--state: 12%;
+  }
+  .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page]:focus-visible {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+  }
+  /* After hover, so the current page keeps its fill under the pointer. */
+  .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page][aria-current="page"] {
+    --pagination--state: 0%;
+
+    border-color: var(--pagination--current--border-color);
+    background-color: var(--pagination--current--background);
+    color: var(--pagination--current--color);
+    text-decoration: none;
+  }
+  /* It still takes the pointer. A click that passed through it would land on the page, and take focus away. */
+  .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page][aria-disabled="true"] {
+    --pagination--state: 0%;
+
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* On touch screens, every item is at least 44 × 44px. The ellipsis grows with the controls, or
+     Next would move whenever a page takes its place. */
+  @media (any-pointer: coarse) {
+    .pagination [data-slot="list"] > [data-slot="item"] > :is([data-kind][data-page], [data-slot="ellipsis"]) {
+      min-width: max(2.75rem, var(--pagination--item--size));
+      min-height: max(2.75rem, var(--pagination--item--size));
+    }
+  }
+
+  /* Forced colors mode drops every background, and draws every border. */
+  @media (forced-colors: active) {
+    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page]:focus-visible {
+      outline-color: Highlight;
+    }
+    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page][aria-current="page"] {
+      /* We set a system color pair ourselves, so opt out, or the browser puts a
+         Canvas backplate behind the number. */
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .pagination [data-slot="list"] > [data-slot="item"] > [data-kind][data-page][aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}

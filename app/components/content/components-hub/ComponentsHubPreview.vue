@@ -381,6 +381,21 @@ const tags = [
 			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
 		</g>
 
+		<!-- Pagination: an arrow at each end, two pages, the current one and an ellipsis. -->
+		<g v-else-if="name === 'pagination'">
+			<path class="stroke" d="M40 54 l-6 6 l6 6" />
+			<rect class="paper" x="56" y="47" width="26" height="26" rx="6" />
+			<rect class="text" x="64" y="57" width="10" height="6" rx="3" />
+			<rect class="accent" x="90" y="47" width="26" height="26" rx="6" />
+			<rect class="on-accent" x="98" y="57" width="10" height="6" rx="3" />
+			<rect class="paper" x="124" y="47" width="26" height="26" rx="6" />
+			<rect class="text" x="132" y="57" width="10" height="6" rx="3" />
+			<circle class="text" cx="165" cy="60" r="2" />
+			<circle class="text" cx="173" cy="60" r="2" />
+			<circle class="text" cx="181" cy="60" r="2" />
+			<path class="stroke" d="M200 54 l6 6 l-6 6" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />

@@ -326,6 +326,16 @@ The Tree View lets people browse nested items and pick from them, like the folde
 - [DX](/docs/components/tree-view/dx)
 - [AX](/docs/components/tree-view/ax)
 :::
+:::components-hub-card{preview="pagination"}
+[Pagination](/docs/components/pagination)
+
+The Pagination moves people through a long list a page at a time, and tells them which page they're on.
+
+- [UI](/docs/components/pagination/ui)
+- [UX](/docs/components/pagination/ux)
+- [DX](/docs/components/pagination/dx)
+- [AX](/docs/components/pagination/ax)
+:::
 ::
 
 ## Feedback and display
