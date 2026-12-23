@@ -208,10 +208,30 @@ const tags = [
 			<rect class="line" x="90" y="95.5" width="40" height="5" rx="2.5" />
 		</g>
 
+		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
+		<g v-else-if="name === 'tabs'">
+			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
+			<rect class="line" x="104" y="30" width="32" height="6" rx="3" />
+			<rect class="line" x="156" y="30" width="28" height="6" rx="3" />
+			<rect class="line" x="44" y="46" width="152" height="1.5" />
+			<rect class="accent" x="44" y="45" width="52" height="3" />
+			<rect class="paper" x="44" y="58" width="152" height="46" rx="6" />
+			<rect class="text" x="56" y="70" width="72" height="5" rx="2.5" />
+			<rect class="line" x="56" y="84" width="112" height="5" rx="2.5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
 			<path class="arc" d="M120 38 A22 22 0 0 1 142 60" />
+		</g>
+
+		<!-- Progress: a label and a count, above a track that's partly filled. -->
+		<g v-else-if="name === 'progress'">
+			<rect class="text" x="50" y="42" width="56" height="6" rx="3" />
+			<rect class="line" x="162" y="42" width="28" height="6" rx="3" />
+			<rect class="paper" x="50" y="60" width="140" height="12" rx="6" />
+			<rect class="accent" x="50" y="60" width="84" height="12" rx="6" />
 		</g>
 
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
