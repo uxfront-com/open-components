@@ -30,7 +30,7 @@ const {
 const model = defineModel<string>();
 
 const emit = defineEmits<{
-  /** People put in the code's last character. It fires once for each code, and never when the app sets the value. */
+  /** People put in the code's last character. It fires once for each code, and never for one the app sets or one that's there as the script starts. */
   complete: [code: string];
 }>();
 
@@ -81,7 +81,7 @@ interface Edited {
 }
 
 /** The field before an edit, since browsers only say what it holds after one. */
-let before: { value: string; start: number; end: number; typed?: string } | undefined;
+let before: { value: string; start: number; end: number } | undefined;
 
 const fieldOf = (event: Event) => event.currentTarget as HTMLInputElement;
 
@@ -100,7 +100,6 @@ function onBeforeinput(event: Event) {
   // Typing before a character replaces it. Selecting it first lets the browser do that itself,
   // so people can undo it. WebKit ignores the selection here, so `afterEdit` does it again.
   if (inputType === "insertText" && data && clean(data).length === 1 && edit.start === edit.end && edit.start < edit.value.length) {
-    edit.typed = data;
     fieldOf(event).setSelectionRange(edit.start, edit.start + 1);
   }
 }
@@ -112,15 +111,11 @@ function afterEdit(value: string): Edited {
   }
   const head = before.value.slice(0, before.start);
   const tail = before.value.slice(before.end);
-  let text = before.typed;
-  if (text === undefined) {
-    // Something changed that wasn't at the caret, like a password manager setting it all.
-    if (!value.startsWith(head) || !value.endsWith(tail) || value.length < head.length + tail.length) {
-      return { code: clean(value) };
-    }
-    text = value.slice(head.length, value.length - tail.length);
+  // Something changed that wasn't at the caret, like a password manager setting it all.
+  if (!value.startsWith(head) || !value.endsWith(tail) || value.length < head.length + tail.length) {
+    return { code: clean(value) };
   }
-  const added = clean(text);
+  const added = clean(value.slice(head.length, value.length - tail.length));
   if (!added) {
     return { code: before.value, start: before.start, end: before.end };
   }
@@ -153,7 +148,7 @@ function show(value: string | undefined) {
   }
 }
 
-async function settle(el: HTMLInputElement, { code, start, end }: Edited) {
+async function settle(el: HTMLInputElement, { code, start, end }: Edited, atStart = false) {
   before = undefined;
   write(el, code, start, end);
   if (code === settled) {
@@ -161,7 +156,7 @@ async function settle(el: HTMLInputElement, { code, start, end }: Edited) {
   }
   settled = code;
   model.value = code;
-  if (code.length === length) {
+  if (code.length === length && !atStart) {
     emit("complete", code);
   }
   // An app that binds the value can change it, or keep it as it was, and the field follows.
@@ -200,9 +195,11 @@ onMounted(() => {
   if (!el) {
     return;
   }
-  // The field works before this script loads, so people may have put a code in already.
+  // The field works before this script loads, so people may have put a code in already. The
+  // browser may also have put back one they've used, as they went back to the page. The two
+  // look the same, so the value is updated and `complete` doesn't fire.
   if (el.value !== initial) {
-    settle(el, { code: clean(el.value) });
+    settle(el, { code: clean(el.value) }, true);
   }
 
   if (import.meta.env.DEV) {

@@ -173,6 +173,14 @@ describe("OtpInput", () => {
       expect(control().selectionStart).toBe(6);
     });
 
+    it("replaces what's there with a paste that's too long, and cuts the end", async () => {
+      renderField({ value: "999" });
+
+      select(1);
+      await userEvent.paste("1234567");
+      expect(control()).toHaveValue("123456");
+    });
+
     it("replaces a typed digit with a whole code that a phone's keyboard puts in after it", async () => {
       renderField({ value: "1" });
 
@@ -180,6 +188,19 @@ describe("OtpInput", () => {
       await fireEvent(control(), new InputEvent("beforeinput", { inputType: "insertText", data: "123456" }));
       control().value = "1123456";
       await fireEvent(control(), new InputEvent("input", { inputType: "insertText", data: "123456" }));
+      expect(control()).toHaveValue("123456");
+    });
+
+    it("replaces a typed digit with a whole code that a phone's keyboard composes after it", async () => {
+      renderField({ value: "1" });
+
+      select(1);
+      await fireEvent.compositionStart(control());
+      for (const composed of ["1", "12", "123", "1234", "12345", "123456"]) {
+        control().value = `1${composed}`;
+        await fireEvent(control(), new InputEvent("input", { inputType: "insertCompositionText", isComposing: true }));
+      }
+      await fireEvent.compositionEnd(control());
       expect(control()).toHaveValue("123456");
     });
 
@@ -195,6 +216,16 @@ describe("OtpInput", () => {
       await userEvent.paste("00");
       expect(control()).toHaveValue("001234");
     });
+  });
+
+  it("otp-input/cleans-code: cuts a value that's too long as it starts, and one the app sets", async () => {
+    const code = ref("1234567");
+    render({ render: () => field({ modelValue: code.value }) });
+    expect(control()).toHaveValue("123456");
+
+    code.value = "7654321";
+    await nextTick();
+    expect(control()).toHaveValue("765432");
   });
 
   describe("otp-input/types-over", () => {
@@ -460,7 +491,7 @@ describe("OtpInput", () => {
       expect(new FormData(root.querySelector("form")!).get("code")).toBe("123 456");
     });
 
-    it("keeps a code that people put in before the script loaded, cleans it and tells the app", async () => {
+    it("keeps a code that people put in before the script loaded, cleans it and updates the value", async () => {
       const root = await served();
       await userEvent.type(control(), "123 456");
 
@@ -471,7 +502,12 @@ describe("OtpInput", () => {
       await nextTick();
       expect(control()).toHaveValue("123456");
       expect(onUpdate).toHaveBeenCalledExactlyOnceWith("123456");
-      expect(onComplete).toHaveBeenCalledExactlyOnceWith("123456");
+      // The browser may have put it back as people went back, so it could be a code they've used.
+      expect(onComplete).not.toHaveBeenCalled();
+
+      select(0);
+      await userEvent.keyboard("6");
+      expect(onComplete).toHaveBeenCalledExactlyOnceWith("623456");
       client.unmount();
     });
 

@@ -111,7 +111,7 @@ const {
 const model = defineModel<string>();
 
 const emit = defineEmits<{
-  /** People put in the code's last character. It fires once for each code, and never when the app sets the value. */
+  /** People put in the code's last character. It fires once for each code, and never for one the app sets or one that's there as the script starts. */
   complete: [code: string];
 }>();
 
@@ -162,7 +162,7 @@ interface Edited {
 }
 
 /** The field before an edit, since browsers only say what it holds after one. */
-let before: { value: string; start: number; end: number; typed?: string } | undefined;
+let before: { value: string; start: number; end: number } | undefined;
 
 const fieldOf = (event: Event) => event.currentTarget as HTMLInputElement;
 
@@ -181,7 +181,6 @@ function onBeforeinput(event: Event) {
   // Typing before a character replaces it. Selecting it first lets the browser do that itself,
   // so people can undo it. WebKit ignores the selection here, so `afterEdit` does it again.
   if (inputType === "insertText" && data && clean(data).length === 1 && edit.start === edit.end && edit.start < edit.value.length) {
-    edit.typed = data;
     fieldOf(event).setSelectionRange(edit.start, edit.start + 1);
   }
 }
@@ -193,15 +192,11 @@ function afterEdit(value: string): Edited {
   }
   const head = before.value.slice(0, before.start);
   const tail = before.value.slice(before.end);
-  let text = before.typed;
-  if (text === undefined) {
-    // Something changed that wasn't at the caret, like a password manager setting it all.
-    if (!value.startsWith(head) || !value.endsWith(tail) || value.length < head.length + tail.length) {
-      return { code: clean(value) };
-    }
-    text = value.slice(head.length, value.length - tail.length);
+  // Something changed that wasn't at the caret, like a password manager setting it all.
+  if (!value.startsWith(head) || !value.endsWith(tail) || value.length < head.length + tail.length) {
+    return { code: clean(value) };
   }
-  const added = clean(text);
+  const added = clean(value.slice(head.length, value.length - tail.length));
   if (!added) {
     return { code: before.value, start: before.start, end: before.end };
   }
@@ -234,7 +229,7 @@ function show(value: string | undefined) {
   }
 }
 
-async function settle(el: HTMLInputElement, { code, start, end }: Edited) {
+async function settle(el: HTMLInputElement, { code, start, end }: Edited, atStart = false) {
   before = undefined;
   write(el, code, start, end);
   if (code === settled) {
@@ -242,7 +237,7 @@ async function settle(el: HTMLInputElement, { code, start, end }: Edited) {
   }
   settled = code;
   model.value = code;
-  if (code.length === length) {
+  if (code.length === length && !atStart) {
     emit("complete", code);
   }
   // An app that binds the value can change it, or keep it as it was, and the field follows.
@@ -281,9 +276,11 @@ onMounted(() => {
   if (!el) {
     return;
   }
-  // The field works before this script loads, so people may have put a code in already.
+  // The field works before this script loads, so people may have put a code in already. The
+  // browser may also have put back one they've used, as they went back to the page. The two
+  // look the same, so the value is updated and `complete` doesn't fire.
   if (el.value !== initial) {
-    settle(el, { code: clean(el.value) });
+    settle(el, { code: clean(el.value) }, true);
   }
 
   if (import.meta.env.DEV) {
@@ -721,6 +718,14 @@ describe("OtpInput", () => {
       expect(control().selectionStart).toBe(6);
     });
 
+    it("replaces what's there with a paste that's too long, and cuts the end", async () => {
+      renderField({ value: "999" });
+
+      select(1);
+      await userEvent.paste("1234567");
+      expect(control()).toHaveValue("123456");
+    });
+
     it("replaces a typed digit with a whole code that a phone's keyboard puts in after it", async () => {
       renderField({ value: "1" });
 
@@ -728,6 +733,19 @@ describe("OtpInput", () => {
       await fireEvent(control(), new InputEvent("beforeinput", { inputType: "insertText", data: "123456" }));
       control().value = "1123456";
       await fireEvent(control(), new InputEvent("input", { inputType: "insertText", data: "123456" }));
+      expect(control()).toHaveValue("123456");
+    });
+
+    it("replaces a typed digit with a whole code that a phone's keyboard composes after it", async () => {
+      renderField({ value: "1" });
+
+      select(1);
+      await fireEvent.compositionStart(control());
+      for (const composed of ["1", "12", "123", "1234", "12345", "123456"]) {
+        control().value = `1${composed}`;
+        await fireEvent(control(), new InputEvent("input", { inputType: "insertCompositionText", isComposing: true }));
+      }
+      await fireEvent.compositionEnd(control());
       expect(control()).toHaveValue("123456");
     });
 
@@ -743,6 +761,16 @@ describe("OtpInput", () => {
       await userEvent.paste("00");
       expect(control()).toHaveValue("001234");
     });
+  });
+
+  it("otp-input/cleans-code: cuts a value that's too long as it starts, and one the app sets", async () => {
+    const code = ref("1234567");
+    render({ render: () => field({ modelValue: code.value }) });
+    expect(control()).toHaveValue("123456");
+
+    code.value = "7654321";
+    await nextTick();
+    expect(control()).toHaveValue("765432");
   });
 
   describe("otp-input/types-over", () => {
@@ -1008,7 +1036,7 @@ describe("OtpInput", () => {
       expect(new FormData(root.querySelector("form")!).get("code")).toBe("123 456");
     });
 
-    it("keeps a code that people put in before the script loaded, cleans it and tells the app", async () => {
+    it("keeps a code that people put in before the script loaded, cleans it and updates the value", async () => {
       const root = await served();
       await userEvent.type(control(), "123 456");
 
@@ -1019,7 +1047,12 @@ describe("OtpInput", () => {
       await nextTick();
       expect(control()).toHaveValue("123456");
       expect(onUpdate).toHaveBeenCalledExactlyOnceWith("123456");
-      expect(onComplete).toHaveBeenCalledExactlyOnceWith("123456");
+      // The browser may have put it back as people went back, so it could be a code they've used.
+      expect(onComplete).not.toHaveBeenCalled();
+
+      select(0);
+      await userEvent.keyboard("6");
+      expect(onComplete).toHaveBeenCalledExactlyOnceWith("623456");
       client.unmount();
     });
 
