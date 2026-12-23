@@ -79,9 +79,9 @@ function toggle(value: string) {
   model.value = values.includes(value) ? values.filter((other) => other !== value) : [...values, value];
 }
 
-// A form's reset goes back to each radio's `checked` attribute, which a client render never
-// writes. So the first value is written as the default right before the browser reads it, and
-// the app hears the change once the reset is done, unless the page cancelled it.
+// A form's reset goes back to each radio's `checked` attribute, and Vue moves that attribute
+// with the value. So the first value is written as the default right before the browser reads
+// it, and the app hears the change once the reset is done, unless the page cancelled it.
 const first = model.value;
 let form: HTMLFormElement | null = null;
 function onReset(event: Event) {
