@@ -34,13 +34,15 @@ How agents read, build and check a link, from its accessibility tree to its cont
 
 ## At a glance
 
-The examples on this page run on our Vue 3 [reference implementation](/docs/components/link#reference-implementation). You can hover them and tab through them as you read.
+The examples on these pages run on the Link from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can hover them and tab through them as you read.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Link with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/link/ax#deterministic).
 
+Inkline's Link has the standard's names for its props and slots, and the same defaults.
+
 A link goes somewhere, and a button does something. The [Button](/docs/components/button), the [Tag](/docs/components/tag) and the [Card](/docs/components/card) can be links too, and [Link or something else?](/docs/components/link/ux#link-or-something-else) says when to use each one.
 
-::link-playground
+::inkline-example{example="link/LinkPlayground" title="Link playground" controls :height="377"}
 ::
 
 | Aspect   | Link                                                                                       |
@@ -74,7 +76,7 @@ You'll find the rules for each layer on its page:
 
 ## Reference implementation
 
-Our Vue 3 reference implementation does its part of every rule on this page, and draws its examples. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
+Our Vue 3 reference implementation does its part of every rule on this page. You can copy it into your design system and change how it looks. Keep how it behaves. It reads the same theme tokens as the Button, so copy [`tokens.css`](/docs/components/button#reference-implementation) from the Button's reference implementation into your theme too.
 
 The tests are in `Link.test.ts`, and each one is named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`.
 
