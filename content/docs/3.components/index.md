@@ -250,6 +250,16 @@ The Badge marks a status or a count, like "New" or "3".
 - [DX](/docs/components/badge/dx)
 - [AX](/docs/components/badge/ax)
 :::
+:::components-hub-card{preview="avatar"}
+[Avatar](/docs/components/avatar)
+
+The Avatar shows a person or a team, with a photo, their initials or an icon, and the initials are still there when the photo fails or goes away.
+
+- [UI](/docs/components/avatar/ui)
+- [UX](/docs/components/avatar/ux)
+- [DX](/docs/components/avatar/dx)
+- [AX](/docs/components/avatar/ax)
+:::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
 
