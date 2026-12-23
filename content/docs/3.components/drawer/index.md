@@ -33,11 +33,15 @@ How agents read, open and check a drawer, from its accessibility tree to its con
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can open the drawers and tab through them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Drawer with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/drawer/ax#deterministic).
+The examples on these pages run on the Drawer from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the drawers and tab through them as you read. Each one opens inside its example's frame, which stands for the screen.
+
+Inkline's Drawer adds a `color` and a `variant`. The examples leave both at their defaults, `neutral` and `solid`, and the playground has a control for each.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Drawer with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/drawer/ax#deterministic).
 
 A drawer is a modal [Dialog](/docs/components/dialog) on an edge of the screen, and our Drawer is built on our Dialog. These pages cover what the edge changes, and link to the Dialog's for the rest.
 
-::drawer-playground
+::inkline-example{example="drawer/DrawerPlayground" title="Drawer playground" controls :height="448"}
 ::
 
 | Aspect   | Drawer                                                                                                   |
