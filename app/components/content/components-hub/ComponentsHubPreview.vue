@@ -224,6 +224,25 @@ const tags = [
 			<rect class="line" x="124" y="99.5" width="34" height="5" rx="2.5" />
 		</g>
 
+		<!-- Command Palette: a text field over a dimmed page, and the first match highlighted under it. -->
+		<g v-else-if="name === 'command-palette'">
+			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
+			<rect class="line" x="20" y="32" width="200" height="5" rx="2.5" />
+			<rect class="line" x="20" y="68" width="150" height="5" rx="2.5" />
+			<rect class="line" x="20" y="104" width="180" height="5" rx="2.5" />
+			<rect class="backdrop" width="240" height="120" />
+			<rect class="paper" x="50" y="12" width="140" height="92" rx="8" />
+			<rect class="text" x="62" y="24" width="28" height="6" rx="3" />
+			<rect class="accent" x="93" y="19" width="1.5" height="16" />
+			<rect class="line" x="50" y="41" width="140" height="1.5" />
+			<rect class="tint-accent" x="56" y="48" width="128" height="18" rx="4" />
+			<rect class="accent" x="66" y="54.5" width="56" height="5" rx="2.5" />
+			<rect class="accent" x="160" y="54.5" width="14" height="5" rx="2.5" />
+			<rect class="text" x="66" y="73.5" width="44" height="5" rx="2.5" />
+			<rect class="line" x="160" y="73.5" width="14" height="5" rx="2.5" />
+			<rect class="text" x="66" y="88.5" width="64" height="5" rx="2.5" />
+		</g>
+
 		<!-- Link: an underlined link in a paragraph. -->
 		<g v-else-if="name === 'link'">
 			<rect class="line" x="52" y="38" width="136" height="5" rx="2.5" />
