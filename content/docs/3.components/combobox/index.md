@@ -91,7 +91,7 @@ The tests are in `Combobox.test.ts`. To run them, you'll need [Vitest](https://v
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 import { announce, prepareAnnouncer } from "../button/announce";
-import { isGroup, isSeparator, toSections, usePlacement, useListbox } from "../select/listbox";
+import { COUNT_PAUSE, fold, isGroup, isSeparator, toSections, usePlacement, useListbox } from "../select/listbox";
 import type { SelectItem, SelectOption } from "../select/listbox";
 import SelectPanel from "../select/SelectPanel.vue";
 import SelectTags from "../select/SelectTags.vue";
@@ -209,12 +209,6 @@ const panelRef = useTemplateRef<InstanceType<typeof SelectPanel>>("panel");
 const panel = computed(() => panelRef.value?.element);
 const tags = useTemplateRef<InstanceType<typeof SelectTags>>("tags");
 
-// Case and accents don't count, so "zur" finds "Zürich", as people expect from a search.
-// Only the combining diacritics that NFD splits off a letter go, the accents of the Latin,
-// Greek and Cyrillic alphabets. Other marks stay, since in scripts like Devanagari and Thai
-// they're vowels, and dropping them would let "कताब" find and pick "किताब", another word.
-const ACCENTS = /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g;
-const fold = (text: string) => text.normalize("NFD").replaceAll(ACCENTS, "").toLocaleLowerCase();
 const matches = (option: SelectOption, text: string) => (filter ? filter(option, text) : fold(option.label).includes(fold(text)));
 
 const everything = computed(() => toSections(options).flatMap((section) => section.options));
@@ -508,9 +502,7 @@ function onBeforetoggle(event: Event) {
   listen(open.value);
 }
 
-// The count is read once typing pauses, rather than on every key, which would talk over
-// what people type. GOV.UK's accessible-autocomplete waits 1400ms.
-const COUNT_PAUSE = 1400;
+// The count is read once typing pauses, rather than on every key.
 let countTimer: ReturnType<typeof setTimeout> | undefined;
 function announceCount() {
   clearTimeout(countTimer);

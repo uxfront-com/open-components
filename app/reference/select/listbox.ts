@@ -95,6 +95,21 @@ export function useListbox({ items, all = items, baseId, active }: ListboxOption
   return { sections, flat, panelId, optionId, groupId, isEnabled, step, firstEnabled, lastEnabled, jump };
 }
 
+// Case and accents don't count, so "zur" finds "Zürich", as people expect from a search.
+// Only the combining diacritics that NFD splits off a letter go, the accents of the Latin,
+// Greek and Cyrillic alphabets. Other marks stay, since in scripts like Devanagari and Thai
+// they're vowels, and dropping them would let "कताब" find and pick "किताब", another word.
+const ACCENTS = /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g;
+/** What typed text and labels are compared by, in every list people filter by typing. */
+export const fold = (text: string) => text.normalize("NFD").replaceAll(ACCENTS, "").toLocaleLowerCase();
+
+/**
+ * How long typing has to pause, in milliseconds, before the number of matches is announced,
+ * rather than on every key, which would talk over what people type. GOV.UK's
+ * accessible-autocomplete waits as long.
+ */
+export const COUNT_PAUSE = 1400;
+
 /** How long typing waits for the next letter, in milliseconds, before it starts a new search. */
 export const TYPEAHEAD_PAUSE = 500;
 
