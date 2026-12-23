@@ -92,7 +92,7 @@ const start = defineModel<number>("start", { default: Number.NEGATIVE_INFINITY }
 const end = defineModel<number>("end", { default: Number.POSITIVE_INFINITY });
 
 const emit = defineEmits<{
-  /** Once at the end of a change, when people let go of the thumb or press a key. Save on this one. */
+  /** Once at the end of a change, when people let go of the thumb or press a key, unless it ends where it started. Save on this one. */
   commit: [change: SliderCommit];
 }>();
 
@@ -158,8 +158,9 @@ async function sync() {
   }
 }
 
-// The input that has moved, until its `change`.
+// The input that has moved, until its `change`, and the values from before it did.
 let moved: HTMLInputElement | undefined;
+let before = { from: low.value, to: high.value };
 // A drag held at the other thumb does set the value, so once people let go, the `change` WebKit
 // leaves out is fired here. The timeout lets the browser's own go first.
 function onRelease() {
@@ -175,6 +176,9 @@ onBeforeUnmount(() => {
 
 function onInput(event: Event) {
   const input = event.target as HTMLInputElement;
+  if (!moved) {
+    before = { from: low.value, to: high.value };
+  }
   moved = input;
   if (range && input === inputs()[0]) {
     const from = Math.min(input.valueAsNumber, tidy(high.value - gap.value));
@@ -194,7 +198,10 @@ function onChange() {
   moved = undefined;
   // Read from the inputs, since the page may not have passed its new values back yet.
   const [from = low.value, to = from] = inputs().map((input) => input.valueAsNumber);
-  emit("commit", { value: to, start: from, end: to });
+  // A thumb held at the other one ends where it started, so there's nothing to save.
+  if (to !== before.to || (range && from !== before.from)) {
+    emit("commit", { value: to, start: from, end: to });
+  }
 }
 
 // Browsers disagree on Left and Right in two places: WebKit doesn't mirror them in right-to-left,

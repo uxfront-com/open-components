@@ -29,6 +29,9 @@ const nextTask = () =>
     setTimeout(resolve);
   });
 
+// Waits until the clock has moved on, however long the timers take.
+const laterThan = (time: number) => vi.waitUntil(() => Date.now() > time, { interval: 1 });
+
 // Shows a Slider on its own, and passes it new props, as a page would.
 type SliderAttributes = InstanceType<typeof Slider>["$props"] & Pick<AriaAttributes, "aria-label" | "aria-invalid">;
 function show(initial: SliderAttributes) {
@@ -99,6 +102,14 @@ describe("Slider", () => {
       expect(values()).toEqual([expected]);
       expect(slider("Volume")).toHaveAttribute("aria-valuetext", String(expected));
     });
+
+    it.each([0, -5])("takes a step of %s as 1", (step) => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      show({ value: 33.4, step, "aria-label": "Volume" });
+      expect(values()).toEqual([33]);
+      expect(slider("Volume")).toHaveAttribute("aria-valuetext", "33");
+      expect(root().style.getPropertyValue("--slider--end")).toBe("0.33");
+    });
   });
 
   describe("slider/thumbs-stay-in-order", () => {
@@ -124,15 +135,18 @@ describe("Slider", () => {
       expect(values()).toEqual([70, 80]);
     });
 
-    it("never lets the page or its form see thumbs that cross", () => {
+    it.each([
+      ["lowest", "Lowest price", 95, "price=80&price=80"],
+      ["highest", "Highest price", 5, "price=20&price=20"],
+    ])("never lets the page or its form see the %s thumb cross the other", async (_, name, value, expected) => {
       const seen: Array<string> = [];
       const { container } = render({
         render: () => h("form", { onInput: () => seen.push(sent(container.querySelector("form")!)) }, [h(Slider, { ...price, name: "price" })]),
       });
-      const low = slider("Lowest price");
-      low.value = "95";
-      low.dispatchEvent(new Event("input", { bubbles: true }));
-      expect(seen).toEqual(["price=80&price=80"]);
+      // Vue drops an event that bubbles to a listener added in the same millisecond.
+      await laterThan(Date.now());
+      await drag(slider(name), value);
+      expect(seen).toEqual([expected]);
     });
 
     it("writes both values on the first move, when the page's own broke the gap", async () => {
@@ -242,6 +256,39 @@ describe("Slider", () => {
       await letGo();
       await letGo();
       expect(onCommit).toHaveBeenCalledTimes(2);
+    });
+
+    it("commits nothing when a change ends where it started, like a key press at the other thumb", async () => {
+      const onCommit = vi.fn();
+      show({ range: true, labels: price.labels, "aria-label": "Price", onCommit });
+      await drag(slider("Highest price"), 50);
+      await drag(slider("Lowest price"), 50);
+      release(slider("Lowest price"));
+      expect(onCommit).toHaveBeenCalledTimes(1);
+
+      await drag(slider("Lowest price"), 51);
+      release(slider("Lowest price"));
+      expect(values()).toEqual([50, 50]);
+      expect(onCommit).toHaveBeenCalledTimes(1);
+
+      await drag(slider("Lowest price"), 40);
+      await drag(slider("Lowest price"), 50);
+      release(slider("Lowest price"));
+      expect(onCommit).toHaveBeenCalledTimes(1);
+
+      await drag(slider("Lowest price"), 49);
+      release(slider("Lowest price"));
+      expect(onCommit).toHaveBeenLastCalledWith({ value: 50, start: 49, end: 50 });
+    });
+
+    it("leaves no listener on the document once it's gone", () => {
+      const added = vi.spyOn(document, "addEventListener");
+      const removed = vi.spyOn(document, "removeEventListener");
+      const { unmount } = show({ "aria-label": "Volume" });
+      const listeners = added.mock.calls.map(([type, listener]) => [type, listener]);
+      expect(listeners.map(([type]) => type)).toEqual(expect.arrayContaining(["pointerup", "touchend", "keyup", "reset"]));
+      unmount();
+      expect(removed.mock.calls.map(([type, listener]) => [type, listener])).toEqual(expect.arrayContaining(listeners));
     });
 
     it("reports both ends of a range", async () => {
