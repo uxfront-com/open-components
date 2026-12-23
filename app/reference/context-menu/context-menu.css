@@ -1,0 +1,41 @@
+/* What a Context Menu changes about the Dropdown Menu's panel, whose styles draw it and its
+   items, and how the page marks the thing it's open for. It has no variables of its own: a
+   class on it sets the Dropdown Menu's.
+
+   The same layer order as Tailwind CSS, so a class of yours wins over all of this. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .dropdown-menu.context-menu {
+    /* A script places it, since there's no trigger to anchor it to. */
+    position-area: none;
+    position-try-fallbacks: none;
+    /* As wide as its items, wherever it is, rather than as wide as the room beside it. */
+    width: max-content;
+    /* 8px from the screen's edges at most, and its items scroll past that. The script slides it
+       into view, so it can cover the pointer, and take more than half the screen. */
+    max-height: min(var(--dropdown-menu--max-height), 100dvh - 16px);
+    margin: 0;
+  }
+
+  /* An outline, which forced colors mode keeps, inside the thing, so nothing around it can clip
+     it. A class of yours on the things can draw it another way. */
+  [data-context-open] {
+    outline: 2px solid var(--color--focus);
+    outline-offset: -2px;
+  }
+
+  /* On a touch screen, holding a thing would select its text or, on an iPhone, preview its
+     link, before the menu opens. Only the things, and never the text fields in them. */
+  @media (pointer: coarse) {
+    [data-context-value] {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    [data-context-value] :is(input, textarea, [contenteditable]) {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  }
+}

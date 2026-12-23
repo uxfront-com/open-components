@@ -17,14 +17,11 @@ export interface DropdownMenuContext {
 }
 
 export const dropdownMenuKey: InjectionKey<DropdownMenuContext> = Symbol("DropdownMenu");
-
-// Items, in the order people move through them. Separators and group labels aren't items.
-export const ITEMS = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 </script>
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useTemplateRef, watch } from "vue";
-import { useTypeahead } from "../select/listbox";
+import { onMousedown, trackOpen, useMenuItems } from "./menu";
 import "./dropdown-menu.css";
 
 export interface DropdownMenuProps {
@@ -127,14 +124,11 @@ function unanchor() {
   namedTrigger = false;
 }
 
-const items = () => [...(menu.value?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
-
-function focusItem(index: number) {
-  const list = items();
-  const item = list[(index + list.length) % list.length];
-  item?.focus();
-  item?.scrollIntoView?.({ block: "nearest" });
-}
+const { focusItem, onKeydown: onItemKeydown, unnamed, forgetTyped } = useMenuItems({
+  menu: () => menu.value,
+  trigger: () => trigger,
+  close,
+});
 
 // However it opened, a click or a tap included, focus moves to an item, so the keys work at
 // once and screen readers read the item rather than the trigger again.
@@ -148,6 +142,7 @@ function onBeforetoggle(event: Event) {
   if ((event as ToggleEvent).newState === "open") {
     showing = true;
     focusPending = true;
+    trackOpen(event.currentTarget as HTMLElement, closeOutside);
     listen(false);
     expand(trigger, false);
     unanchor();
@@ -162,6 +157,7 @@ function onBeforetoggle(event: Event) {
     return;
   }
   showing = false;
+  trackOpen(event.currentTarget as HTMLElement, undefined);
   reason = closing !== undefined ? closing : (pending ?? "closed");
   closing = undefined;
 }
@@ -197,10 +193,12 @@ function close(why: DropdownMenuCloseReason | null) {
   menu.value?.hidePopover?.();
 }
 
-const typeahead = useTypeahead();
+// Another menu opened, like a Context Menu, which the browser doesn't close this one for.
+function closeOutside() {
+  closing = "outside";
+  menu.value?.hidePopover?.();
+}
 
-// APG's keys for a menu. Focus moves between the items themselves, so each one is read as
-// it's reached, in browse mode and focus mode alike.
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || !showing) {
     return;
@@ -211,48 +209,7 @@ function onKeydown(event: KeyboardEvent) {
   if (focusPending && event.target === trigger) {
     focusFirst();
   }
-  const { key } = event;
-  const list = items();
-  const onTrigger = document.activeElement === trigger;
-  const index = list.indexOf(document.activeElement as HTMLElement);
-  if (key === "Escape") {
-    // It goes no further, so a Dialog or a Popover around the menu stays open.
-    event.preventDefault();
-    event.stopPropagation();
-    close("escape");
-  } else if (key === "Tab") {
-    // Not canceled, so Tab goes on from the trigger, which comes right before the menu, and
-    // Shift+Tab lands on the trigger itself.
-    if (event.shiftKey && !onTrigger) {
-      event.preventDefault();
-    }
-    close("tab");
-  } else if (onTrigger) {
-    // A key on the trigger while it's open, after focus has gone back to it.
-    if (key === "ArrowDown" || key === "ArrowUp") {
-      event.preventDefault();
-      focusItem(key === "ArrowUp" ? -1 : 0);
-    }
-  } else if (key === "ArrowDown" || key === "ArrowUp") {
-    event.preventDefault();
-    // They wrap, from the last item to the first and back.
-    focusItem(index + (key === "ArrowDown" ? 1 : -1));
-  } else if (key === "Home" || key === "End") {
-    event.preventDefault();
-    focusItem(key === "Home" ? 0 : -1);
-  } else if (key.length === 1 && key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    // Disabled items stay in reach, as APG asks, so people learn they're there. Keys pressed
-    // with a modifier are shortcuts, which go on to the page.
-    event.preventDefault();
-    const found = typeahead.find(
-      key,
-      list.map((item) => item.querySelector('[data-slot="label"]')?.textContent?.trim() ?? ""),
-      index,
-    );
-    if (found !== undefined) {
-      focusItem(found);
-    }
-  }
+  onItemKeydown(event);
 }
 
 // ArrowDown and ArrowUp on the closed trigger open the menu, on its first or its last item.
@@ -264,14 +221,6 @@ function onTriggerKeydown(event: KeyboardEvent) {
   event.preventDefault();
   startAtLast = event.key === "ArrowUp";
   menu.value?.showPopover?.({ source: event.currentTarget as HTMLElement } as ShowPopoverOptions);
-}
-
-// A press on the menu's own padding or a separator keeps focus on the item that has it,
-// rather than moving it to the page, so the keys keep working.
-function onMousedown(event: MouseEvent) {
-  if (!(event.target as Element).closest(ITEMS)) {
-    event.preventDefault();
-  }
 }
 
 // What people do while it's open, which tells the closes the browser makes apart.
@@ -404,10 +353,8 @@ onMounted(() => {
     } else if (!first.textContent?.trim() && !first.getAttribute("aria-label") && !first.getAttribute("aria-labelledby")) {
       console.warn("[DropdownMenu] has a trigger with no name: give it text, which can be visually hidden.", first);
     }
-    for (const item of items()) {
-      if (!item.querySelector('[data-slot="label"]')?.textContent?.trim()) {
-        console.warn("[DropdownMenu] has an item with no text: every item needs a visible label.", item);
-      }
+    for (const item of unnamed()) {
+      console.warn("[DropdownMenu] has an item with no text: every item needs a visible label.", item);
     }
   }
 });
@@ -423,7 +370,7 @@ onBeforeUnmount(() => {
   expand(trigger, false);
   unanchor();
   clearTimeout(clearing);
-  typeahead.reset();
+  forgetTyped();
 });
 </script>
 
