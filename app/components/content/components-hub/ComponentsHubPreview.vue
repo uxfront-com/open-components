@@ -489,6 +489,14 @@ const tags = [
 			<rect class="line" x="52" y="62" width="138" height="38" rx="6" />
 		</g>
 
+		<!-- Empty State: a folder, a heading, a line of text and an action, centered. -->
+		<g v-else-if="name === 'empty-state'">
+			<path class="stroke" d="M106 20 h9 l4 5 h15 v17 h-28 Z" />
+			<rect class="text" x="86" y="54" width="68" height="6" rx="3" />
+			<rect class="line" x="72" y="67" width="96" height="5" rx="2.5" />
+			<rect class="accent" x="98" y="82" width="44" height="16" rx="5" />
+		</g>
+
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
 		<g v-else-if="name === 'toast'">
 			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />

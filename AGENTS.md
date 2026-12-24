@@ -179,6 +179,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Dialog |
 | Drawer |
 | Dropdown Menu |
+| Empty State |
 | Field |
 | Field Group |
 | Input |
