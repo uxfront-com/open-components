@@ -19,11 +19,11 @@ How a time picker looks, from its parts, sizes and states to its list, its taken
 :::
 
 :::card{to="/docs/components/time-picker/ux" icon="i-lucide-user" title="User Experience (UX)"}
-How a time picker behaves for every person, from typed times and clear errors to its list, limits, languages and daylight saving.
+How a time picker behaves for every person, from typed times and clear errors to its list, its limits, its languages and daylight saving.
 :::
 
 :::card{to="/docs/components/time-picker/dx" icon="i-lucide-code-xml" title="Developer Experience (DX)"}
-How developers use the Time Picker, from one HH:mm string in and out to its form, its limits, its language and its errors.
+How developers use the Time Picker, from one HH:mm string in and out to its form, its limits, its language and the errors it sets.
 :::
 
 :::card{to="/docs/components/time-picker/ax" icon="i-lucide-bot" title="Agentic Experience (AX)"}
