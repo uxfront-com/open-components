@@ -35,7 +35,9 @@ How agents read, build and check a pagination, from its accessibility tree to it
 
 The examples on these pages run on the Pagination from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press the pages and tab through the controls as you read.
 
-Inkline's Pagination has the standard's names for its props, its event and its slot, and the same defaults. Its look is its own, and it comes from recipes in Inkline's theme. [Tokens](/docs/components/pagination/ui#tokens) says what that changes.
+Inkline's Pagination has the standard's names for its props and its event, and the same defaults. The slot for items of your own is on its headless version, `IPaginationBase`.
+
+Its look comes from recipes in Inkline's theme, and not from our reference implementation's variables. [Tokens](/docs/components/pagination/ui#tokens) says what that changes.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Pagination with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/pagination/ax#deterministic).
 
@@ -43,7 +45,7 @@ A Pagination is for a long list that people search, compare or come back to. For
 
 The playground shows React when you pick Astro. The other examples stay on the page they start on there, since Inkline's Astro preview runs no client code.
 
-::inkline-example{example="pagination/PaginationPlayground" title="Pagination playground" controls :height="0"}
+::inkline-example{example="pagination/PaginationPlayground" title="Pagination playground" controls :height="420"}
 ::
 
 | Aspect    | Pagination                                                                              |
