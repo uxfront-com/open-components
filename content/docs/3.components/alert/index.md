@@ -33,13 +33,15 @@ How agents read, build and check an alert, from its accessibility tree to its co
 
 ## At a glance
 
-The examples on this page run on our Vue reference implementation. You can close them, tab through them and listen to them as you read.
+The examples on these pages run on the Alert from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can close them, tab through them and listen to them as you read.
+
+Inkline's Alert has the standard's names for its props and slots, and adds two more props: `variant` and `size`. The playground lets you change both.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Alert with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/alert/ax#deterministic).
 
 The Alert shares its four types with the [Toast](/docs/components/toast), along with their icons and their words. A toast confirms something and goes away. An alert stays.
 
-::alert-playground
+::inkline-example{example="alert/AlertPlayground" title="Alert playground" controls :height="420"}
 ::
 
 | Aspect    | Alert                                                                                                   |
