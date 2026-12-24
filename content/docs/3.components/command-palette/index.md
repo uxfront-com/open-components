@@ -33,11 +33,15 @@ How agents read, build and check a command palette, from its accessibility tree 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can open each palette and type in it as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Command Palette with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/command-palette/ax#deterministic).
+The examples on these pages run on the Command Palette from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open each palette and type in it as you read. It opens inside its example's frame, which stands for the screen.
 
-This site's own search opens with `⌘K` or `Ctrl+K`, the palette's default shortcut. So the examples turn theirs off or use another one, and you open them from their buttons.
+Inkline's Command Palette adds a `color` and a `variant`. The examples leave both at their defaults, `neutral` and `solid`, and the playground has a control for each.
 
-::command-palette-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Command Palette with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/command-palette/ax#deterministic).
+
+`⌘K` or `Ctrl+K`, the palette's default shortcut, works once focus is in an example, so click in its frame first. Everywhere else on the page, the same keys open this site's search.
+
+::inkline-example{example="command-palette/CommandPalettePlayground" title="Command Palette playground" controls :height="512"}
 ::
 
 | Aspect   | Command Palette                                                                                     |
