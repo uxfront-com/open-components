@@ -1,7 +1,7 @@
 ---
 title: The Field Group's examples run on Inkline
 description: The Field Group page's examples and anatomy now show Inkline's Field Group, built to follow this standard, in the framework you pick.
-date: 2026-12-24T13:40:00Z
+date: 2026-12-24T13:10:00Z
 category: Components
 link:
   label: Read the Field Group page
