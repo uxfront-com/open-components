@@ -423,6 +423,16 @@ The Alert tells people something important, from a success to an error, right on
 - [DX](/docs/components/alert/dx)
 - [AX](/docs/components/alert/ax)
 :::
+:::components-hub-card{preview="empty-state"}
+[Empty State](/docs/components/empty-state)
+
+The Empty State stands where content would be, and says why there's none and what to do next.
+
+- [UI](/docs/components/empty-state/ui)
+- [UX](/docs/components/empty-state/ux)
+- [DX](/docs/components/empty-state/dx)
+- [AX](/docs/components/empty-state/ax)
+:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
