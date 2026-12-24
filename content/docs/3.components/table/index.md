@@ -34,13 +34,17 @@ How agents read, build and check a table, from its accessibility tree to its con
 
 ## At a glance
 
-The examples on these pages run on our reference implementation, in Vue. You can sort, select and scroll them as you read.
+The examples on these pages run on the Table from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can sort, select and scroll them as you read.
+
+With Astro picked, nothing sorts and no count changes, since Inkline's Astro preview runs no client code. The playground shows React instead.
+
+Inkline's Table has the standard's names for its props and slots, and adds a `color` and a `variant`. The examples keep the defaults, `neutral` and `line`, and the playground has a control for each.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Table with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/table/ax#deterministic).
 
 The Table is one component. You give it `columns` and `rows`, and it renders a native `<table>`. It never changes your data. When people press a header, it tells you the sort they asked for, and you hand back the rows in that order.
 
-::table-playground
+::inkline-example{example="table/TablePlayground" title="Table playground" controls :height="420"}
 ::
 
 | Aspect   | Table |
