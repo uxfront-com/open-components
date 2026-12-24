@@ -33,9 +33,13 @@ How agents read, build and check a tree view, from its accessibility tree to its
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can open the branches as you read. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, and the API is the same in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it uses the markup from the [DOM contract](/docs/components/tree-view/ax#deterministic) and a short script.
+The examples on these pages run on the Tree View from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the branches and move through them with the arrow keys as you read.
 
-::tree-view-playground
+Inkline's Tree View has the standard's names for its props, its event and its slots, and the same defaults. It spells `aria-labelledby` as `ariaLabelledby`. With Astro picked, the playground shows React. In the other examples, the links work and nothing opens, closes or gets selected, since Astro's Tree View runs no script.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, and the API is the same in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it uses the markup from the [DOM contract](/docs/components/tree-view/ax#deterministic) and a short script.
+
+::inkline-example{example="tree-view/TreeViewPlayground" title="Tree View playground" controls :height="332"}
 ::
 
 | Aspect   | Tree View |
