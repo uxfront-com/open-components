@@ -122,9 +122,10 @@ function hourWith(hour: number, isPm: boolean) {
  */
 export function readTime(typed: string, locale: string, allows: (time: string) => boolean): string | undefined {
   const { period = "", numbers = [] } = split(typed, locale) ?? {};
-  const isRun = numbers.length === 1 && numbers[0]!.length > 2;
+  const [first = ""] = numbers;
+  const isRun = numbers.length === 1 && first.length > 2;
   // `930` and `2130` have their minutes in the last two digits.
-  const [hours = "", minutes = "00", seconds = "00"] = isRun ? [numbers[0]!.slice(0, -2), numbers[0]!.slice(-2)] : numbers;
+  const [hours = "", minutes = "00", seconds = "00"] = isRun ? [first.slice(0, -2), first.slice(-2)] : numbers;
   const hour = Number(hours);
   const minute = Number(minutes);
   const isReal = /^\d{1,2}$/.test(hours) && /^\d{2}$/.test(minutes) && hour < 24 && minute < 60;

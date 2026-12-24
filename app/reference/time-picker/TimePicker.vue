@@ -347,7 +347,7 @@ async function narrow() {
 function move(by: number) {
   const at = times.value.indexOf(active.value);
   const last = times.value.length - 1;
-  active.value = at < 0 ? start.value : times.value[Math.min(last, Math.max(0, at + by))]!;
+  active.value = (at < 0 ? start.value : times.value[Math.min(last, Math.max(0, at + by))]) ?? "";
 }
 watch(active, (time) => time && optionOf(time)?.scrollIntoView({ block: "nearest" }), { flush: "post" });
 

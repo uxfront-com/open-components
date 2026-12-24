@@ -39,5 +39,7 @@ export function listTimes(min = "00:00", max = "23:59", interval = 30) {
 }
 
 /** The time a list opens at: the one asked for, or the next one it has, or its first. */
-export const nextIn = (times: Array<string>, asked: string) =>
-  times.find((time) => minutesUntil(times[0]!, time) >= minutesUntil(times[0]!, asked)) ?? times[0] ?? "";
+export function nextIn(times: Array<string>, asked: string) {
+  const [first = ""] = times;
+  return times.find((time) => minutesUntil(first, time) >= minutesUntil(first, asked)) ?? first;
+}
