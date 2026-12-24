@@ -1,7 +1,7 @@
 ---
 title: Pagination examples run on Inkline
 description: The Pagination page's examples and anatomy now show Inkline's Pagination, built to follow this standard, in the framework you pick.
-date: 2026-12-24T13:10:00Z
+date: 2026-12-24T12:50:00Z
 category: Components
 link:
   label: Read the Pagination page
