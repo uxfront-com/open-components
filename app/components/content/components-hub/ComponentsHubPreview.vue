@@ -438,6 +438,27 @@ const tags = [
 			<rect class="line" x="178" y="62" width="9" height="9" rx="2" />
 		</g>
 
+		<!-- Avatar Group: three overlapping faces, the first on top, and the count of the rest. -->
+		<g v-else-if="name === 'avatar-group'">
+			<rect class="paper" x="138" y="40" width="54" height="40" rx="20" />
+			<path
+				class="stroke"
+				d="M164 60 H172 M168 56 V64 M178 55 H183 L180.5 59 A3 3 0 1 1 177.5 63"
+			/>
+			<circle class="cover" cx="128" cy="60" r="23" />
+			<circle class="paper" cx="128" cy="60" r="20" />
+			<circle class="line" cx="128" cy="54" r="6" />
+			<path class="line" d="M116 72 A12 9 0 0 1 140 72 A17 17 0 0 1 116 72 Z" />
+			<circle class="cover" cx="98" cy="60" r="23" />
+			<circle class="paper" cx="98" cy="60" r="20" />
+			<circle class="line" cx="98" cy="54" r="6" />
+			<path class="line" d="M86 72 A12 9 0 0 1 110 72 A17 17 0 0 1 86 72 Z" />
+			<circle class="cover" cx="68" cy="60" r="23" />
+			<circle class="tint-accent" cx="68" cy="60" r="20" />
+			<circle class="accent" cx="68" cy="54" r="6" />
+			<path class="accent" d="M56 72 A12 9 0 0 1 80 72 A17 17 0 0 1 56 72 Z" />
+		</g>
+
 		<!-- Progress: a label and a count, above a track that's partly filled. -->
 		<g v-else-if="name === 'progress'">
 			<rect class="text" x="50" y="42" width="56" height="6" rx="3" />

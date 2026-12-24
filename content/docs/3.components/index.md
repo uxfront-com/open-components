@@ -383,6 +383,16 @@ The Avatar shows a person or a team, with a photo, their initials or an icon, an
 - [DX](/docs/components/avatar/dx)
 - [AX](/docs/components/avatar/ax)
 :::
+:::components-hub-card{preview="avatar-group"}
+[Avatar Group](/docs/components/avatar-group)
+
+The Avatar Group shows who's in a team or a conversation as overlapping faces, with a "+3" that opens the names of the people it hides.
+
+- [UI](/docs/components/avatar-group/ui)
+- [UX](/docs/components/avatar-group/ux)
+- [DX](/docs/components/avatar-group/dx)
+- [AX](/docs/components/avatar-group/ax)
+:::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
 
