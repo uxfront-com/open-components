@@ -653,6 +653,16 @@ describe("ColorPicker", () => {
       expect(changes).not.toHaveBeenCalled();
       client.unmount();
     });
+
+    it("color-picker/keeps-early-color: a field people emptied stays empty", async () => {
+      const changes = vi.fn();
+      const app = () => form({ alpha: true, modelValue: BLUE, "onUpdate:modelValue": changes });
+      const root = await served(app);
+      await fireEvent.update(native(), "");
+      const client = await hydrate(root, app);
+      expect(changes).toHaveBeenCalledExactlyOnceWith("");
+      client.unmount();
+    });
   });
 
   describe("value and form", () => {

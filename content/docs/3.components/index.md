@@ -148,6 +148,16 @@ The Date Picker takes a date or a range that people type their own way, or pick 
 - [DX](/docs/components/date-picker/dx)
 - [AX](/docs/components/date-picker/ax)
 :::
+:::components-hub-card{preview="color-picker"}
+[Color Picker](/docs/components/color-picker)
+
+The Color Picker takes a color that people type or paste in any common format, or pick from a panel that opens.
+
+- [UI](/docs/components/color-picker/ui)
+- [UX](/docs/components/color-picker/ux)
+- [DX](/docs/components/color-picker/dx)
+- [AX](/docs/components/color-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 

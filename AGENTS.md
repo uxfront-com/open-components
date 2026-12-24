@@ -171,6 +171,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Card |
 | Checkbox |
 | Checkbox Group |
+| Color Picker |
 | Combobox |
 | Command Palette |
 | Context Menu |
