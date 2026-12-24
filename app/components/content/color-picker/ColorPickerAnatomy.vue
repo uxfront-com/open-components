@@ -89,7 +89,7 @@ const swatches = [
 	max-width: 100%;
 }
 
-/* Beside the part each one names, or over the top of it. */
+/* Beside the part each one names, or over the top of it. On a phone the square gives way, so the tracks sit against the end. */
 .anatomy-marker-toggle {
 	top: -1.75rem;
 	left: 0.5rem;
@@ -108,11 +108,11 @@ const swatches = [
 }
 .anatomy-marker-hue {
 	top: 4rem;
-	left: 14.1rem;
+	left: min(14.1rem, 100% - 4.7rem);
 }
 .anatomy-marker-opacity {
 	top: 4rem;
-	left: 16.4rem;
+	left: min(16.4rem, 100% - 2.45rem);
 }
 .anatomy-marker-swatches {
 	right: calc(100% + 0.75rem);
