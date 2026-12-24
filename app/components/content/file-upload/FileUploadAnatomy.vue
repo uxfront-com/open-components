@@ -105,8 +105,13 @@ const markers = [
 
 .anatomy-stage {
 	position: relative;
+	container-type: inline-size;
 	width: 26rem;
 	max-width: 100%;
+}
+/* A touch screen hides the hint, and here it's one of the parts. */
+.anatomy-stage :deep([data-slot="hint"]) {
+	display: inline;
 }
 
 /* The area's numbers sit around it, and the rows' beside the part each one names. */
@@ -144,7 +149,7 @@ const markers = [
 }
 .anatomy-marker-progress {
 	top: 8.7rem;
-	left: 20rem;
+	right: 4.75rem;
 }
 .anatomy-marker-remove {
 	top: 6.7rem;
@@ -161,6 +166,21 @@ const markers = [
 .anatomy-marker-status {
 	top: 19.8rem;
 	left: 7.9rem;
+}
+
+/* On a phone the hint goes under the button, which moves both of them and the icon to the middle. */
+@container (max-width: 22rem) {
+	.anatomy-marker-icon {
+		left: calc(50% - 4.65rem);
+	}
+	.anatomy-marker-choose {
+		left: calc(50% + 0.45rem);
+	}
+	.anatomy-marker-hint {
+		top: 3.75rem;
+		bottom: auto;
+		left: calc(50% + 4.4rem);
+	}
 }
 
 /* The list from the markdown, numbered with the same markers. */
