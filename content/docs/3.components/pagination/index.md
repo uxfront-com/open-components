@@ -33,11 +33,19 @@ How agents read, build and check a pagination, from its accessibility tree to it
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Pagination with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/pagination/ax#deterministic).
+The examples on these pages run on the Pagination from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press the pages and tab through the controls as you read.
+
+Inkline's Pagination has the standard's names for its props and its event, and the same defaults. The slot for items of your own is on its headless version, `IPaginationBase`.
+
+Its look comes from recipes in Inkline's theme, and not from our reference implementation's variables. [Tokens](/docs/components/pagination/ui#tokens) says what that changes.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Pagination with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/pagination/ax#deterministic).
 
 A Pagination is for a long list that people search, compare or come back to. For browsing with no goal, a "Load more" button works better. [Which one to use](/docs/components/pagination/ux#which-one-to-use) has the whole list.
 
-::pagination-playground
+The playground shows React when you pick Astro. The other examples stay on the page they start on there, since Inkline's Astro preview runs no client code.
+
+::inkline-example{example="pagination/PaginationPlayground" title="Pagination playground" controls :height="420"}
 ::
 
 | Aspect    | Pagination                                                                              |
