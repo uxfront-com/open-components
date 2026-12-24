@@ -124,6 +124,11 @@
     font: inherit;
     letter-spacing: inherit;
     text-align: start;
+    /* A hex reads from the left in every language, or its # would end up last. */
+    unicode-bidi: plaintext;
+  }
+  .color-picker-field > [data-slot="field"] > [data-slot="control"]:dir(rtl) {
+    text-align: right;
   }
   /* Beside the button, the text needs less room. */
   .color-picker-field > [data-slot="field"] > :is([data-slot="toggle"], [data-slot="preview"]) + [data-slot="control"] {
