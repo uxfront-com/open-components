@@ -41,7 +41,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 
 A Skeleton is for the first load of content whose layout you know. When you don't know the layout, use a [Spinner](/docs/components/spinner). [Which one to use](/docs/components/skeleton/ux#which-one-to-use) has the whole list.
 
-The playground shows React when you pick Astro.
+The playground shows React when you pick Astro. Pick `block` in it and the skeleton disappears. A block fills its container, and nothing in the playground gives it a height. On your page, [a class does](/docs/components/skeleton/ui#circles-and-blocks).
 
 ::inkline-example{example="skeleton/SkeletonPlayground" title="Skeleton playground" controls :height="215"}
 ::
