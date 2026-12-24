@@ -1,0 +1,500 @@
+/* What the Color Picker draws. The root sets every variable, so one class on it restyles the field,
+   the panel and the line. The popup is a Popover and the tracks are Sliders, which have their own.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .color-picker-field {
+    /* Set per size. The field's are the Input's, so the two line up in a form. */
+    --color-picker--height: 2.25rem;
+    --color-picker--padding: 0.75rem;
+    --color-picker--font-size: 0.875rem;
+    --color-picker--icon--size: 1rem;
+    --color-picker--radius: 0.5rem;
+    --color-picker--square--width: 12rem;
+    --color-picker--square--height: 10rem;
+    --color-picker--square--radius: 0.375rem;
+    --color-picker--track--size: 0.75rem;
+    --color-picker--thumb--size: 1rem;
+    --color-picker--swatch--size: 1.5rem;
+    --color-picker--gap: 0.75rem;
+    /* The text color at 55%, which has 3:1 against the page, so the edges show whatever color is inside. */
+    --color-picker--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --color-picker--border-width: 1px;
+    --color-picker--toggle--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --color-picker--icon--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --color-picker--message--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --color-picker--message--font-size: 0.8125rem;
+    --color-picker--message--gap: 0.375rem;
+    /* What shows through a color that isn't opaque. */
+    --color-picker--checkerboard: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 0.5rem 0.5rem;
+    /* One of the two has 4.58:1 or more on any color. White alone is lost on white, and black on black. */
+    --color-picker--ring: 0 0 0 2px #fff, 0 0 0 4px #000;
+    --color-picker--ring--focus: 0 0 0 2px #fff, 0 0 0 4px #000, 0 0 0 6px #fff, 0 0 0 8px #000;
+    /* What a finger or a mouse can press on a track, however thin it looks. */
+    --color-picker--target--size: 1.5rem;
+
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--color--neutral-text);
+    font-size: var(--color-picker--font-size);
+    line-height: 1.25;
+  }
+
+  /* Sizes */
+  .color-picker-field[data-size="xs"] {
+    --color-picker--height: 1.5rem;
+    --color-picker--padding: 0.5rem;
+    --color-picker--font-size: 0.75rem;
+    --color-picker--icon--size: 0.875rem;
+    --color-picker--radius: 0.375rem;
+    --color-picker--square--width: 8rem;
+    --color-picker--square--height: 7rem;
+    --color-picker--track--size: 0.5rem;
+    --color-picker--thumb--size: 0.75rem;
+    --color-picker--message--font-size: 0.75rem;
+  }
+  .color-picker-field[data-size="sm"] {
+    --color-picker--height: 2rem;
+    --color-picker--padding: 0.625rem;
+    --color-picker--radius: 0.375rem;
+    --color-picker--square--width: 10rem;
+    --color-picker--square--height: 8rem;
+    --color-picker--track--size: 0.625rem;
+    --color-picker--thumb--size: 0.875rem;
+  }
+  .color-picker-field[data-size="lg"] {
+    --color-picker--height: 2.5rem;
+    --color-picker--padding: 0.875rem;
+    --color-picker--font-size: 1rem;
+    --color-picker--icon--size: 1.25rem;
+    --color-picker--square--width: 14rem;
+    --color-picker--square--height: 12rem;
+    --color-picker--swatch--size: 1.75rem;
+    --color-picker--message--font-size: 0.875rem;
+  }
+  .color-picker-field[data-size="xl"] {
+    --color-picker--height: 3rem;
+    --color-picker--padding: 1rem;
+    --color-picker--font-size: 1rem;
+    --color-picker--icon--size: 1.25rem;
+    --color-picker--radius: 0.75rem;
+    --color-picker--square--width: 16rem;
+    --color-picker--square--height: 14rem;
+    --color-picker--track--size: 1rem;
+    --color-picker--swatch--size: 2rem;
+    --color-picker--message--font-size: 0.875rem;
+  }
+
+  /* The field. `::after` draws the one border around the button and the text, over them, so it takes
+     no room and each target keeps the full height. */
+  .color-picker-field > [data-slot="field"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    /* A minimum rather than a height, so the field grows with larger text. */
+    grid-template-rows: minmax(var(--color-picker--height), auto);
+  }
+  .color-picker-field > [data-slot="field"]::after {
+    content: "";
+    grid-area: 1 / 1 / -1 / -1;
+    border: var(--color-picker--border-width) solid var(--color-picker--border-color);
+    border-radius: var(--color-picker--radius);
+    pointer-events: none;
+  }
+  .color-picker-field > [data-slot="field"] > [data-slot="control"] {
+    grid-row: 1;
+    grid-column: 2;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: auto;
+    margin: 0;
+    padding: 0 var(--color-picker--padding);
+    border: 0;
+    border-radius: var(--color-picker--radius);
+    appearance: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+  /* Beside the button, the text needs less room. */
+  .color-picker-field > [data-slot="field"] > :is([data-slot="toggle"], [data-slot="preview"]) + [data-slot="control"] {
+    padding-inline-start: 0.25rem;
+  }
+  /* The browser's own color field, before the script, is as tall as the text field that takes its place. */
+  .color-picker-field > [data-slot="field"] > [data-slot="control"][type="color"] {
+    grid-column: 1 / -1;
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+  .color-picker-field > [data-slot="field"] > [data-slot="control"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .color-picker-field > [data-slot="field"] > [data-slot="control"]::-webkit-color-swatch {
+    border: 1px solid var(--color-picker--border-color);
+    border-radius: calc(var(--color-picker--radius) - 0.125rem);
+  }
+
+  /* The button and the preview: the color, in a frame, as wide as the field is tall. */
+  .color-picker-field > [data-slot="field"] > :is([data-slot="toggle"], [data-slot="preview"]) {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+    display: grid;
+    box-sizing: border-box;
+    inline-size: var(--color-picker--height);
+    margin: 0;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--color-picker--radius);
+    background: transparent;
+    color: inherit;
+  }
+  .color-picker-field > [data-slot="field"] > [data-slot="toggle"] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  /* The color over its checkerboard, with an edge that shows whatever the color is. */
+  .color-picker-field > [data-slot="field"] > :is([data-slot="toggle"], [data-slot="preview"])::before,
+  .color-picker-field [data-slot="swatch"]::before {
+    content: "";
+    box-sizing: border-box;
+    border: 1px solid var(--color-picker--border-color);
+    border-radius: calc(var(--color-picker--radius) - 0.125rem);
+    background:
+      linear-gradient(var(--color-picker--swatch), var(--color-picker--swatch)),
+      var(--color-picker--checkerboard);
+    /* The colors are what people are here to see, so they stay in forced colors. */
+    forced-color-adjust: none;
+  }
+
+  /* The panel. */
+  .color-picker-field [data-slot="panel"] {
+    display: grid;
+    /* The square gives way first on a narrow screen. */
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--color-picker--gap);
+  }
+  /* In the page, it has an edge, and room for a thumb at its corners. */
+  .color-picker-field > [data-slot="panel"] {
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-start: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-picker--border-color);
+    border-radius: var(--color-picker--radius);
+  }
+  .color-picker-field [data-slot="surfaces"] {
+    display: flex;
+    gap: var(--color-picker--gap);
+    max-inline-size: 100%;
+    block-size: var(--color-picker--square--height);
+  }
+  .color-picker-field [data-slot="square"] {
+    position: relative;
+    flex: 0 1 var(--color-picker--square--width);
+    inline-size: var(--color-picker--square--width);
+    min-inline-size: 0;
+    border-radius: var(--color-picker--square--radius);
+    background:
+      linear-gradient(to top, #000, transparent),
+      linear-gradient(to right, #fff, transparent),
+      hsl(var(--color-picker--hue) 100% 50%);
+    cursor: crosshair;
+    forced-color-adjust: none;
+    /* A drag on the square moves the thumb both ways, so it never scrolls the page. */
+    touch-action: none;
+    user-select: none;
+  }
+  /* The two sliders cover the square, where a touch screen reader finds them, and the square takes the presses. */
+  .color-picker-field [data-slot="square"] > input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* `left` and `top`, since the picture doesn't mirror. */
+  .color-picker-field [data-slot="square"] > [data-slot="thumb"] {
+    position: absolute;
+    left: var(--color-picker--x);
+    top: var(--color-picker--y);
+    inline-size: var(--color-picker--thumb--size);
+    block-size: var(--color-picker--thumb--size);
+    border-radius: 999px;
+    translate: -50% -50%;
+    background-color: var(--color-picker--color);
+    box-shadow: var(--color-picker--ring);
+    forced-color-adjust: none;
+    pointer-events: none;
+  }
+  .color-picker-field [data-slot="square"]:has(> input:focus-visible) > [data-slot="thumb"] {
+    box-shadow: var(--color-picker--ring--focus);
+  }
+
+  /* The tracks are Sliders with a gradient, and the two rings on their thumbs. */
+  .color-picker-field [data-slot="panel"] .slider {
+    --slider--track--size: var(--color-picker--track--size);
+    --slider--thumb--size: var(--color-picker--thumb--size);
+    /* The same with a finger. Two tracks of 44px would leave no room for the square on a phone. */
+    --slider--target--min-size: var(--color-picker--target--size);
+    /* Where the middle of the thumb is at each end of the track. */
+    --color-picker--track--end: calc(var(--slider--target--size) / 2);
+    --color-picker--track--sixth: calc((100% - var(--slider--target--size)) / 6);
+
+    flex: none;
+    min-block-size: 0;
+  }
+  .color-picker-field [data-slot="panel"] .slider > [data-slot="track"] {
+    forced-color-adjust: none;
+    outline: 0;
+  }
+  .color-picker-field [data-slot="panel"] .slider [data-slot="fill"] {
+    display: none;
+  }
+  .color-picker-field [data-slot="hue"].slider > [data-slot="track"] {
+    background: linear-gradient(
+      to bottom,
+      #f00 var(--color-picker--track--end),
+      #ff0 calc(var(--color-picker--track--end) + var(--color-picker--track--sixth)),
+      #0f0 calc(var(--color-picker--track--end) + 2 * var(--color-picker--track--sixth)),
+      #0ff calc(var(--color-picker--track--end) + 3 * var(--color-picker--track--sixth)),
+      #00f calc(var(--color-picker--track--end) + 4 * var(--color-picker--track--sixth)),
+      #f0f calc(var(--color-picker--track--end) + 5 * var(--color-picker--track--sixth)),
+      #f00 calc(100% - var(--color-picker--track--end))
+    );
+  }
+  .color-picker-field [data-slot="opacity"].slider > [data-slot="track"] {
+    background:
+      linear-gradient(
+        to top,
+        transparent var(--color-picker--track--end),
+        var(--color-picker--color) calc(100% - var(--color-picker--track--end))
+      ),
+      var(--color-picker--checkerboard);
+  }
+  /* The hue runs down from 0 at the top. A vertical Slider runs up. */
+  .color-picker-field [data-slot="hue"].slider[data-orientation="vertical"] > [data-slot="control"] {
+    direction: ltr;
+  }
+  .color-picker-field [data-slot="hue"].slider[data-orientation="vertical"] > [data-slot="thumb"] {
+    align-self: start;
+    inset-block-start: calc(
+      var(--slider--thumb--share) * (100% - var(--slider--target--size)) + (var(--slider--target--size) - var(--slider--thumb--size)) / 2
+    );
+    inset-block-end: auto;
+  }
+  .color-picker-field [data-slot="hue"].slider {
+    --slider--thumb--background: hsl(var(--color-picker--hue) 100% 50%);
+  }
+  .color-picker-field [data-slot="opacity"].slider {
+    --slider--thumb--background: var(--color-picker--color);
+  }
+  .color-picker-field [data-slot="panel"] .slider > [data-slot="control"] ~ [data-slot="thumb"] {
+    background-color: var(--slider--thumb--background);
+    forced-color-adjust: none;
+  }
+  /* On a part of their own, since the Slider draws a halo with the thumb's own shadow. */
+  .color-picker-field [data-slot="panel"] .slider > [data-slot="thumb"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--color-picker--ring);
+  }
+  .color-picker-field [data-slot="panel"] .slider > [data-slot="control"]:focus-visible ~ [data-slot="thumb"]::before {
+    box-shadow: var(--color-picker--ring--focus);
+  }
+  .color-picker-field [data-slot="panel"] [data-slot].slider > [data-slot="control"]:focus-visible ~ [data-slot="thumb"] {
+    outline: 0;
+  }
+
+  .color-picker-field [data-slot="eyedropper"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: max(1.5rem, var(--color-picker--height));
+    min-block-size: max(1.5rem, var(--color-picker--height));
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-picker--border-color);
+    border-radius: var(--color-picker--radius);
+    background: transparent;
+    color: var(--color-picker--icon--color);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .color-picker-field [data-slot="eyedropper"] > svg {
+    flex: none;
+    inline-size: var(--color-picker--icon--size);
+    block-size: var(--color-picker--icon--size);
+  }
+  /* Only for screen readers, once a color is picked from the screen. */
+  .color-picker-field [data-slot="status"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The swatches. Each button is the target, and draws a smaller color inside. */
+  .color-picker-field [data-slot="swatches"] {
+    display: flex;
+    flex-wrap: wrap;
+    /* As wide as the square and the tracks at most, so a long set wraps under them. */
+    contain: inline-size;
+    justify-self: stretch;
+    margin: -0.125rem;
+  }
+  .color-picker-field [data-slot="swatch"] {
+    display: grid;
+    box-sizing: border-box;
+    inline-size: calc(var(--color-picker--swatch--size) + 0.25rem);
+    block-size: calc(var(--color-picker--swatch--size) + 0.25rem);
+    margin: 0;
+    padding: 0.125rem;
+    border: 0;
+    border-radius: var(--color-picker--radius);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* The line. It keeps its height while it's empty, so nothing moves as the script starts. */
+  .color-picker-field > [data-slot="message"] {
+    min-block-size: 1.5em;
+    margin: var(--color-picker--message--gap) 0 0;
+    color: var(--color-picker--message--color);
+    font-size: var(--color-picker--message--font-size);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  /* The popup is as wide as its panel, and never wider than the screen. Its body goes out to the
+     popup's edge, so it doesn't cut off a thumb at a corner of the square. */
+  .color-picker-field > [data-slot="field"] > .popover {
+    --popover--gap: 1rem;
+
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+  }
+  .color-picker-field > [data-slot="field"] > .popover > [data-slot="body"] {
+    margin: calc(-1 * var(--popover--gap)) calc(-1 * var(--popover--padding)) calc(-1 * var(--popover--padding));
+    padding: var(--popover--gap) var(--popover--padding) var(--popover--padding);
+  }
+
+  /* States. Each reads the attribute that exposes it, so what people see and what assistive
+     technologies report can't drift apart. */
+  @media (hover: hover) {
+    .color-picker-field > [data-slot="field"]:where(:not(:has(> [data-slot="control"]:is(:disabled, [readonly])))):hover::after {
+      border-color: color-mix(in srgb, var(--color--neutral-text) 80%, transparent);
+    }
+    .color-picker-field :is([data-slot="toggle"], [data-slot="eyedropper"], [data-slot="swatch"]):enabled:hover {
+      background-color: var(--color-picker--toggle--hover--background);
+    }
+  }
+  .color-picker-field > [data-slot="field"] > :is([data-slot="control"], [data-slot="toggle"]):focus-visible,
+  .color-picker-field :is([data-slot="eyedropper"], [data-slot="swatch"]):focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color--focus);
+    outline-offset: 1px;
+  }
+  /* A frame around the picked one, with a gap, so it isn't told by a color alone. */
+  .color-picker-field [data-slot="swatch"][aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--color--neutral-text);
+    padding: 0.25rem;
+  }
+  .color-picker-field > [data-slot="field"]:has(> [data-slot="control"][readonly])::after {
+    /* Dashed, so it reads as something you can't change, while the color keeps its contrast. */
+    border-style: dashed;
+  }
+  /* A thicker border, drawn over the text, so the field doesn't grow. */
+  .color-picker-field > [data-slot="field"]:has(> [data-slot="control"][aria-invalid="true"])::after {
+    border: 2px solid var(--color--error-text);
+  }
+  .color-picker-field > [data-slot="message"][data-error] {
+    color: var(--color--error-text);
+  }
+  .color-picker-field > [data-slot="field"]:has(> [data-slot="control"]:disabled),
+  .color-picker-field > [data-slot="field"]:has(> [data-slot="control"]:disabled) ~ [data-slot="panel"] {
+    opacity: 0.5;
+  }
+  .color-picker-field [data-slot="panel"] .slider:has(> [data-slot="control"]:disabled) {
+    opacity: 1;
+  }
+  .color-picker-field :disabled,
+  .color-picker-field [data-slot="square"]:has(> :disabled) {
+    cursor: not-allowed;
+  }
+
+  /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when an input gets focus,
+     and each button is 44px or reaches past itself to it. */
+  @media (any-pointer: coarse) {
+    .color-picker-field > [data-slot="field"] > [data-slot="control"] {
+      font-size: max(var(--color-picker--font-size), 1rem);
+    }
+    /* It reaches out of the field, and never over the text beside it. */
+    .color-picker-field > [data-slot="field"] > [data-slot="toggle"]::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, (var(--color-picker--height) - 2.75rem) / 2);
+      inset-inline: min(0px, var(--color-picker--height) - 2.75rem) 0;
+    }
+    .color-picker-field [data-slot="eyedropper"] {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+    }
+    .color-picker-field [data-slot="swatch"] {
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+    }
+  }
+
+  /* With more contrast, the edges, the icon and the line are drawn in the text color at full strength. */
+  @media (prefers-contrast: more) {
+    .color-picker-field {
+      --color-picker--border-color: var(--color--neutral-text);
+      --color-picker--icon--color: var(--color--neutral-text);
+      --color-picker--message--color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so the states that rest on one name theirs. */
+  @media (forced-colors: active) {
+    .color-picker-field :is([data-slot="control"], [data-slot="toggle"], [data-slot="eyedropper"], [data-slot="swatch"]):focus-visible {
+      outline-color: Highlight;
+    }
+    .color-picker-field > [data-slot="field"] > :is([data-slot="toggle"], [data-slot="preview"])::before,
+    .color-picker-field [data-slot="swatch"]::before {
+      border-color: CanvasText;
+    }
+    /* Shadows are dropped, so the picked one gets a border. */
+    .color-picker-field [data-slot="swatch"][aria-pressed="true"] {
+      border: 2px solid Highlight;
+      padding: 0.125rem;
+    }
+    .color-picker-field > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+      opacity: 1;
+      color: GrayText;
+    }
+    .color-picker-field > [data-slot="field"]:has(> [data-slot="control"]:disabled)::after {
+      border-color: GrayText;
+    }
+  }
+}
