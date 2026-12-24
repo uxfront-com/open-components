@@ -16,7 +16,7 @@ import {
 	reviewUsageText,
 } from "./prompts";
 import { buildStandard } from "./standard";
-import type { Heading, Page } from "./types";
+import type { Component, Heading, Page } from "./types";
 
 const { standard } = buildStandard({
 	root: process.cwd(),
@@ -142,17 +142,27 @@ describe("buildText", () => {
 		);
 	});
 
+	// Made up, so the next component to ship breaks nothing here.
+	const gizmo: Component = {
+		key: "gizmo",
+		title: "Gizmo",
+		kind: "component",
+		status: "planned",
+		group: "Later",
+		summary: "Doing more",
+	};
+
 	// A planned component has no page to point at yet, so the prompt points at
 	// the whole standard, and at the Button's page for its structure.
 	it("follows the Button's structure for a planned component", () => {
-		const text = buildText(standard, component("date-picker"));
+		const text = buildText(standard, gizmo);
 		expect(text).toContain(
-			"Build a Date Picker component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
+			"Build a Gizmo component for our design system that meets the Open Components standard: https://opencomponents.dev/llms-full.txt",
 		);
 		expect(text).toContain(
-			"Work through the UI, UX, DX and AX of date pickers, following the WAI-ARIA pattern for date pickers if there is one",
+			"Work through the UI, UX, DX and AX of gizmos, following the WAI-ARIA pattern for gizmos if there is one",
 		);
-		expect(text).toContain("like date-picker/<rule>");
+		expect(text).toContain("like gizmo/<rule>");
 	});
 
 	// As it does for a shipped one, so the agent knows what it's building in.
@@ -166,11 +176,11 @@ describe("buildText", () => {
 	});
 
 	it("names the framework for a planned component", () => {
-		expect(buildText(standard, component("date-picker"), "svelte")).toContain(
-			"Build a Date Picker component for our Svelte 5 design system that meets",
+		expect(buildText(standard, gizmo, "svelte")).toContain(
+			"Build a Gizmo component for our Svelte 5 design system that meets",
 		);
-		expect(buildText(standard, component("date-picker"), "vanilla")).toContain(
-			"Build a Date Picker for our design system in plain HTML, CSS and JavaScript that meets",
+		expect(buildText(standard, gizmo, "vanilla")).toContain(
+			"Build a Gizmo for our design system in plain HTML, CSS and JavaScript that meets",
 		);
 	});
 });

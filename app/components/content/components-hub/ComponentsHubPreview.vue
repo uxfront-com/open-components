@@ -166,6 +166,26 @@ const tags = [
 			</g>
 		</g>
 
+		<!-- Date Picker: a date with its button and the line under it, and the calendar open with a day picked. -->
+		<g v-else-if="name === 'date-picker'">
+			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
+			<rect class="text" x="62" y="18" width="52" height="6" rx="3" />
+			<rect class="stroke-accent" x="168" y="15" width="12" height="12" rx="2.5" />
+			<path class="stroke-accent" d="M168 19.5 h12 M171.5 13 v3 M176.5 13 v3" />
+			<rect class="line" x="52" y="40" width="76" height="4" rx="2" />
+			<rect class="paper" x="92" y="50" width="96" height="62" rx="6" />
+			<g v-for="(y, week) in [64, 81, 98]" :key="y">
+				<circle
+					v-for="(x, day) in [106, 123, 140, 157, 174]"
+					:key="x"
+					:class="week === 1 && day === 2 ? 'accent' : 'line'"
+					:cx="x"
+					:cy="y"
+					:r="week === 1 && day === 2 ? 5.5 : 3.5"
+				/>
+			</g>
+		</g>
+
 		<!-- Tag: a label with its remove button. -->
 		<g v-else-if="name === 'tag'">
 			<rect class="tint-accent" x="72" y="46" width="96" height="28" rx="14" />

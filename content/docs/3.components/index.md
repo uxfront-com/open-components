@@ -138,6 +138,16 @@ The Calendar lets people pick a date or a range from a month on the page, in the
 - [DX](/docs/components/calendar/dx)
 - [AX](/docs/components/calendar/ax)
 :::
+:::components-hub-card{preview="date-picker"}
+[Date Picker](/docs/components/date-picker)
+
+The Date Picker takes a date or a range that people type their own way, or pick from a calendar that opens.
+
+- [UI](/docs/components/date-picker/ui)
+- [UX](/docs/components/date-picker/ux)
+- [DX](/docs/components/date-picker/dx)
+- [AX](/docs/components/date-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
