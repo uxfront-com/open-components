@@ -74,38 +74,44 @@ describe("Pagination", () => {
     expect(currentPages()).toEqual([String(page)]);
   });
 
-  // Every page of every total up to 14, with every number of siblings up to 3.
-  const every = (check: (page: number, pages: number, siblings: number) => void) => {
-    for (let siblings = 0; siblings <= 3; siblings++) {
-      for (let pages = 1; pages <= 14; pages++) {
-        for (let page = 1; page <= pages; page++) {
-          const { unmount } = render(Pagination, { props: { page, pages, siblings } });
-          check(page, pages, siblings);
-          unmount();
-        }
-      }
+  // Every total up to 14, with every number of siblings up to 3. Each is a test of its own, since
+  // one test that renders them all can pass its time limit on a busy machine.
+  const rows = [0, 1, 2, 3].flatMap((siblings) =>
+    Array.from({ length: 14 }, (_, index) => ({ pages: index + 1, siblings })),
+  );
+  const everyPage = (pages: number, siblings: number, check: (page: number) => void) => {
+    for (let page = 1; page <= pages; page++) {
+      const { unmount } = render(Pagination, { props: { page, pages, siblings } });
+      check(page);
+      unmount();
     }
   };
 
-  it("pagination/steady-row: shows 2 × siblings + 5 entries, or every page when there are fewer", () => {
-    every((page, pages, siblings) => {
-      expect(row().split(" "), `page ${page} of ${pages}, ${siblings} siblings`).toHaveLength(
-        Math.min(pages, siblings * 2 + 5),
-      );
-    });
-  });
-
-  it("pagination/honest-ellipsis: an ellipsis stands for two pages or more", () => {
-    every((page, pages, siblings) => {
-      const shown = row().split(" ");
-      shown.forEach((entry, index) => {
-        if (entry === "…") {
-          const hidden = Number(shown[index + 1]) - Number(shown[index - 1]) - 1;
-          expect(hidden, `page ${page} of ${pages}, ${siblings} siblings`).toBeGreaterThanOrEqual(2);
-        }
+  it.each(rows)(
+    "pagination/steady-row: shows 2 × siblings + 5 entries, or every page when there are fewer ($pages pages, $siblings siblings)",
+    ({ pages, siblings }) => {
+      everyPage(pages, siblings, (page) => {
+        expect(row().split(" "), `page ${page} of ${pages}, ${siblings} siblings`).toHaveLength(
+          Math.min(pages, siblings * 2 + 5),
+        );
       });
-    });
-  });
+    },
+  );
+
+  it.each(rows)(
+    "pagination/honest-ellipsis: an ellipsis stands for two pages or more ($pages pages, $siblings siblings)",
+    ({ pages, siblings }) => {
+      everyPage(pages, siblings, (page) => {
+        const shown = row().split(" ");
+        shown.forEach((entry, index) => {
+          if (entry === "…") {
+            const hidden = Number(shown[index + 1]) - Number(shown[index - 1]) - 1;
+            expect(hidden, `page ${page} of ${pages}, ${siblings} siblings`).toBeGreaterThanOrEqual(2);
+          }
+        });
+      });
+    },
+  );
 
   it("pagination/links-navigate: renders links with an href, and buttons without one", () => {
     const { unmount } = render(Pagination, { props: { page: 2, pages: 3, href: HREF } });
