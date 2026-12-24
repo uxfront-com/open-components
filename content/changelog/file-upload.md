@@ -1,7 +1,7 @@
 ---
 title: The File Upload
 description: A new component page, on a field that takes files by choosing, dropping or pasting, says which ones don't fit and why, and shows how each upload goes.
-date: 2026-12-25T01:00:00Z
+date: 2026-12-24T23:35:00Z
 category: Components
 link:
   label: Read the File Upload page
