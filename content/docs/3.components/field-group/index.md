@@ -33,9 +33,13 @@ How agents read, build and check a field group, from its accessibility tree to i
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type, tab and press as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/field-group/ax#deterministic).
+The examples on these pages run on the Field Group from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type in the fields and tab from one control to the next as you read.
 
-::field-group-playground
+Inkline's Field Group has the standard's names for its props, and the same defaults. With Astro picked, the playground shows React. In the other examples, a Select is the browser's own `<select>` and the tooltip doesn't show, since Inkline's Astro preview runs no client code.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Field Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/field-group/ax#deterministic).
+
+::inkline-example{example="field-group/FieldGroupPlayground" title="Field Group playground" controls :height="420"}
 ::
 
 | Aspect   | Field Group                                                                                   |
