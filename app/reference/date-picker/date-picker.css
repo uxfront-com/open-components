@@ -1,0 +1,276 @@
+/* What the Date Picker draws. The root sets every variable, so one class on it restyles the field,
+   the button and the line under it. The popup is a Popover with a Calendar in it, which have their own.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .date-picker {
+    /* Set per size. They're the Input's, so the two line up in a form. */
+    --date-picker--height: 2.25rem;
+    --date-picker--padding: 0.75rem;
+    --date-picker--font-size: 0.875rem;
+    --date-picker--icon--size: 1rem;
+    --date-picker--radius: 0.5rem;
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
+    --date-picker--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --date-picker--border-width: 1px;
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --date-picker--icon--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --date-picker--toggle--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --date-picker--message--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --date-picker--message--font-size: 0.8125rem;
+    --date-picker--message--gap: 0.375rem;
+
+    /* The ends of a range stack by the room the field has, not by the screen's. */
+    container-type: inline-size;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--color--neutral-text);
+    font-size: var(--date-picker--font-size);
+    line-height: 1.25;
+  }
+
+  /* Sizes */
+  .date-picker[data-size="xs"] {
+    --date-picker--height: 1.5rem;
+    --date-picker--padding: 0.5rem;
+    --date-picker--font-size: 0.75rem;
+    --date-picker--icon--size: 0.875rem;
+    --date-picker--radius: 0.375rem;
+    --date-picker--message--font-size: 0.75rem;
+  }
+  .date-picker[data-size="sm"] {
+    --date-picker--height: 2rem;
+    --date-picker--padding: 0.625rem;
+    --date-picker--radius: 0.375rem;
+  }
+  .date-picker[data-size="lg"] {
+    --date-picker--height: 2.5rem;
+    --date-picker--padding: 0.875rem;
+    --date-picker--font-size: 1rem;
+    --date-picker--icon--size: 1.25rem;
+    --date-picker--message--font-size: 0.875rem;
+  }
+  .date-picker[data-size="xl"] {
+    --date-picker--height: 3rem;
+    --date-picker--padding: 1rem;
+    --date-picker--font-size: 1rem;
+    --date-picker--icon--size: 1.25rem;
+    --date-picker--radius: 0.75rem;
+    --date-picker--message--font-size: 0.875rem;
+  }
+
+  /* The field. The last row holds the inputs and the button, and `::after` draws the one border
+     around them. It's drawn over them, so it takes no room and each target keeps the full height. */
+  .date-picker > [data-slot="field"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* A minimum rather than a height, so the field grows with larger text. */
+    grid-template-rows: minmax(var(--date-picker--height), auto);
+  }
+  .date-picker > [data-slot="field"]::after {
+    content: "";
+    grid-area: -2 / 1 / -1 / -1;
+    border: var(--date-picker--border-width) solid var(--date-picker--border-color);
+    border-radius: var(--date-picker--radius);
+    pointer-events: none;
+  }
+  .date-picker > [data-slot="field"] > [data-slot="control"] {
+    grid-row: -2;
+    grid-column: 1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0 var(--date-picker--padding);
+    border: 0;
+    border-radius: var(--date-picker--radius);
+    appearance: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+  /* The native date field, before the script, is as tall as the text field that takes its place. */
+  .date-picker > [data-slot="field"] > [data-slot="control"]::-webkit-date-and-time-value {
+    text-align: start;
+  }
+  .date-picker > [data-slot="field"] > [data-slot="toggle"] {
+    position: relative;
+    grid-row: -2;
+    grid-column: -2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--date-picker--height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--date-picker--radius);
+    background: transparent;
+    color: var(--date-picker--icon--color);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .date-picker > [data-slot="field"] > [data-slot="toggle"] > svg {
+    flex: none;
+    inline-size: var(--date-picker--icon--size);
+    block-size: var(--date-picker--icon--size);
+  }
+
+  /* A range. Each input has its label above it, and stays beside the other while both fit. */
+  .date-picker[data-range] > [data-slot="field"] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(var(--date-picker--height), auto);
+  }
+  .date-picker > [data-slot="field"] > [data-slot="name"] {
+    grid-row: 1;
+    grid-column: 1;
+    padding-block-end: 0.25rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .date-picker > [data-slot="field"] > [data-slot="separator"] {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: center;
+    color: var(--date-picker--icon--color);
+  }
+  .date-picker > [data-slot="field"] > [data-slot="separator"] ~ :is([data-slot="name"], [data-slot="control"]) {
+    grid-column: 3;
+  }
+  .date-picker > [data-slot="field"] > [data-slot="separator"] ~ [data-slot="name"] {
+    padding-inline-start: var(--date-picker--padding);
+  }
+  /* Two dates and the button need about this much. With less, the end goes under the start. */
+  @container (max-width: 24em) {
+    .date-picker[data-range] > [data-slot="field"] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: repeat(2, auto minmax(var(--date-picker--height), auto));
+    }
+    .date-picker[data-range] > [data-slot="field"]::after {
+      grid-row: 1 / -1;
+    }
+    .date-picker[data-range] > [data-slot="field"] > [data-slot="name"] {
+      grid-column: 1 / -1;
+      padding: 0.5rem var(--date-picker--padding) 0;
+    }
+    .date-picker[data-range] > [data-slot="field"] > [data-slot="control"] {
+      grid-row: 2;
+    }
+    .date-picker[data-range] > [data-slot="field"] > [data-slot="separator"] {
+      display: none;
+    }
+    .date-picker[data-range] > [data-slot="field"] > [data-slot="separator"] ~ [data-slot="name"] {
+      grid-row: 3;
+      /* With the dash gone, a line keeps the two apart. */
+      border-block-start: 1px solid var(--date-picker--border-color);
+    }
+    .date-picker[data-range] > [data-slot="field"] > [data-slot="separator"] ~ [data-slot="control"] {
+      grid-row: 4;
+      grid-column: 1;
+    }
+  }
+
+  /* The line. It keeps its height while it's empty, so nothing moves as the script starts. */
+  .date-picker > [data-slot="message"] {
+    min-block-size: 1.5em;
+    margin: var(--date-picker--message--gap) 0 0;
+    color: var(--date-picker--message--color);
+    font-size: var(--date-picker--message--font-size);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  /* The popup is as wide as its Calendar, and never wider than the screen. */
+  .date-picker > [data-slot="field"] > .popover {
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+  }
+
+  /* States. Each reads the attribute that exposes it, so what people see and what assistive
+     technologies report can't drift apart. */
+  @media (hover: hover) {
+    .date-picker > [data-slot="field"]:where(:not(:has(> [data-slot="control"]:is(:disabled, [readonly])))):hover {
+      --date-picker--border-color: color-mix(in srgb, var(--color--neutral-text) 80%, transparent);
+    }
+    .date-picker > [data-slot="field"] > [data-slot="toggle"]:enabled:hover {
+      background-color: var(--date-picker--toggle--hover--background);
+    }
+  }
+  .date-picker > [data-slot="field"] > :is([data-slot="control"], [data-slot="toggle"]):focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color--focus);
+    outline-offset: 1px;
+  }
+  .date-picker > [data-slot="field"]:has(> [data-slot="control"][readonly])::after {
+    /* Dashed, so it reads as something you can't change, while the date keeps its contrast. */
+    border-style: dashed;
+  }
+  /* A thicker border, drawn over the inputs, so the field doesn't grow. */
+  .date-picker > [data-slot="field"]:has(> [data-slot="control"][aria-invalid="true"]) {
+    --date-picker--border-color: var(--color--error-text);
+    --date-picker--border-width: 2px;
+  }
+  /* In a range, a line under the end that's wrong. */
+  .date-picker[data-range] > [data-slot="field"] > [data-slot="control"][aria-invalid="true"] {
+    padding-block-start: 4px;
+    border-block-end: 4px solid var(--color--error-text);
+    border-radius: 0;
+  }
+  .date-picker[data-range] > [data-slot="field"] > [data-slot="control"][aria-invalid="true"]:nth-of-type(1) {
+    border-end-start-radius: var(--date-picker--radius);
+  }
+  .date-picker > [data-slot="message"][data-error] {
+    color: var(--color--error-text);
+  }
+  .date-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+    opacity: 0.5;
+  }
+  .date-picker > [data-slot="field"] > :disabled {
+    cursor: not-allowed;
+  }
+
+  /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when an input gets
+     focus, and the button's hit area reaches past it to 44px. */
+  @media (any-pointer: coarse) {
+    .date-picker > [data-slot="field"] > [data-slot="control"] {
+      font-size: max(var(--date-picker--font-size), 1rem);
+    }
+    .date-picker > [data-slot="field"] > [data-slot="toggle"]::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (var(--date-picker--height) - 2.75rem) / 2);
+    }
+  }
+
+  /* With more contrast, the border and the icon are drawn in the text color at full strength. */
+  @media (prefers-contrast: more) {
+    .date-picker {
+      --date-picker--border-color: var(--color--neutral-text);
+      --date-picker--icon--color: var(--color--neutral-text);
+      --date-picker--message--color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so the states that rest on one name theirs. */
+  @media (forced-colors: active) {
+    .date-picker > [data-slot="field"] > :is([data-slot="control"], [data-slot="toggle"]):focus-visible {
+      outline-color: Highlight;
+    }
+    .date-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+      opacity: 1;
+      color: GrayText;
+    }
+    .date-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled)::after {
+      border-color: GrayText;
+    }
+  }
+}

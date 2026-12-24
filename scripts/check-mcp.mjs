@@ -325,9 +325,17 @@ async function checkServer() {
 		shipped.some((component) => component.key === "button"),
 		"list-components doesn't list the Button",
 	);
+	// The planned ones are the Roadmap's rows without a check, of which there may be none.
+	const roadmap = readFileSync("content/docs/1.getting-started/2.roadmap.md", "utf8");
+	const unchecked = [...roadmap.matchAll(/^\|\s*:roadmap-check\s+([^|]+?)\s*\|/gm)].map(
+		([, title]) => title,
+	);
+	const planned = catalog.components
+		.filter((component) => component.status === "planned")
+		.map((component) => component.title);
 	check(
-		catalog.components.some((component) => component.status === "planned"),
-		"list-components lists no planned components",
+		JSON.stringify(planned) === JSON.stringify(unchecked),
+		`list-components lists ${planned.join(", ") || "none"} as planned, and the Roadmap ${unchecked.join(", ") || "none"}`,
 	);
 
 	// Contracts: the same bytes as the site's, with every rule.

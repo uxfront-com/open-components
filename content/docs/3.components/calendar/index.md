@@ -37,6 +37,8 @@ The examples on these pages run on the Calendar from [Inkline](https://inkline.i
 
 Inkline's Calendar has the standard's names for its props and its slots, and spells `aria-labelledby` as `ariaLabelledby`. It adds a `variant` for how a picked day looks, and the examples leave it at `solid`.
 
+For a date people may want to type, use the [Date Picker](/docs/components/date-picker). It's a field with this same Calendar in its popup.
+
 Our [reference implementation](/docs/components/calendar#reference-implementation) does its part of every rule in the [checklist](/docs/components/calendar#checklist), apart from `calendar/heard-well`. We haven't checked it with a screen reader yet, and Inkline hasn't checked its own.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Calendar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/calendar/ax#deterministic).
