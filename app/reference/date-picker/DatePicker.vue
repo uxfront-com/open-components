@@ -137,15 +137,17 @@ const example = computed(() => fieldText(EXAMPLE, locale));
 
 const NONE: DateRange = { start: "", end: "" };
 /** The value as two ends, with `""` for one that isn't there. One of the wrong shape counts as none. */
-const ends = computed<DateRange>(() => {
-  const held = value.value;
+function endsOf(held: string | DateRange): DateRange {
   if (typeof held === "string") {
     return !range && isDate(held) ? { start: held, end: "" } : NONE;
   }
   return range && held
     ? { start: isDate(held.start) ? held.start : "", end: isDate(held.end) ? held.end : "" }
     : NONE;
-});
+}
+const ends = computed(() => endsOf(value.value));
+/** A range of its own, since an app can change the one it holds in place. */
+const copyOf = (held: string | DateRange) => (typeof held === "string" ? held : { ...held });
 const isSame = (one: DateRange, other: DateRange) => one.start === other.start && one.end === other.end;
 /** The value, once it's all there. The Calendar can't show half a range. */
 const whole = computed<string | DateRange>(() => {
@@ -160,12 +162,12 @@ const whole = computed<string | DateRange>(() => {
 // fields. The script turns them into text fields.
 const scripted = ref(false);
 const early = earlyDates(id);
-const firstValue = value.value;
+const firstValue = copyOf(value.value);
 
 const texts = reactive({ start: fieldText(ends.value.start, locale), end: fieldText(ends.value.end, locale) });
 /** The ends people are still typing, which show no error yet. */
 const typing = reactive({ start: false, end: false });
-/** Whether a form was checked, which is when half a range says what's missing. */
+/** Whether a form was checked with half a range, which then says what's missing until people start on it. */
 const wasChecked = ref(false);
 
 const lowest = computed(() => (isDate(min) ? min : undefined));
@@ -344,9 +346,11 @@ function settle() {
   apply();
   if (!isSame(nextEnds, ends.value)) {
     settled = nextEnds;
-    value.value = next;
+    value.value = copyOf(next);
   }
 }
+
+const isHalf = () => !!(reading.value.missingStart || reading.value.missingEnd);
 
 function onInput(side: "start" | "end", event: Event) {
   const problemOf = () => reading.value[side].problem || (side === "end" && reading.value.pair);
@@ -356,6 +360,7 @@ function onInput(side: "start" | "end", event: Event) {
   if (!showed || !problemOf()) {
     typing[side] = true;
   }
+  wasChecked.value &&= isHalf();
   apply();
 }
 
@@ -365,10 +370,17 @@ function onChange(side: "start" | "end") {
   settle();
 }
 
+/** The browser fires no `change` when people type the same text again, and it's still theirs to check. */
+function onBlur(side: "start" | "end") {
+  if (typing[side]) {
+    onChange(side);
+  }
+}
+
 /** A form was checked, so what stopped it shows, half a range too. */
 function onInvalid() {
   Object.assign(typing, { start: false, end: false });
-  wasChecked.value = true;
+  wasChecked.value = isHalf();
 }
 
 watch([ends, () => locale], ([next], [, before]) => {
@@ -411,8 +423,9 @@ async function onBeforetoggle(event: Event) {
     return;
   }
   const popup = event.currentTarget as HTMLElement;
-  // On the date in the field, or on the one end of a range people have typed.
-  month.value = reading.value.start.date || reading.value.end.date || undefined;
+  // On an end that's right, also while the range isn't yet. A refused date can be centuries from any
+  // day people can pick, so it opens on today.
+  month.value = halfway.value.start || halfway.value.end || undefined;
   round.value += 1;
   await nextTick();
   // The Popover puts focus here as it opens. Without it, focus would go to the first button.
@@ -440,8 +453,8 @@ function onReset(event: Event) {
     if (event.defaultPrevented || !startInput.value || event.target !== startInput.value.form) {
       return;
     }
-    if (!isSame(ends.value, settled) || value.value !== firstValue) {
-      value.value = firstValue;
+    if (!isSame(ends.value, settled) || !isSame(ends.value, endsOf(firstValue))) {
+      value.value = copyOf(firstValue);
       await nextTick();
     }
     show();
@@ -533,6 +546,7 @@ onBeforeUnmount(() => document.removeEventListener("reset", onReset));
         :aria-invalid="isInvalid(startError)"
         @input="onInput('start', $event)"
         @change="onChange('start')"
+        @blur="onBlur('start')"
       />
       <template v-if="range">
         <span data-slot="separator" aria-hidden="true">–</span>
@@ -555,6 +569,7 @@ onBeforeUnmount(() => document.removeEventListener("reset", onReset));
           :aria-invalid="isInvalid(endError)"
           @input="onInput('end', $event)"
           @change="onChange('end')"
+          @blur="onBlur('end')"
         />
       </template>
       <template v-if="scripted && !readonly">

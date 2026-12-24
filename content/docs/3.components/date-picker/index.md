@@ -227,15 +227,17 @@ const example = computed(() => fieldText(EXAMPLE, locale));
 
 const NONE: DateRange = { start: "", end: "" };
 /** The value as two ends, with `""` for one that isn't there. One of the wrong shape counts as none. */
-const ends = computed<DateRange>(() => {
-  const held = value.value;
+function endsOf(held: string | DateRange): DateRange {
   if (typeof held === "string") {
     return !range && isDate(held) ? { start: held, end: "" } : NONE;
   }
   return range && held
     ? { start: isDate(held.start) ? held.start : "", end: isDate(held.end) ? held.end : "" }
     : NONE;
-});
+}
+const ends = computed(() => endsOf(value.value));
+/** A range of its own, since an app can change the one it holds in place. */
+const copyOf = (held: string | DateRange) => (typeof held === "string" ? held : { ...held });
 const isSame = (one: DateRange, other: DateRange) => one.start === other.start && one.end === other.end;
 /** The value, once it's all there. The Calendar can't show half a range. */
 const whole = computed<string | DateRange>(() => {
@@ -250,12 +252,12 @@ const whole = computed<string | DateRange>(() => {
 // fields. The script turns them into text fields.
 const scripted = ref(false);
 const early = earlyDates(id);
-const firstValue = value.value;
+const firstValue = copyOf(value.value);
 
 const texts = reactive({ start: fieldText(ends.value.start, locale), end: fieldText(ends.value.end, locale) });
 /** The ends people are still typing, which show no error yet. */
 const typing = reactive({ start: false, end: false });
-/** Whether a form was checked, which is when half a range says what's missing. */
+/** Whether a form was checked with half a range, which then says what's missing until people start on it. */
 const wasChecked = ref(false);
 
 const lowest = computed(() => (isDate(min) ? min : undefined));
@@ -434,9 +436,11 @@ function settle() {
   apply();
   if (!isSame(nextEnds, ends.value)) {
     settled = nextEnds;
-    value.value = next;
+    value.value = copyOf(next);
   }
 }
+
+const isHalf = () => !!(reading.value.missingStart || reading.value.missingEnd);
 
 function onInput(side: "start" | "end", event: Event) {
   const problemOf = () => reading.value[side].problem || (side === "end" && reading.value.pair);
@@ -446,6 +450,7 @@ function onInput(side: "start" | "end", event: Event) {
   if (!showed || !problemOf()) {
     typing[side] = true;
   }
+  wasChecked.value &&= isHalf();
   apply();
 }
 
@@ -455,10 +460,17 @@ function onChange(side: "start" | "end") {
   settle();
 }
 
+/** The browser fires no `change` when people type the same text again, and it's still theirs to check. */
+function onBlur(side: "start" | "end") {
+  if (typing[side]) {
+    onChange(side);
+  }
+}
+
 /** A form was checked, so what stopped it shows, half a range too. */
 function onInvalid() {
   Object.assign(typing, { start: false, end: false });
-  wasChecked.value = true;
+  wasChecked.value = isHalf();
 }
 
 watch([ends, () => locale], ([next], [, before]) => {
@@ -501,8 +513,9 @@ async function onBeforetoggle(event: Event) {
     return;
   }
   const popup = event.currentTarget as HTMLElement;
-  // On the date in the field, or on the one end of a range people have typed.
-  month.value = reading.value.start.date || reading.value.end.date || undefined;
+  // On an end that's right, also while the range isn't yet. A refused date can be centuries from any
+  // day people can pick, so it opens on today.
+  month.value = halfway.value.start || halfway.value.end || undefined;
   round.value += 1;
   await nextTick();
   // The Popover puts focus here as it opens. Without it, focus would go to the first button.
@@ -530,8 +543,8 @@ function onReset(event: Event) {
     if (event.defaultPrevented || !startInput.value || event.target !== startInput.value.form) {
       return;
     }
-    if (!isSame(ends.value, settled) || value.value !== firstValue) {
-      value.value = firstValue;
+    if (!isSame(ends.value, settled) || !isSame(ends.value, endsOf(firstValue))) {
+      value.value = copyOf(firstValue);
       await nextTick();
     }
     show();
@@ -623,6 +636,7 @@ onBeforeUnmount(() => document.removeEventListener("reset", onReset));
         :aria-invalid="isInvalid(startError)"
         @input="onInput('start', $event)"
         @change="onChange('start')"
+        @blur="onBlur('start')"
       />
       <template v-if="range">
         <span data-slot="separator" aria-hidden="true">–</span>
@@ -645,6 +659,7 @@ onBeforeUnmount(() => document.removeEventListener("reset", onReset));
           :aria-invalid="isInvalid(endError)"
           @input="onInput('end', $event)"
           @change="onChange('end')"
+          @blur="onBlur('end')"
         />
       </template>
       <template v-if="scripted && !readonly">
@@ -1333,6 +1348,11 @@ async function openIt(user: ReturnType<typeof userEvent.setup>) {
   await user.click(button());
   await waitFor(() => expect(popup()).toContainElement(document.activeElement as HTMLElement));
 }
+/** The first value comes back a task after the reset. */
+const afterReset = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 5);
+  });
 const closed = () => waitFor(() => expect(popup()).toHaveAttribute("data-state", "closed"));
 /** Types a date in place of the one there, and leaves the field. */
 async function enter(user: ReturnType<typeof userEvent.setup>, el: HTMLElement, text: string) {
@@ -1406,6 +1426,10 @@ describe("DatePicker", () => {
       expect(readDate(text, locale, { today: TODAY })).toBe("2026-12-31");
     });
 
+    it("date-picker/forgiving-formats: reads YYYY-MM-DD in the language's own calendar, once it's centuries away in ours", () => {
+      expect(readDate("1405-10-02", "fa-IR", { today: TODAY })).toBe(TODAY);
+    });
+
     it("date-picker/forgiving-formats: reads a short year as the closest to today, inside the limits first", async () => {
       expect(readDate("1/2/85", "en-US", { today: TODAY })).toBe("1985-01-02");
       expect(readDate("1/2/85", "en-US", { today: TODAY, min: TODAY })).toBe("2085-01-02");
@@ -1427,6 +1451,8 @@ describe("DatePicker", () => {
       ["en-GB", "30/2/2026", "Enter a real date, like 31/12/2026"],
       ["de-DE", "30.2.2026", "Enter a real date, like 31.12.2026"],
       ["en-US", "31/12/2026", "Enter a real date, like 12/31/2026"],
+      ["en-US", "1/0/2026", "Enter a real date, like 12/31/2026"],
+      ["en-US", "0/1/2026", "Enter a real date, like 12/31/2026"],
       ["en-US", "tomorrow", "Enter a real date, like 12/31/2026"],
       ["en-US", "12/31", "Enter a real date, like 12/31/2026"],
       ["en-US", "ju 3 2026", "Enter a real date, like 12/31/2026"],
@@ -1467,9 +1493,17 @@ describe("DatePicker", () => {
       expect(input()).toHaveAttribute("aria-invalid", "true");
 
       await user.clear(input());
-      await user.type(input(), "12/1/202");
-      // It's still wrong, so it still says so.
-      await user.type(input(), "6");
+      expect(input()).not.toHaveAttribute("aria-invalid");
+      // The same text again fires no change, and it's as wrong as it was.
+      await user.type(input(), "13/1/2026");
+      await user.tab();
+      expect(input()).toHaveAttribute("aria-invalid", "true");
+      // It's still wrong on the next key, so it still says so.
+      await user.type(input(), "{Backspace}");
+      expect(input()).toHaveAttribute("aria-invalid", "true");
+      expect(line()).toHaveTextContent("Enter a real date, like 12/31/2026");
+      await user.clear(input());
+      await user.type(input(), "12/1/2026");
       expect(input()).not.toHaveAttribute("aria-invalid");
       expect(line()).toHaveTextContent("For example, 12/31/2026");
     });
@@ -1482,6 +1516,46 @@ describe("DatePicker", () => {
       await user.tab();
       expect(end()).toHaveAttribute("aria-invalid", "true");
       expect(start()).not.toHaveAttribute("aria-invalid");
+    });
+
+    it("date-picker/validate-late: an end before its start is no error while people type it", async () => {
+      const { user } = await setup({ range: true });
+      await enter(user, start(), "12/28/2026");
+      await user.type(end(), "12/2/2026");
+      expect(end()).not.toHaveAttribute("aria-invalid");
+      expect(line()).toHaveTextContent("Monday, December 28, 2026");
+      await user.tab();
+      expect(end()).toHaveAttribute("aria-invalid", "true");
+      expect(line()).toHaveTextContent("Enter an end date on or after the start date");
+    });
+
+    it.each([
+      ["end", start, end],
+      ["start", end, start],
+    ])("date-picker/validate-late: once a missing %s is given, clearing it to type another shows no error", async (_, given, missing) => {
+      const { user } = await setup({ range: true });
+      await enter(user, given(), "12/28/2026");
+      formOf().checkValidity();
+      await nextTick();
+      expect(missing()).toHaveAttribute("aria-invalid", "true");
+      await enter(user, missing(), "12/28/2026");
+      expect(missing()).not.toHaveAttribute("aria-invalid");
+      await user.clear(missing());
+      expect(missing()).toHaveFocus();
+      expect(missing()).not.toHaveAttribute("aria-invalid");
+      // The next check says it again.
+      formOf().checkValidity();
+      await nextTick();
+      expect(missing()).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("date-picker/validate-late: a check that found a wrong end says nothing as people clear it", async () => {
+      const { user } = await setup({ range: true, max: "2026-12-31" });
+      await enter(user, start(), "12/28/2026");
+      await enter(user, end(), "1/5/2050");
+      formOf().checkValidity();
+      await user.clear(end());
+      expect(end()).not.toHaveAttribute("aria-invalid");
     });
 
     it("date-picker/reads-back: says the date in words, with its weekday", async () => {
@@ -1600,6 +1674,44 @@ describe("DatePicker", () => {
       expect(day("2027-03-15")).toBeInTheDocument();
     });
 
+    it.each([
+      ["2 centuries past a limit", "1/5/2250"],
+      ["a day past a limit", "1/16/2027"],
+      ["on a closed day", "12/27/2026"],
+    ])("date-picker/opens-on-day: a refused date isn't picked, so %s it opens on today", async (_, text) => {
+      const { user } = await setup({ min: "2026-12-01", max: "2027-01-15", unavailable: CLOSED });
+      await enter(user, input(), text);
+      await openIt(user);
+      expect(day(TODAY)).toHaveFocus();
+    });
+
+    it("date-picker/opens-on-day: a range that isn't right yet opens on the end that is", async () => {
+      const { user } = await setup({ range: true, max: "2027-06-30" });
+      await enter(user, start(), "1/5/2050");
+      await openIt(user);
+      expect(day(TODAY)).toHaveFocus();
+      await user.keyboard("{Escape}");
+      await closed();
+      await enter(user, end(), "3/15/2027");
+      await openIt(user);
+      expect(day("2027-03-15")).toBeInTheDocument();
+    });
+
+    it("date-picker/opens-on-day: a value the app set past a limit is still the picked day", async () => {
+      const { user } = await setup({ max: "2026-12-10" }, "2026-12-24");
+      await openIt(user);
+      expect(day("2026-12-24")).toHaveFocus();
+    });
+
+    it.each([
+      ["xs", "sm"],
+      ["md", "md"],
+      ["xl", "lg"],
+    ])("sizes the calendar with the field: %s has a calendar of %s", async (size, calendar) => {
+      await setup({ size });
+      expect(popup().querySelector(".calendar")).toHaveAttribute("data-size", calendar);
+    });
+
     it("date-picker/closes-on-pick: closes on a picked day, and on the one that's already picked", async () => {
       const { user, value, changes } = await setup();
       await openIt(user);
@@ -1636,6 +1748,13 @@ describe("DatePicker", () => {
       await openIt(user);
       await close();
       await closed();
+      expect(button()).toHaveFocus();
+    });
+
+    // Safari doesn't focus a button on a press, and neither does click() here.
+    it("date-picker/returns-focus: the button takes focus on a press, so there's one to come back to", async () => {
+      await setup();
+      button().click();
       expect(button()).toHaveFocus();
     });
 
@@ -1725,6 +1844,14 @@ describe("DatePicker", () => {
       expect(line()).toHaveTextContent(/^Wednesday,? 23 December 2026$/);
       expect(value.value).toBe("2026-12-23");
       expect(changes).not.toHaveBeenCalled();
+    });
+
+    it("date-picker/language: a new locale writes both ends of a range again", async () => {
+      const { props } = await setup({ range: true }, { start: "2026-12-05", end: "2026-12-07" });
+      props.locale = "en-GB";
+      await nextTick();
+      expect([start().value, end().value]).toEqual(["05/12/2026", "07/12/2026"]);
+      expect(formOf().checkValidity()).toBe(true);
     });
 
     it("date-picker/language: a new locale keeps a refused date's day, and text that isn't a date", async () => {
@@ -1876,6 +2003,16 @@ describe("DatePicker", () => {
       expect(changes).not.toHaveBeenCalled();
     });
 
+    it("date-picker/controllable: shows an end the app changes in place, in a range people typed too", async () => {
+      const { user, value } = await setup({ range: true });
+      await enter(user, start(), "12/24/2026");
+      await enter(user, end(), "12/26/2026");
+      (value.value as DateRange).start = "2026-12-20";
+      await nextTick();
+      expect(start()).toHaveValue("12/20/2026");
+      expect(sent()).toEqual(["2026-12-20", "2026-12-26"]);
+    });
+
     it("date-picker/controllable: a preset set while the calendar is halfway through a range wins", async () => {
       const { user, value } = await setup({ range: true });
       await openIt(user);
@@ -1923,6 +2060,15 @@ describe("DatePicker", () => {
       expect(sent()).toEqual([]);
     });
 
+    it("date-picker/submits-iso: sends its dates to the form it names, from outside it", async () => {
+      const values = { modelValue: { start: "2026-12-28", end: "2026-12-31" }, "aria-label": "Stay" };
+      render({
+        render: () => [h("form", { id: "booking" }), h(DatePicker, { id: "date", name: "date", form: "booking", range: true, ...values })],
+      });
+      await nextTick();
+      expect(sent()).toEqual(["2026-12-28", "2026-12-31"]);
+    });
+
     it("date-picker/same-date: Intl is in the time zone the test asked for", async () => {
       const zone = process.env.TZ;
       expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(zone || Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -1963,11 +2109,44 @@ describe("DatePicker", () => {
     it("date-picker/form-reset: keeps the first value when nothing changed", async () => {
       const { changes } = await setup({}, "2026-12-24");
       formOf().reset();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 5);
-      });
+      await afterReset();
       expect(input()).toHaveValue("12/24/2026");
       expect(changes).not.toHaveBeenCalled();
+    });
+
+    it("date-picker/form-reset: brings back a range the app changed in place, each time", async () => {
+      const first = { start: "2026-12-24", end: "2026-12-26" };
+      const { value } = await setup({ range: true }, { ...first });
+      for (const start of ["2026-12-20", "2026-12-21"]) {
+        (value.value as DateRange).start = start;
+        await nextTick();
+        formOf().reset();
+        await waitFor(() => expect(value.value).toEqual(first));
+      }
+    });
+
+    it("date-picker/form-reset: says nothing when a range has its first dates, in another object", async () => {
+      const { value, changes } = await setup({ range: true }, { start: "2026-12-24", end: "2026-12-26" });
+      value.value = { start: "2026-12-24", end: "2026-12-26" };
+      await nextTick();
+      formOf().reset();
+      await afterReset();
+      expect(changes).not.toHaveBeenCalled();
+    });
+
+    it("date-picker/form-reset: another form's reset changes nothing, and neither does one the app stops", async () => {
+      const { user, value } = await setup({}, "2026-12-24");
+      await enter(user, input(), "12/31/2026");
+      const other = document.createElement("form");
+      document.body.append(other);
+      other.reset();
+      await afterReset();
+      expect(value.value).toBe("2026-12-31");
+      formOf().addEventListener("reset", (event) => event.preventDefault());
+      formOf().reset();
+      await afterReset();
+      expect(value.value).toBe("2026-12-31");
+      expect(input()).toHaveValue("12/31/2026");
     });
 
     it("date-picker/native-validity: an error is the input's own, and stops the form", async () => {
