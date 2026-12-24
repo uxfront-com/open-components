@@ -34,13 +34,15 @@ How agents read, open and check a context menu, from its accessibility tree to i
 
 ## At a glance
 
-The examples on this page run on our Vue 3 reference implementation, whichever framework you pick. Right-click them, hold them on a touch screen, or press `Shift+F10` with focus on one of their buttons.
+The examples on these pages run on the Context Menu from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. Right-click a file or hold it on a touch screen. `Shift+F10` works too, with focus on its button.
+
+Inkline's Context Menu adds a `color`, a `variant` and a `size`. The examples keep the defaults.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Context Menu with the same API in each, apart from one name in Angular. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/context-menu/ax#deterministic).
 
 The Context Menu holds the [Dropdown Menu](/docs/components/dropdown-menu)'s items, and keeps that page's rules for them: the arrow keys, typing to find an item, disabled items and destructive ones. This page is about what's different, like how it opens, where, for which thing, and what focus goes back to.
 
-::context-menu-playground
+::inkline-example{example="context-menu/ContextMenuPlayground" title="Context Menu playground" controls :height="420"}
 ::
 
 | Aspect | Context Menu |
