@@ -83,15 +83,15 @@ const vanilla = computed(() => {
 	const isText = hasAlpha.value || state.value === "readonly";
 	const pattern = hasAlpha.value ? "#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?" : "#[0-9a-fA-F]{6}";
 	const type = isText ? `type="text" pattern="${pattern}"` : 'type="color"';
-	const options = [
-		`data-size="${size.value}"`,
-		isInline.value && 'data-inline=""',
-	]
+	const options = [`data-size="${size.value}"`, isInline.value && 'data-inline=""']
 		.filter(Boolean)
 		.join(" ");
 	// The server names a color only when people can't change it there.
 	const isLocked = state.value === "readonly" || state.value === "disabled";
-	const example = (text.value.labels?.example ?? "For example, {color}").replace("{color}", "#3b82f6");
+	const example = (text.value.labels?.example ?? "For example, {color}").replace(
+		"{color}",
+		"#3b82f6",
+	);
 	const line = isLocked ? "<!-- the color in words -->" : isText ? example : "";
 	return [
 		`<label for="brand">${text.value.label}</label>`,
@@ -139,7 +139,9 @@ const code = computed(() => {
 </script>
 
 <template>
-	<div class="color-picker-playground not-prose my-5 overflow-hidden rounded-md border border-muted">
+	<div
+		class="color-picker-playground not-prose my-5 overflow-hidden rounded-md border border-muted"
+	>
 		<div class="grid gap-3 border-b border-muted p-4 sm:grid-cols-3">
 			<UFormField label="Panel" size="sm">
 				<USelect v-model="panel" :items="panels" class="w-full" />

@@ -24,7 +24,9 @@ const swatches = [
 </script>
 
 <template>
-	<figure class="color-picker-anatomy not-prose my-5 overflow-hidden rounded-md border border-muted">
+	<figure
+		class="color-picker-anatomy not-prose my-5 overflow-hidden rounded-md border border-muted"
+	>
 		<!-- A picture of the list below it, so it's inert and hidden from assistive technologies. -->
 		<div class="flex justify-center px-12 pt-12 pb-8" inert aria-hidden="true">
 			<div class="anatomy-stage">

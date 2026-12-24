@@ -13,10 +13,7 @@ const saved = ref("#3b82f6");
 			<Field id="theme" label="Theme color">
 				<ColorPicker id="theme" v-model="theme" inline @commit="saved = $event" />
 			</Field>
-			<p>
-				Now <code>{{ theme || "none" }}</code
-				>, saved <code>{{ saved || "none" }}</code>
-			</p>
+			<p>Now <code>{{ theme || "none" }}</code>, saved <code>{{ saved || "none" }}</code></p>
 		</div>
 		<template v-if="$slots.default" #code><slot /></template>
 	</ColorPickerExample>
