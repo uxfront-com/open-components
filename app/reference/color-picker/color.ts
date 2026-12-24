@@ -91,24 +91,22 @@ export function toHex(parts: ColorParts): string {
 const toLinear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
 const fromLinear = (channel: number) => (channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055);
 
-function toOklch(parts: ColorParts): { lightness: number; chroma: number; hue: number } {
-  const [red = 0, green = 0, blue = 0] = toRgba(parts).map(toLinear);
+type Oklab = [lightness: number, a: number, b: number];
+
+function toOklab(color: Rgb): Oklab {
+  const [red, green, blue] = color.map(toLinear) as Rgb;
   const l = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
   const m = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
   const s = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return {
-    lightness: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    chroma: Math.hypot(a, b),
-    hue: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360,
-  };
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
 }
 
 /** Outside 0 to 1 for a color sRGB can't hold. */
-function fromOklch(lightness: number, chroma: number, hue: number): Rgb {
-  const a = chroma * Math.cos((hue * Math.PI) / 180);
-  const b = chroma * Math.sin((hue * Math.PI) / 180);
+function fromOklab([lightness, a, b]: Oklab): Rgb {
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -119,26 +117,35 @@ function fromOklch(lightness: number, chroma: number, hue: number): Rgb {
   ];
 }
 
-/** A little past the edge still counts, since tools round the numbers people copy. */
+/** A tenth of the least difference people see, as CSS Color 4 has it. Tools round the numbers people copy by less. */
 const SLACK = 0.002;
-const isInSrgb = (color: Rgb) => color.every((channel) => channel >= -SLACK && channel <= 1 + SLACK);
+
+/** The color with each channel cut to what sRGB holds, or nothing when that's another color. */
+function cutToSrgb(color: Oklab): Rgb | undefined {
+  const cut = fromOklab(color).map((channel) => clamp(channel)) as Rgb;
+  const [lightness, a, b] = toOklab(cut);
+  return Math.hypot(lightness - color[0], a - color[1], b - color[2]) <= SLACK ? cut : undefined;
+}
 
 /** More chroma than any color sRGB has. */
 const MAX_CHROMA = 0.5;
 
 /** The closest color sRGB holds: the same lightness and hue, with as much chroma as fits. */
-function intoSrgb(lightness: number, chroma: number, hue: number): Rgb {
+function intoSrgb([lightness, a, b]: Oklab): Rgb {
+  let closest: Rgb = [lightness, lightness, lightness];
   let low = 0;
-  let high = chroma;
+  let high = 1;
   for (let tries = 0; tries < 24; tries += 1) {
-    const middle = (low + high) / 2;
-    if (isInSrgb(fromOklch(lightness, middle, hue))) {
-      low = middle;
+    const share = (low + high) / 2;
+    const cut = cutToSrgb([lightness, a * share, b * share]);
+    if (cut) {
+      closest = cut;
+      low = share;
     } else {
-      high = middle;
+      high = share;
     }
   }
-  return fromOklch(lightness, low, hue);
+  return closest;
 }
 
 export interface ReadColor {
@@ -205,13 +212,14 @@ export function readColor(text: string, last: ColorParts = START): ReadColor | u
   const lightness = clamp(oneUnit ? first / 100 : first);
   // `100%` of the chroma is 0.4, as in CSS.
   const chroma = clamp(twoUnit ? (second * 0.4) / 100 : second, MAX_CHROMA);
-  const asked = fromOklch(lightness, chroma, third);
-  const isWide = !isInSrgb(asked);
-  const [red, green, blue] = (isWide ? intoSrgb(lightness, chroma, third) : asked).map(
+  const angle = (third * Math.PI) / 180;
+  const asked: Oklab = [lightness, chroma * Math.cos(angle), chroma * Math.sin(angle)];
+  const cut = cutToSrgb(asked);
+  const [red, green, blue] = (cut ?? intoSrgb(asked)).map(
     // The nearest byte, so a gray is a gray, with no hue left over from the sums.
-    (channel) => Math.round(clamp(channel) * 255) / 255,
+    (channel) => Math.round(channel * 255) / 255,
   ) as Rgb;
-  return { parts: toParts([red, green, blue, alpha], last), isWide };
+  return { parts: toParts([red, green, blue, alpha], last), isWide: !cut };
 }
 
 /** Where each hue starts, in degrees of OKLCH. */
@@ -252,7 +260,10 @@ type NameParts = Partial<Record<"lightness" | "chroma" | "hue", keyof ColorWords
 
 /** The words for a color. The limits follow React Aria's: https://react-aria.adobe.com/blog/accessible-color-descriptions */
 function wordsFor(parts: ColorParts): NameParts {
-  const { lightness, chroma, hue } = toOklch(parts);
+  const [red, green, blue] = toRgba(parts);
+  const [lightness, a, b] = toOklab([red, green, blue]);
+  const chroma = Math.hypot(a, b);
+  const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
   if (chroma < 0.01) {
     if (lightness > 0.995) {
       return { hue: "white" };

@@ -94,17 +94,17 @@ const hasModifier = (event: KeyboardEvent) => event.ctrlKey || event.altKey || e
 /** Left and Right are the saturation and Up and Down the brightness, from either slider, and focus follows. */
 function onSquareKeydown(event: KeyboardEvent) {
   const step = event.shiftKey ? 10 : 1;
-  const moves: Record<string, [channel: "saturation" | "brightness", by: number]> = {
-    ArrowLeft: ["saturation", -step],
-    ArrowRight: ["saturation", step],
-    ArrowDown: ["brightness", -step],
-    ArrowUp: ["brightness", step],
-    PageDown: ["brightness", -10],
-    PageUp: ["brightness", 10],
-    Home: ["saturation", -100],
-    End: ["saturation", 100],
-  };
-  const to = moves[event.key];
+  const moves = new Map<string, [channel: "saturation" | "brightness", by: number]>([
+    ["ArrowLeft", ["saturation", -step]],
+    ["ArrowRight", ["saturation", step]],
+    ["ArrowDown", ["brightness", -step]],
+    ["ArrowUp", ["brightness", step]],
+    ["PageDown", ["brightness", -10]],
+    ["PageUp", ["brightness", 10]],
+    ["Home", ["saturation", -100]],
+    ["End", ["saturation", 100]],
+  ]);
+  const to = moves.get(event.key);
   if (!to || hasModifier(event)) {
     return;
   }
@@ -127,15 +127,15 @@ function onTrackKeydown(event: KeyboardEvent, channel: "hue" | "opacity") {
   // The hue runs from 0 at the top, and the opacity from 0 at the bottom.
   const up = channel === "hue" ? -1 : 1;
   const at = Math.round(parts[channel]);
-  const moves: Record<string, number> = {
-    ArrowUp: at + up,
-    ArrowDown: at - up,
-    PageUp: at + (up * max) / 10,
-    PageDown: at - (up * max) / 10,
-    Home: 0,
-    End: max,
-  };
-  const to = moves[event.key];
+  const moves = new Map([
+    ["ArrowUp", at + up],
+    ["ArrowDown", at - up],
+    ["PageUp", at + (up * max) / 10],
+    ["PageDown", at - (up * max) / 10],
+    ["Home", 0],
+    ["End", max],
+  ]);
+  const to = moves.get(event.key);
   if (to === undefined || hasModifier(event)) {
     return;
   }
