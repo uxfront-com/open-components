@@ -33,11 +33,15 @@ How agents read, fill in, build and check a date picker, from its accessibility 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type dates and open the calendar as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Date Picker with the same API in each.
+The examples on these pages run on the Date Picker from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type dates and open the calendar as you read.
 
-Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/date-picker/ax#deterministic). Astro renders the browser's own date field, since an Astro component runs no script.
+Inkline's Date Picker has the standard's names for its props and its slot, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`. It adds a `color` and a `variant` for the field, and the examples leave both at their defaults. Nobody has checked it with a screen reader yet.
 
-::date-picker-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Date Picker with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/date-picker/ax#deterministic).
+
+With Astro picked, the examples show the browser's own date field, with no calendar of ours and nothing in the line under it, since an Astro component runs no script. The playground shows React there.
+
+::inkline-example{example="date-picker/DatePickerPlayground" title="Date Picker playground" controls :height="420"}
 ::
 
 | Aspect | Date Picker |
