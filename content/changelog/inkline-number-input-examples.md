@@ -16,4 +16,4 @@ The examples and the anatomy on the Number Input page used to run on our Vue ref
 - The playground on the Overview is Inkline's, with a panel of its controls. It shows React when you pick Astro.
 - The anatomy draws a large Inkline Number Input with an error, and names the same six parts.
 - With Astro picked, the other examples show the browser's own number field, since an Astro component runs no script.
-- The pages say where Inkline's Number Input differs: how Vue binds its number, its heights and text sizes, the border of an error, its variables and its classes.
+- The pages say where Inkline's Number Input differs: how Vue binds its number, its heights and text sizes, how it draws the border of an error, its variables and its classes.
