@@ -26,18 +26,24 @@ const steps: Array<StepperStep> = [
 <template>
 	<figure class="stepper-anatomy not-prose my-5 overflow-hidden rounded-md border border-muted">
 		<!-- A picture of the list below it, so it's inert and hidden from assistive technologies. -->
-		<div class="grid gap-14 px-10 py-10" inert aria-hidden="true">
-			<!-- Wider than a phone, so it scrolls there and keeps the wide layout. -->
-			<div class="overflow-x-auto p-3">
-				<div class="anatomy-stepper anatomy-stepper-wide">
-					<Stepper :steps="steps" model-value="address" />
-					<span class="anatomy-marker anatomy-marker-container">1</span>
-					<span class="anatomy-marker anatomy-marker-step">2</span>
-					<span class="anatomy-marker anatomy-marker-mark">3</span>
-					<span class="anatomy-marker anatomy-marker-name">4</span>
-					<span class="anatomy-marker anatomy-marker-note">5</span>
-					<span class="anatomy-marker anatomy-marker-line">6</span>
-				</div>
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-14 px-10 py-10" inert aria-hidden="true">
+			<!-- The wide layout needs 40rem of its own, so a narrower page shows the same parts top to bottom. -->
+			<div
+				v-for="layout in ['wide', 'tall']"
+				:key="layout"
+				:class="['anatomy-stepper', `anatomy-stepper-${layout}`]"
+			>
+				<Stepper
+					:steps="steps"
+					model-value="address"
+					:orientation="layout === 'tall' ? 'vertical' : 'horizontal'"
+				/>
+				<span class="anatomy-marker anatomy-marker-container">1</span>
+				<span class="anatomy-marker anatomy-marker-step">2</span>
+				<span class="anatomy-marker anatomy-marker-mark">3</span>
+				<span class="anatomy-marker anatomy-marker-name">4</span>
+				<span class="anatomy-marker anatomy-marker-note">5</span>
+				<span class="anatomy-marker anatomy-marker-line">6</span>
 			</div>
 			<div class="anatomy-stepper anatomy-stepper-compact">
 				<Stepper :steps="steps" model-value="address" />
@@ -53,6 +59,7 @@ const steps: Array<StepperStep> = [
 <style scoped>
 /* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .stepper-anatomy {
+	container-type: inline-size;
 	color-scheme: light;
 }
 :global(.dark .stepper-anatomy) {
@@ -65,10 +72,21 @@ const steps: Array<StepperStep> = [
 	outline: 1px dashed var(--ui-border-accented);
 }
 .anatomy-stepper-wide {
-	width: 41rem;
+	display: none;
 }
+.anatomy-stepper-tall,
 .anatomy-stepper-compact {
 	width: min(18rem, 100%);
+}
+/* 41rem, and the padding around it. */
+@container (width >= 46rem) {
+	.anatomy-stepper-wide {
+		display: block;
+		width: 41rem;
+	}
+	.anatomy-stepper-tall {
+		display: none;
+	}
 }
 .anatomy-marker,
 .anatomy-parts :deep(li)::before {
@@ -112,6 +130,31 @@ const steps: Array<StepperStep> = [
 .anatomy-marker-line {
 	top: 0.25rem;
 	left: calc(66.67% - 0.625rem);
+}
+/* Top to bottom, the marks are 1.75rem tall and 3rem apart, with the names beside them. */
+.anatomy-stepper-tall > .anatomy-marker-container {
+	right: -0.625rem;
+	left: auto;
+}
+.anatomy-stepper-tall > .anatomy-marker-step {
+	top: 0.25rem;
+	left: 4.5rem;
+}
+.anatomy-stepper-tall > .anatomy-marker-mark {
+	top: 3.25rem;
+	left: -1.75rem;
+}
+.anatomy-stepper-tall > .anatomy-marker-name {
+	top: 3.25rem;
+	left: 6.25rem;
+}
+.anatomy-stepper-tall > .anatomy-marker-note {
+	top: 7.625rem;
+	left: 5.75rem;
+}
+.anatomy-stepper-tall > .anatomy-marker-line {
+	top: 4.875rem;
+	left: -1.75rem;
 }
 .anatomy-marker-summary {
 	top: 0.125rem;

@@ -120,7 +120,7 @@ const mistakes = computed(() => {
   const values = steps.map((step) => step.value);
   const repeated = values.find((value, index) => values.indexOf(value) !== index);
   return [
-    steps.length < 2 && `has ${steps.length} steps: a task this short needs none.`,
+    steps.length < 2 && "has fewer than two steps: a task this short needs none.",
     repeated !== undefined && `has two steps with the value "${repeated}": give each its own.`,
     model.value !== undefined &&
       !values.includes(model.value) &&

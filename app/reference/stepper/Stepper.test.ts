@@ -302,7 +302,7 @@ describe("Stepper", () => {
       expect(said()).toEqual([expect.stringContaining('"delivery"')]);
       warn.mockClear();
       mount({ steps: [STEPS[2]] });
-      expect(said()).toEqual([expect.stringContaining("1 steps")]);
+      expect(said()).toEqual([expect.stringContaining("fewer than two steps")]);
     });
   });
 
@@ -314,6 +314,12 @@ describe("Stepper", () => {
       expect(list).toHaveAttribute("role", "list");
       await rerender({ label: "Checkout" });
       expect(list).toHaveAccessibleName("Checkout");
+    });
+
+    it("takes an aria-label too, on the list and not on the root", () => {
+      const { container } = mount({ "aria-label": "Your order" });
+      expect(screen.getByRole("list", { name: "Your order" }).tagName).toBe("OL");
+      expect(container.querySelector(".stepper")).not.toHaveAttribute("aria-label");
     });
 
     it("takes its name from a heading on the page", () => {
@@ -346,6 +352,17 @@ describe("Stepper", () => {
       expect(currentSteps(container)).toEqual([control(2)]);
       expect(control(2).tagName).toBe(tag);
       expect(control(2)).toHaveAttribute("aria-current", "step");
+    });
+  });
+
+  describe("stepper/state-look", () => {
+    it("draws a check on a done step and an exclamation mark on a failed one, hidden from screen readers", () => {
+      // jsdom has no layout, so this tells the icons apart. A test in the browser compares the looks.
+      const { container } = mount();
+      const icons = items().map((step) => step.querySelector("path")?.getAttribute("d"));
+      const [check, exclamation] = ["m3.5 8.5 3 3 6-7", "M8 3v6m0 3v.5"];
+      expect(icons).toEqual([check, exclamation, undefined, undefined, undefined]);
+      container.querySelectorAll("svg").forEach((icon) => expect(icon).toHaveAttribute("aria-hidden", "true"));
     });
   });
 

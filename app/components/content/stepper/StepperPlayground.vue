@@ -163,11 +163,16 @@ const code = computed(() => {
 	if (framework.value === "vanilla") {
 		return vanillaCode();
 	}
-	const list = [`const steps = [`, ...stepLines.value, "];"];
+	// A status in a list is only a string to TypeScript, so the list says what it is.
+	const type =
+		framework.value === "astro" ? 'ComponentProps<typeof Stepper>["steps"]' : "StepperStep[]";
+	const list = [`const steps: ${type} = [`, ...stepLines.value, "];"];
 	switch (framework.value) {
 		case "vue":
 			return [
-				"<script setup>",
+				'<script setup lang="ts">',
+				'import Stepper, { type StepperStep } from "@/components/Stepper.vue";',
+				"",
 				...list,
 				`</${"script"}>`,
 				"",
@@ -177,14 +182,25 @@ const code = computed(() => {
 			].join("\n");
 		case "svelte":
 			return [
-				"<script>",
+				'<script lang="ts">',
+				'  import Stepper, { type StepperStep } from "$lib/components/Stepper.svelte";',
+				"",
 				...list.map((line) => `  ${line}`),
 				`</${"script"}>`,
 				"",
 				component.value,
 			].join("\n");
 		case "astro":
-			return ["---", ...list, "---", "", component.value].join("\n");
+			return [
+				"---",
+				'import type { ComponentProps } from "astro/types";',
+				'import Stepper from "../components/Stepper.astro";',
+				"",
+				...list,
+				"---",
+				"",
+				component.value,
+			].join("\n");
 		case "angular":
 			return [
 				"<!-- In the component's class:",
@@ -193,7 +209,13 @@ const code = computed(() => {
 				component.value,
 			].join("\n");
 		default:
-			return [...list, "", component.value].join("\n");
+			return [
+				`import { Stepper, type StepperStep } from "${framework.value === "solid" ? "~" : "@"}/components/Stepper";`,
+				"",
+				...list,
+				"",
+				component.value,
+			].join("\n");
 	}
 });
 </script>
