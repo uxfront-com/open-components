@@ -62,9 +62,8 @@ function plain(text: string, group: string, decimal: string) {
 export function readNumber(text: string, locale: string): Reading {
   const { group, decimal, digits } = marksOf(locale);
   const latin = text
-    // The marks that set a number's direction, and a currency or percent sign.
+    // The marks that set a number's direction.
     .replaceAll(/[\u200E\u200F\u061C\u2066-\u2069]/g, "")
-    .replaceAll(/[\p{Sc}%٪]/gu, "")
     .replaceAll(/\p{Nd}/gu, (digit) => {
       const own = digits.indexOf(digit);
       if (own >= 0) {
@@ -73,8 +72,13 @@ export function readNumber(text: string, locale: string): Reading {
       const code = digit.codePointAt(0) ?? 0;
       const zero = OTHER_ZEROS.find((first) => code >= first && code < first + 10);
       return zero === undefined ? digit : String(code - zero);
-    });
-  const signed = plainMark(latin).trim();
+    })
+    .replaceAll("．", ".")
+    .replaceAll("，", ",");
+  // A currency or percent sign around the number goes. One inside it isn't skipped, since "1$2" could be anything.
+  const [first, last] = [latin.search(/\d/), latin.search(/\d\D*$/)];
+  const bare = latin.replaceAll(/[\p{Sc}%٪]/gu, (sign, at: number) => (at > first && at < last ? sign : ""));
+  const signed = plainMark(bare).trim();
   const isNegative = /^[-−–﹣－]/.test(signed);
   const unsigned = signed.replace(/^[-−–﹣－+] */, "");
   if (unsigned.length > MAX_LENGTH) {

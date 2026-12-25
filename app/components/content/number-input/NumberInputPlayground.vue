@@ -87,11 +87,19 @@ const vanilla = computed(() => {
 	]
 		.filter(Boolean)
 		.join(" ");
+	// What the page's own script reads, since a native field has no attribute for it.
+	const options = [
+		decimals.value > 0 && ` data-decimals="${decimals.value}"`,
+		!hasGroups.value && ' data-grouping="false"',
+		!hasSteppers.value && ' data-steppers="false"',
+	]
+		.filter(Boolean)
+		.join("");
 	const unitPart = (slot: string) =>
 		`    <span data-slot="${slot}" aria-hidden="true">${unit.value}</span>`;
 	return [
 		`<label for="amount">${text.value.label}</label>`,
-		`<div class="number-input" data-size="${size.value}">`,
+		`<div class="number-input" data-size="${size.value}"${options}>`,
 		'  <div data-slot="field">',
 		...(unit.value === "$" ? [unitPart("leading")] : []),
 		`    <input ${attributes}>`,

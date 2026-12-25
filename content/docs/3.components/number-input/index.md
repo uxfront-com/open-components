@@ -318,13 +318,16 @@ watchEffect(apply, { flush: "post" });
 
 /** The number the app and the field last agreed on. A change that comes back from the app isn't news. */
 let settled = held.value;
-/** The number the app last heard of in a `commit`, or set. */
+/** The number the app last heard of in a `commit`, or set. While it isn't `settled`, a change of people's own is still open. */
 let committed = held.value;
 
 /** Shows the app's number, with its error, as the app sets it. */
 function show() {
+  // Another number for a change that's still open is what that change ends with, so a `commit` follows.
+  if (committed === settled) {
+    committed = held.value;
+  }
   settled = held.value;
-  committed = held.value;
   text.value = textOf(held.value);
   typing.value = false;
 }
@@ -345,13 +348,13 @@ async function follow() {
   }
 }
 
-/** A change is over. */
-function commit() {
+/** A change is over. The app hears of the number it holds by now, which can be another than people typed. */
+async function commit() {
+  await follow();
   if (committed !== settled) {
     committed = settled;
     emit("commit", settled);
   }
-  void follow();
 }
 
 function onInput(event: Event) {
@@ -372,7 +375,7 @@ function onLeave() {
     text.value = textOf(reading.value.number);
   }
   take();
-  commit();
+  void commit();
 }
 
 // What the app changes while the page is open: the number, a limit, the language or the format.
@@ -454,19 +457,21 @@ function onKeydown(event: KeyboardEvent) {
 }
 function onKeyup(event: KeyboardEvent) {
   if (KEYS.has(event.key)) {
-    commit();
+    void commit();
   }
 }
 
 // The buttons act on release, as a click does, and repeat while they're held.
 const HOLD = 500;
 const REPEAT = 75;
-/** The click that ends a hold can come a moment after it, on a touch screen. */
+/** The click that ends a press can come a moment after it, on a touch screen. */
 const AFTERMATH = 300;
 let repeating: ReturnType<typeof setTimeout> | undefined;
 let resting: ReturnType<typeof setTimeout> | undefined;
 /** What the press on a button has come to. The click after a hold, or after the pointer left, steps no more. */
 let press: "none" | "down" | "held" | "up" | "off" = "none";
+/** The pointer that pressed. */
+let pointer = -1;
 
 function onPointerdown(direction: 1 | -1, event: PointerEvent) {
   if (event.button !== 0) {
@@ -480,6 +485,7 @@ function onPointerdown(direction: 1 | -1, event: PointerEvent) {
   clearTimeout(resting);
   clearTimeout(repeating);
   press = "down";
+  pointer = event.pointerId;
   const again = () => {
     press = "held";
     if (move(direction)) {
@@ -495,14 +501,19 @@ function endPress(isOff: boolean) {
   }
   clearTimeout(repeating);
   if (press === "held") {
-    commit();
+    void commit();
   }
   if (press === "down" && !isOff) {
     press = "up";
     return;
   }
   press = "off";
-  resting = setTimeout(() => (press = "none"), AFTERMATH);
+}
+/** The pointer is up, wherever it is. Until then, people can come back to a button they left, and it still steps no more. */
+function onPointerGone(event: PointerEvent) {
+  if (press === "off" && event.pointerId === pointer) {
+    resting = setTimeout(() => (press = "none"), AFTERMATH);
+  }
 }
 const onBlurWindow = () => endPress(true);
 function onContextmenu(event: Event) {
@@ -516,7 +527,7 @@ function onClick(direction: 1 | -1) {
   press = "none";
   if (!isSpent) {
     move(direction);
-    commit();
+    void commit();
   }
 }
 
@@ -557,6 +568,7 @@ function onReset(event: Event) {
       await nextTick();
     }
     show();
+    committed = settled;
     // The browser emptied the input, and a framework that already has this text draws nothing.
     if (input.value) {
       input.value.value = text.value;
@@ -571,6 +583,8 @@ onMounted(() => {
   readName();
   document.addEventListener("reset", onReset);
   window.addEventListener("blur", onBlurWindow);
+  window.addEventListener("pointerup", onPointerGone);
+  window.addEventListener("pointercancel", onPointerGone);
   // A number people typed before the script is the one they meant, and it goes by the same rules.
   if (early !== undefined && early !== plainText(firstValue)) {
     text.value = early ? textOf(Number(early)) : "";
@@ -578,7 +592,7 @@ onMounted(() => {
     take();
     // Someone who's still in the field commits it as they leave.
     if (!typing.value) {
-      commit();
+      void commit();
     }
   }
 
@@ -609,6 +623,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("reset", onReset);
   window.removeEventListener("blur", onBlurWindow);
+  window.removeEventListener("pointerup", onPointerGone);
+  window.removeEventListener("pointercancel", onPointerGone);
   for (const timer of [saying, repeating, resting]) {
     clearTimeout(timer);
   }
@@ -773,9 +789,8 @@ function plain(text: string, group: string, decimal: string) {
 export function readNumber(text: string, locale: string): Reading {
   const { group, decimal, digits } = marksOf(locale);
   const latin = text
-    // The marks that set a number's direction, and a currency or percent sign.
+    // The marks that set a number's direction.
     .replaceAll(/[\u200E\u200F\u061C\u2066-\u2069]/g, "")
-    .replaceAll(/[\p{Sc}%٪]/gu, "")
     .replaceAll(/\p{Nd}/gu, (digit) => {
       const own = digits.indexOf(digit);
       if (own >= 0) {
@@ -784,8 +799,13 @@ export function readNumber(text: string, locale: string): Reading {
       const code = digit.codePointAt(0) ?? 0;
       const zero = OTHER_ZEROS.find((first) => code >= first && code < first + 10);
       return zero === undefined ? digit : String(code - zero);
-    });
-  const signed = plainMark(latin).trim();
+    })
+    .replaceAll("．", ".")
+    .replaceAll("，", ",");
+  // A currency or percent sign around the number goes. One inside it isn't skipped, since "1$2" could be anything.
+  const [first, last] = [latin.search(/\d/), latin.search(/\d\D*$/)];
+  const bare = latin.replaceAll(/[\p{Sc}%٪]/gu, (sign, at: number) => (at > first && at < last ? sign : ""));
+  const signed = plainMark(bare).trim();
   const isNegative = /^[-−–﹣－]/.test(signed);
   const unsigned = signed.replace(/^[-−–﹣－+] */, "");
   if (unsigned.length > MAX_LENGTH) {
@@ -1312,6 +1332,8 @@ describe("NumberInput", () => {
       ["en-IN", "12,34,567", 1_234_567],
       ["fa-IR", "1234.5", 1234.5],
       ["ja-JP", "１２３", 123],
+      ["ja-JP", "１，２３４．５", 1234.5],
+      ["en-US", "$ -5", -5],
       // The other convention, only where the language can't read the text.
       ["en-US", "1.234,5", 1234.5],
       ["en-US", "1,5", 1.5],
@@ -1322,7 +1344,7 @@ describe("NumberInput", () => {
       expect(readNumber(text, locale)).toEqual({ value: number });
     });
 
-    it.each(["two", "12 kg", "1e3", "(5)", "1/2", "--5", "-", ".", "1.2.3", "1,23,4", "1 2"])(
+    it.each(["two", "12 kg", "1e3", "(5)", "1/2", "--5", "-", ".", "1.2.3", "1,23,4", "1 2", "1$2"])(
       "number-input/never-guesses: %s is an error, and stays as it is",
       async (text) => {
         const { user, value } = await setup({ step: 0.1 });
@@ -1406,6 +1428,13 @@ describe("NumberInput", () => {
       await user.type(input(), "{Backspace}{Backspace}{Backspace}");
       expect(line()).toBeEmptyDOMElement();
       await user.type(input(), "99");
+      expect(line()).toBeEmptyDOMElement();
+    });
+
+    it("number-input/validate-late: Enter that ends a word being composed checks nothing", async () => {
+      const { user } = await setup({ max: 8 });
+      await user.type(input(), "12");
+      await fireEvent.keyDown(input(), { key: "Enter", isComposing: true });
       expect(line()).toBeEmptyDOMElement();
     });
 
@@ -1578,6 +1607,77 @@ describe("NumberInput", () => {
       expect(value.value).toBe(5);
     });
 
+    it.each([
+      ["at once", 0],
+      ["after a while", 5000],
+    ])("number-input/acts-on-release: coming back %s to a button people left still steps no more", async (_when, wait) => {
+      const { value, commits } = await setup({}, 5);
+      vi.useFakeTimers();
+      await hold(plus());
+      await fireEvent.pointerLeave(plus(), { pointerId: 1 });
+      await vi.advanceTimersByTimeAsync(wait);
+      await release(plus());
+      expect(value.value).toBe(5);
+      // The next press is one of its own.
+      await hold(plus());
+      await release(plus());
+      expect(value.value).toBe(6);
+      // The same after a hold, which commits once.
+      await hold(plus());
+      await vi.advanceTimersByTimeAsync(500);
+      await fireEvent.pointerLeave(plus(), { pointerId: 1 });
+      await vi.advanceTimersByTimeAsync(wait);
+      await release(plus());
+      expect(value.value).toBe(7);
+      expect(commits.mock.calls).toEqual([[6], [7]]);
+    });
+
+    it("number-input/acts-on-release: another finger lifting doesn't end a press that left the button", async () => {
+      vi.useFakeTimers();
+      const { value } = await setup({}, 5);
+      await hold(plus());
+      await fireEvent.pointerLeave(plus(), { pointerId: 1 });
+      await fireEvent.pointerUp(document.body, { pointerId: 2 });
+      await vi.advanceTimersByTimeAsync(1000);
+      await release(plus());
+      expect(value.value).toBe(5);
+    });
+
+    it("number-input/acts-on-release: a press let go elsewhere leaves the next click alone", async () => {
+      const { value } = await setup({}, 5);
+      vi.useFakeTimers();
+      await hold(plus());
+      await fireEvent.pointerLeave(plus(), { pointerId: 1 });
+      await fireEvent.pointerUp(document.body, { pointerId: 1 });
+      await vi.advanceTimersByTimeAsync(300);
+      await fireEvent.click(plus());
+      expect(value.value).toBe(6);
+    });
+
+    it("number-input/acts-on-release: leaving the window stops a held button", async () => {
+      const { value } = await setup({}, 5);
+      vi.useFakeTimers();
+      await hold(plus());
+      await vi.advanceTimersByTimeAsync(500);
+      await fireEvent.blur(window);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(value.value).toBe(6);
+    });
+
+    it("number-input/hold-repeats: a long press opens no menu over the button", async () => {
+      await setup({}, 5);
+      vi.useFakeTimers();
+      const menu = async () => {
+        const event = createEvent.contextMenu(plus());
+        await fireEvent(plus(), event);
+        return event.defaultPrevented;
+      };
+      expect(await menu()).toBe(false);
+      await hold(plus());
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await menu()).toBe(true);
+    });
+
     it("number-input/acts-on-release: works with a click that has no press, as from a screen reader", async () => {
       const { value } = await setup({}, 5);
       await fireEvent.click(minus());
@@ -1624,6 +1724,15 @@ describe("NumberInput", () => {
       await user.click(input());
       await user.click(plus());
       expect(input()).toHaveFocus();
+    });
+
+    it("number-input/button-names: they follow a label that changes", async () => {
+      const { props } = await setup();
+      screen.getByText(NAME).textContent = "Boxes";
+      props.size = "lg";
+      await nextTick();
+      await nextTick();
+      expect(plus()).toHaveAccessibleName("Increase Boxes");
     });
 
     it("number-input/button-names: each says what it does, and to which field", async () => {
@@ -1743,20 +1852,21 @@ describe("NumberInput", () => {
     ])("number-input/keeps-early-number: over %s, one typed as %s becomes %s, once", async (first, typed, next, shown, problem) => {
       const changes = vi.fn();
       const commits = vi.fn();
-      const app = () => form({ modelValue: first, max: 2000, step: 0.5, locale: "de-DE", "onUpdate:modelValue": changes, onCommit: commits });
-      // An app that holds the number would pass it back, so this one leaves it to the component.
-      const unbound = () => form({ max: 2000, step: 0.5, locale: "de-DE", "onUpdate:modelValue": changes, onCommit: commits });
+      const value = ref(first);
+      const onChange = (number: number | null) => {
+        changes(number);
+        value.value = number;
+      };
+      const app = () => form({ modelValue: value.value, max: 2000, step: 0.5, locale: "de-DE", "onUpdate:modelValue": onChange, onCommit: commits });
       const root = await served(app);
       const field = native();
       await fireEvent.update(field, typed);
-      const client = await hydrate(root, first === null ? unbound : app);
+      const client = await hydrate(root, app);
       expect(changes.mock.calls).toEqual(next === first ? [] : [[next]]);
       expect(commits.mock.calls).toEqual(changes.mock.calls);
       expect(native()).toBe(field);
       expect(field).toHaveAttribute("type", "text");
-      if (first === null) {
-        expect([field.value, line().textContent, sent()]).toEqual([shown, problem, next === null ? "" : String(next)]);
-      }
+      expect([field.value, line().textContent, sent()]).toEqual([shown, problem, next === null ? "" : String(next)]);
       client.unmount();
     });
 
@@ -1846,6 +1956,14 @@ describe("NumberInput", () => {
       expect([value.value, input().value]).toEqual([10, "10"]);
     });
 
+    it("number-input/controllable: a held button shows what the app holds, on each step", async () => {
+      const { value } = await setup({}, 9, (next) => Math.min(10, next ?? 0));
+      vi.useFakeTimers();
+      await hold(plus());
+      await vi.advanceTimersByTimeAsync(500 + 75 * 4);
+      expect([value.value, input().value]).toEqual([10, "10"]);
+    });
+
     it("number-input/controllable: NaN and Infinity are an empty field", async () => {
       const { value } = await setup({}, Number.NaN);
       expect([input().value, sent()]).toEqual(["", ""]);
@@ -1879,6 +1997,40 @@ describe("NumberInput", () => {
       await release(plus());
       expect(value.value).toBe(10);
       expect(commits.mock.calls).toEqual([[5], [10]]);
+    });
+
+    it("number-input/commits-once: commits the number the app holds, when it makes another one of what people typed", async () => {
+      const { user, value, commits } = await setup({}, 5, (next) => (next === null ? null : Math.min(10, next)));
+      await enter(user, "200");
+      expect([value.value, input().value]).toEqual([10, "10"]);
+      expect(commits.mock.calls).toEqual([[10]]);
+    });
+
+    it("number-input/commits-once: commits the app's own number, when it sets one while people type", async () => {
+      const { user, value, commits } = await setup({}, 5);
+      await user.clear(input());
+      await user.type(input(), "12");
+      value.value = 20;
+      await user.tab();
+      expect([value.value, input().value, commits.mock.calls]).toEqual([20, "20", [[20]]]);
+    });
+
+    it("number-input/commits-once: not for a change the app turned down", async () => {
+      const { user, value, commits } = await setup({}, 5, (next) => Math.min(5, next ?? 0));
+      await user.click(plus());
+      await user.type(input(), "{ArrowUp}");
+      expect([value.value, input().value]).toEqual([5, "5"]);
+      expect(commits).not.toHaveBeenCalled();
+    });
+
+    it("number-input/commits-once: commits the app's limit after a step past it", async () => {
+      const { user, value, commits } = await setup({}, 9, (next) => Math.min(10, next ?? 0));
+      await user.type(input(), "{PageUp}");
+      expect([value.value, input().value, commits.mock.calls]).toEqual([10, "10", [[10]]]);
+      // One the app sets on its own isn't a change people made.
+      value.value = 3;
+      await user.tab();
+      expect(commits).toHaveBeenCalledTimes(1);
     });
 
     it("number-input/commits-once: not for a number the app sets, or one that ends where it started", async () => {
@@ -1926,6 +2078,10 @@ describe("NumberInput", () => {
       formOf().reset();
       await afterReset();
       expect([value.value, input().value, line().textContent, sent()]).toEqual([3, "3", "", "3"]);
+      expect(commits).not.toHaveBeenCalled();
+      // Nor does going through the field afterwards, since nothing changed.
+      await user.click(input());
+      await user.tab();
       expect(commits).not.toHaveBeenCalled();
       await enter(user, "abc");
       value.value = 3;

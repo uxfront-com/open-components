@@ -228,13 +228,16 @@ watchEffect(apply, { flush: "post" });
 
 /** The number the app and the field last agreed on. A change that comes back from the app isn't news. */
 let settled = held.value;
-/** The number the app last heard of in a `commit`, or set. */
+/** The number the app last heard of in a `commit`, or set. While it isn't `settled`, a change of people's own is still open. */
 let committed = held.value;
 
 /** Shows the app's number, with its error, as the app sets it. */
 function show() {
+  // Another number for a change that's still open is what that change ends with, so a `commit` follows.
+  if (committed === settled) {
+    committed = held.value;
+  }
   settled = held.value;
-  committed = held.value;
   text.value = textOf(held.value);
   typing.value = false;
 }
@@ -255,13 +258,13 @@ async function follow() {
   }
 }
 
-/** A change is over. */
-function commit() {
+/** A change is over. The app hears of the number it holds by now, which can be another than people typed. */
+async function commit() {
+  await follow();
   if (committed !== settled) {
     committed = settled;
     emit("commit", settled);
   }
-  void follow();
 }
 
 function onInput(event: Event) {
@@ -282,7 +285,7 @@ function onLeave() {
     text.value = textOf(reading.value.number);
   }
   take();
-  commit();
+  void commit();
 }
 
 // What the app changes while the page is open: the number, a limit, the language or the format.
@@ -364,19 +367,21 @@ function onKeydown(event: KeyboardEvent) {
 }
 function onKeyup(event: KeyboardEvent) {
   if (KEYS.has(event.key)) {
-    commit();
+    void commit();
   }
 }
 
 // The buttons act on release, as a click does, and repeat while they're held.
 const HOLD = 500;
 const REPEAT = 75;
-/** The click that ends a hold can come a moment after it, on a touch screen. */
+/** The click that ends a press can come a moment after it, on a touch screen. */
 const AFTERMATH = 300;
 let repeating: ReturnType<typeof setTimeout> | undefined;
 let resting: ReturnType<typeof setTimeout> | undefined;
 /** What the press on a button has come to. The click after a hold, or after the pointer left, steps no more. */
 let press: "none" | "down" | "held" | "up" | "off" = "none";
+/** The pointer that pressed. */
+let pointer = -1;
 
 function onPointerdown(direction: 1 | -1, event: PointerEvent) {
   if (event.button !== 0) {
@@ -390,6 +395,7 @@ function onPointerdown(direction: 1 | -1, event: PointerEvent) {
   clearTimeout(resting);
   clearTimeout(repeating);
   press = "down";
+  pointer = event.pointerId;
   const again = () => {
     press = "held";
     if (move(direction)) {
@@ -405,14 +411,19 @@ function endPress(isOff: boolean) {
   }
   clearTimeout(repeating);
   if (press === "held") {
-    commit();
+    void commit();
   }
   if (press === "down" && !isOff) {
     press = "up";
     return;
   }
   press = "off";
-  resting = setTimeout(() => (press = "none"), AFTERMATH);
+}
+/** The pointer is up, wherever it is. Until then, people can come back to a button they left, and it still steps no more. */
+function onPointerGone(event: PointerEvent) {
+  if (press === "off" && event.pointerId === pointer) {
+    resting = setTimeout(() => (press = "none"), AFTERMATH);
+  }
 }
 const onBlurWindow = () => endPress(true);
 function onContextmenu(event: Event) {
@@ -426,7 +437,7 @@ function onClick(direction: 1 | -1) {
   press = "none";
   if (!isSpent) {
     move(direction);
-    commit();
+    void commit();
   }
 }
 
@@ -467,6 +478,7 @@ function onReset(event: Event) {
       await nextTick();
     }
     show();
+    committed = settled;
     // The browser emptied the input, and a framework that already has this text draws nothing.
     if (input.value) {
       input.value.value = text.value;
@@ -481,6 +493,8 @@ onMounted(() => {
   readName();
   document.addEventListener("reset", onReset);
   window.addEventListener("blur", onBlurWindow);
+  window.addEventListener("pointerup", onPointerGone);
+  window.addEventListener("pointercancel", onPointerGone);
   // A number people typed before the script is the one they meant, and it goes by the same rules.
   if (early !== undefined && early !== plainText(firstValue)) {
     text.value = early ? textOf(Number(early)) : "";
@@ -488,7 +502,7 @@ onMounted(() => {
     take();
     // Someone who's still in the field commits it as they leave.
     if (!typing.value) {
-      commit();
+      void commit();
     }
   }
 
@@ -519,6 +533,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("reset", onReset);
   window.removeEventListener("blur", onBlurWindow);
+  window.removeEventListener("pointerup", onPointerGone);
+  window.removeEventListener("pointercancel", onPointerGone);
   for (const timer of [saying, repeating, resting]) {
     clearTimeout(timer);
   }
