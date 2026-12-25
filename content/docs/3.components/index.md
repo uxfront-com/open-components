@@ -48,6 +48,16 @@ The Input takes a single line of text, like a name, an email address or a search
 - [DX](/docs/components/input/dx)
 - [AX](/docs/components/input/ax)
 :::
+:::components-hub-card{preview="number-input"}
+[Number Input](/docs/components/number-input)
+
+The Number Input takes an exact amount, like a quantity, a price or a weight, typed or stepped.
+
+- [UI](/docs/components/number-input/ui)
+- [UX](/docs/components/number-input/ux)
+- [DX](/docs/components/number-input/dx)
+- [AX](/docs/components/number-input/ax)
+:::
 :::components-hub-card{preview="textarea"}
 [Textarea](/docs/components/textarea)
 
