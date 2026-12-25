@@ -312,10 +312,10 @@ watchEffect(apply, { flush: "post" });
 /** The color the app and the picker last agreed on. A change that comes back from the app isn't news. */
 let settled = held.value.toLowerCase();
 
-/** Shows a color the app set. */
-function show(color: string) {
+/** Shows a color the app set. What its hex can't say, like a gray's hue, stays as `last` has it. */
+function show(color: string, last = parts.value) {
   settled = color.toLowerCase();
-  parts.value = partsOf(color, parts.value);
+  parts.value = partsOf(color, last);
   typed.value = color;
   typing.value = false;
   isClosest.value = false;
@@ -447,7 +447,7 @@ function onReset(event: Event) {
   before = undefined;
   setTimeout(() => {
     if (isOurs && !event.defaultPrevented) {
-      show(firstValue);
+      show(firstValue, START);
       if (held.value !== firstValue) {
         value.value = firstValue;
       }
@@ -1006,8 +1006,9 @@ const CALL = new RegExp(`^(rgb|hsl|oklch)a? ?\\( ?${NUMBER}(%|deg)?${GAP}${NUMBE
 
 /** The color some text says: hex, `rgb()`, `hsl()` or `oklch()`, with commas or spaces. Nothing when it says none. */
 export function readColor(text: string, last: ColorParts = START): ReadColor | undefined {
+  // A copied color can bring characters nobody sees, like a zero-width space or a direction mark.
   // Spaces are made single first, so a long paste can't slow the match down.
-  const typed = text.normalize("NFKC").replaceAll(/\s+/g, " ").trim().toLowerCase().replace(/ ?;$/, "");
+  const typed = text.normalize("NFKC").replaceAll(/\p{Cf}/gu, "").replaceAll(/\s+/g, " ").trim().toLowerCase().replace(/ ?;$/, "");
   const digits = HEX.exec(typed)?.[1];
   if (digits) {
     const full = digits.length < 6 ? digits.replaceAll(/./g, "$&$&") : digits;
@@ -1898,6 +1899,15 @@ describe("ColorPicker", () => {
       expect(input()).not.toHaveAttribute("placeholder");
     });
 
+    it("color-picker/formats: leaves out the characters nobody sees, which come along with a copied color", async () => {
+      const { user, value } = await setup();
+      await user.click(input());
+      await user.paste("\u200E#3b82\u200Bf6\u2060");
+      await user.tab();
+      expect(value.value).toBe(BLUE);
+      expect(input()).toHaveValue(BLUE);
+    });
+
     it("color-picker/keeps-last-color: text that isn't a color stays, and so does the value", async () => {
       const { user, value, changes } = await setup({}, BLUE);
       await enter(user, "#12");
@@ -2091,6 +2101,14 @@ describe("ColorPicker", () => {
       expect(commits).toHaveBeenCalledTimes(stops.length);
     });
 
+    it("color-picker/keys-follow-thumb: leaves the browser's own shortcuts alone on a track", async () => {
+      const { changes } = await setup({ inline: true }, BLUE);
+      const shortcut = new KeyboardEvent("keydown", { key: "Home", ctrlKey: true, bubbles: true, cancelable: true });
+      slider("Hue").dispatchEvent(shortcut);
+      expect(shortcut.defaultPrevented).toBe(false);
+      expect(changes).not.toHaveBeenCalled();
+    });
+
     it("color-picker/no-drag: one press on the square moves the thumb there", async () => {
       const { value } = await setup({ inline: true }, "#ff0000");
       await press(50, 50);
@@ -2134,6 +2152,12 @@ describe("ColorPicker", () => {
       expect(slider("Hue")).toHaveValue("240");
     });
 
+    it("color-picker/keeps-hue: a black people type keeps the saturation too", async () => {
+      const { user } = await setup({ inline: true }, "#804040");
+      await enter(user, "#000000");
+      expect(slider("Saturation")).toHaveValue("50");
+    });
+
     it("color-picker/keeps-hue: the tracks move with no color to show it, too", async () => {
       const { user, value, commits } = await setup({ inline: true }, "#808080");
       slider("Hue").focus();
@@ -2152,6 +2176,12 @@ describe("ColorPicker", () => {
       expect(popup()).toHaveAttribute("data-state", "closed");
       await user.click(button());
       expect(popup()).toHaveAttribute("data-state", "open");
+    });
+
+    it("color-picker/returns-focus: a press on the button focuses it, for Safari, which doesn't", async () => {
+      await setup({}, BLUE);
+      await fireEvent.click(button());
+      expect(button()).toHaveFocus();
     });
 
     it("color-picker/opens-on-square: opening puts focus on it", async () => {
@@ -2362,6 +2392,48 @@ describe("ColorPicker", () => {
   });
 
   describe("value and form", () => {
+    it.each(["#808080", "#000000", "#ffffff"])("color-picker/form-reset: %s gets back the hue and saturation it started with", async (first) => {
+      const { user, commits } = await setup({ inline: true }, first);
+      const start = ["Hue", "Saturation"].map((name) => slider(name).value);
+      slider("Hue").focus();
+      await user.keyboard("{PageDown}");
+      await enter(user, "#404080");
+      await enter(user, first);
+      expect(["Hue", "Saturation"].map((name) => slider(name).value)).not.toEqual(start);
+      commits.mockClear();
+      formOf().reset();
+      await afterReset();
+      expect(["Hue", "Saturation"].map((name) => slider(name).value)).toEqual(start);
+      expect(sent()).toEqual([first]);
+      expect(commits).not.toHaveBeenCalled();
+    });
+
+    it("color-picker/form-reset: the reset of a form around it, which isn't its own, leaves the color", async () => {
+      const value = ref(BLUE);
+      const changes = vi.fn();
+      const picker = () =>
+        h(ColorPicker, {
+          id: "color",
+          name: "color",
+          form: "other",
+          inline: true,
+          "aria-label": NAME,
+          modelValue: value.value,
+          "onUpdate:modelValue": (next: string) => {
+            changes(next);
+            value.value = next;
+          },
+        });
+      render({ render: () => [h("form", { id: "other" }), h("form", { id: "outer" }, [picker()])] });
+      await nextTick();
+      await enter(userEvent.setup(), "#16a34a");
+      changes.mockClear();
+      (document.getElementById("outer") as HTMLFormElement).reset();
+      await afterReset();
+      expect(changes).not.toHaveBeenCalled();
+      expect(value.value).toBe("#16a34a");
+    });
+
     it("color-picker/hex-value: is #rrggbb, #rrggbbaa only when it isn't opaque, or empty", async () => {
       const { user, value } = await setup({ alpha: true });
       await enter(user, "rgb(255 0 0 / 50%)");

@@ -220,10 +220,10 @@ watchEffect(apply, { flush: "post" });
 /** The color the app and the picker last agreed on. A change that comes back from the app isn't news. */
 let settled = held.value.toLowerCase();
 
-/** Shows a color the app set. */
-function show(color: string) {
+/** Shows a color the app set. What its hex can't say, like a gray's hue, stays as `last` has it. */
+function show(color: string, last = parts.value) {
   settled = color.toLowerCase();
-  parts.value = partsOf(color, parts.value);
+  parts.value = partsOf(color, last);
   typed.value = color;
   typing.value = false;
   isClosest.value = false;
@@ -355,7 +355,7 @@ function onReset(event: Event) {
   before = undefined;
   setTimeout(() => {
     if (isOurs && !event.defaultPrevented) {
-      show(firstValue);
+      show(firstValue, START);
       if (held.value !== firstValue) {
         value.value = firstValue;
       }

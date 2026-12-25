@@ -161,8 +161,9 @@ const CALL = new RegExp(`^(rgb|hsl|oklch)a? ?\\( ?${NUMBER}(%|deg)?${GAP}${NUMBE
 
 /** The color some text says: hex, `rgb()`, `hsl()` or `oklch()`, with commas or spaces. Nothing when it says none. */
 export function readColor(text: string, last: ColorParts = START): ReadColor | undefined {
+  // A copied color can bring characters nobody sees, like a zero-width space or a direction mark.
   // Spaces are made single first, so a long paste can't slow the match down.
-  const typed = text.normalize("NFKC").replaceAll(/\s+/g, " ").trim().toLowerCase().replace(/ ?;$/, "");
+  const typed = text.normalize("NFKC").replaceAll(/\p{Cf}/gu, "").replaceAll(/\s+/g, " ").trim().toLowerCase().replace(/ ?;$/, "");
   const digits = HEX.exec(typed)?.[1];
   if (digits) {
     const full = digits.length < 6 ? digits.replaceAll(/./g, "$&$&") : digits;
