@@ -639,6 +639,16 @@ describe("AvatarGroup", () => {
     expect(screen.getByRole("img", { name: "Alan Turing" })).toBeInTheDocument();
   });
 
+  it("avatar-group/face-name: shows each person's photo, over their initials", () => {
+    const ada = { value: "ada", name: "Ada Lovelace", src: "/ada.png", srcset: "/ada@2x.png 2x", initials: "AL" };
+    render(AvatarGroup, { props: { label: "Team", people: [ada] } });
+
+    const face = screen.getByRole("img", { name: "Ada Lovelace" });
+    expect(face.querySelector("img")).toHaveAttribute("src", "/ada.png");
+    expect(face.querySelector("img")).toHaveAttribute("srcset", "/ada@2x.png 2x");
+    expect(face).toHaveTextContent("AL");
+  });
+
   describe("avatar-group/count-name", () => {
     it.each([
       ["a button", {}, "button"],
@@ -700,6 +710,7 @@ describe("AvatarGroup", () => {
       // The Popover moves focus to the first name. Its own tests cover that.
       for (const name of NAMES.slice(5)) {
         expect(within(panel).getByRole("link", { name })).toHaveFocus();
+        expect(link(name)).toHaveAttribute("href", `/people/${slug(name)}`);
         await user.tab();
       }
     });
@@ -720,11 +731,28 @@ describe("AvatarGroup", () => {
 
     it("says how many people it has no names for, in words of their own", async () => {
       const user = userEvent.setup();
-      const { container } = render(AvatarGroup, { props: { people: PEOPLE, label: "Team", total: 248 } });
+      const { container, rerender } = render(AvatarGroup, { props: { people: PEOPLE, label: "Team", total: 248 } });
       await user.click(screen.getByRole("button", { name: "+243 more people" }));
       expect(all(container, "row")).toHaveLength(3);
       expect(all(container, "rest").map((line) => line.textContent)).toEqual(["and 240 more"]);
       expect(all(container, "rows")[0]!.lastElementChild).toBe(all(container, "rest")[0]);
+
+      await rerender({ restLabel: "und {count} weitere" });
+      expect(all(container, "rest").map((line) => line.textContent)).toEqual(["und 240 weitere"]);
+    });
+
+    it("says it opens a dialog, and never submits a form it's in", () => {
+      const { container } = render(AvatarGroup, { props: { people: PEOPLE, label: "Team" } });
+      const count = screen.getByRole("button", { name: "+3 more people" });
+      expect(count).toHaveAttribute("aria-haspopup", "dialog");
+      expect(count).toHaveAttribute("type", "button");
+      // Safari drops the role of a list without bullets here too.
+      expect(all(container, "rows")[0]).toHaveAttribute("role", "list");
+    });
+
+    it("goes to the page with everyone when the count is a link, even with plain", () => {
+      render(AvatarGroup, { props: { people: PEOPLE, label: "Team", countHref: "/team", plain: true } });
+      expect(link("+3 more people")).toHaveAttribute("href", "/team");
     });
 
     it("has no panel when the count is a link or plain text", () => {
@@ -892,13 +920,15 @@ describe("AvatarGroup", () => {
     const { container } = render({
       render: () => [
         h("h2", { id: "team-heading" }, "Team"),
-        h(AvatarGroup, { people: PEOPLE, id: "team", class: "mine", "aria-labelledby": "team-heading", onClick }),
+        h(AvatarGroup, { people: PEOPLE, id: "team", class: "mine", "aria-labelledby": "team-heading", "aria-describedby": "team-note", onClick }),
       ],
     });
     expect(root(container)).toHaveAttribute("id", "team");
     expect(root(container)).toHaveClass("avatar-group", "mine");
     expect(root(container)).not.toHaveAttribute("aria-labelledby");
     expect(screen.getByRole("list", { name: "Team" })).toHaveAttribute("aria-labelledby", "team-heading");
+    expect(root(container)).not.toHaveAttribute("aria-describedby");
+    expect(screen.getByRole("list", { name: "Team" })).toHaveAttribute("aria-describedby", "team-note");
     screen.getByRole("img", { name: "Ada Lovelace" }).click();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
