@@ -1,7 +1,7 @@
 ---
 title: The Time Picker
 description: A new component page, on a field that reads times however people type them, says what it understood and suggests times in a list.
-date: 2026-12-24T23:20:00Z
+date: 2026-12-24T23:40:00Z
 category: Components
 link:
   label: Read the Time Picker page
