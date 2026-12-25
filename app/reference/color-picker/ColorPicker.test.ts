@@ -181,8 +181,9 @@ describe("ColorPicker", () => {
       const { user, value } = await setup();
       await enter(user, text);
       expect(value.value).toBe(BLUE);
-      await user.clear(input());
+      await enter(user, "");
       expect(value.value).toBe("");
+      await user.click(input());
       await user.paste(text);
       await user.tab();
       expect(value.value).toBe(BLUE);
