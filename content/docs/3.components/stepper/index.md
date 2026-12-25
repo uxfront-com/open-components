@@ -712,6 +712,13 @@ describe("Stepper", () => {
       expect(emitted("update:modelValue")).toBeUndefined();
     });
 
+    it("fires nothing for the first step when no value is set, since it's already the current one", async () => {
+      const { emitted } = mount({ modelValue: undefined });
+      expect(control(0)).toHaveAttribute("aria-current", "step");
+      await userEvent.click(control(0));
+      expect(emitted("update:modelValue")).toBeUndefined();
+    });
+
     it("links a step to its page once people can go there", () => {
       mount({ steps: LINKS });
       expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
