@@ -158,6 +158,16 @@ The Date Picker takes a date or a range that people type their own way, or pick 
 - [DX](/docs/components/date-picker/dx)
 - [AX](/docs/components/date-picker/ax)
 :::
+:::components-hub-card{preview="time-picker"}
+[Time Picker](/docs/components/time-picker)
+
+The Time Picker takes a time that people type their own way, or pick from a list where the taken ones say why.
+
+- [UI](/docs/components/time-picker/ui)
+- [UX](/docs/components/time-picker/ux)
+- [DX](/docs/components/time-picker/dx)
+- [AX](/docs/components/time-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 

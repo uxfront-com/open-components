@@ -202,6 +202,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Tag Group |
 | Tags Input |
 | Textarea |
+| Time Picker |
 | Toast |
 | Toaster |
 | Toggle Group |
