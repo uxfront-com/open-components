@@ -193,6 +193,21 @@ const tags = [
 			</g>
 		</g>
 
+		<!-- Time Picker: a time with its button, and the list open with the time picked and one taken. -->
+		<g v-else-if="name === 'time-picker'">
+			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
+			<rect class="text" x="62" y="18" width="40" height="6" rx="3" />
+			<circle class="stroke-accent" cx="174" cy="21" r="6" />
+			<path class="stroke-accent" d="M174 17.5 v3.5 l2.5 1.5" />
+			<rect class="paper" x="52" y="40" width="136" height="72" rx="6" />
+			<rect class="line" x="62" y="49" width="40" height="6" rx="3" />
+			<rect class="text" x="62" y="65" width="40" height="6" rx="3" />
+			<path class="stroke-accent" d="m169 68 3.5 3.5 6 -7" />
+			<rect class="line" x="62" y="81" width="40" height="6" rx="3" />
+			<rect class="line" x="134" y="82" width="44" height="4" rx="2" />
+			<rect class="line" x="62" y="97" width="40" height="6" rx="3" />
+		</g>
+
 		<!-- File Upload: the area to drop files on, over a file on its way. -->
 		<g v-else-if="name === 'file-upload'">
 			<rect
@@ -439,6 +454,26 @@ const tags = [
 			<rect class="text" x="94" y="60.5" width="48" height="6" rx="3" />
 			<path class="stroke" d="M67 85 l4 4 l-4 4" />
 			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
+		</g>
+
+		<!-- Sidebar: a panel of icons and labels beside the page, with the second item current. -->
+		<g v-else-if="name === 'sidebar'">
+			<rect class="paper" x="40" y="12" width="160" height="96" rx="8" />
+			<rect class="line" x="104" y="12" width="1" height="96" />
+			<rect class="stroke" x="50" y="22" width="7" height="7" rx="2" />
+			<rect class="text" x="64" y="22.5" width="28" height="6" rx="3" />
+			<rect class="tint" x="45" y="37" width="54" height="17" rx="3" />
+			<rect class="accent" x="45" y="37" width="3" height="17" rx="1.5" />
+			<rect class="stroke" x="52" y="42" width="7" height="7" rx="2" />
+			<rect class="text" x="66" y="42.5" width="26" height="6" rx="3" />
+			<rect class="stroke" x="50" y="63" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="64" width="30" height="5" rx="2.5" />
+			<rect class="stroke" x="50" y="83" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="84" width="22" height="5" rx="2.5" />
+			<rect class="text" x="118" y="28" width="44" height="7" rx="3.5" />
+			<rect class="line" x="118" y="46" width="68" height="5" rx="2.5" />
+			<rect class="line" x="118" y="58" width="58" height="5" rx="2.5" />
+			<rect class="line" x="118" y="70" width="64" height="5" rx="2.5" />
 		</g>
 
 		<!-- Pagination: an arrow at each end, two pages, the current one and an ellipsis. -->

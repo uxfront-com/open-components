@@ -158,6 +158,16 @@ The Date Picker takes a date or a range that people type their own way, or pick 
 - [DX](/docs/components/date-picker/dx)
 - [AX](/docs/components/date-picker/ax)
 :::
+:::components-hub-card{preview="time-picker"}
+[Time Picker](/docs/components/time-picker)
+
+The Time Picker takes a time that people type their own way, or pick from a list where the taken ones say why.
+
+- [UI](/docs/components/time-picker/ui)
+- [UX](/docs/components/time-picker/ux)
+- [DX](/docs/components/time-picker/dx)
+- [AX](/docs/components/time-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
@@ -355,6 +365,16 @@ The Tree View lets people browse nested items and pick from them, like the folde
 - [UX](/docs/components/tree-view/ux)
 - [DX](/docs/components/tree-view/dx)
 - [AX](/docs/components/tree-view/ax)
+:::
+:::components-hub-card{preview="sidebar"}
+[Sidebar](/docs/components/sidebar)
+
+The Sidebar lets people move between an app's pages, folds to a rail of icons and opens in a Drawer on a phone.
+
+- [UI](/docs/components/sidebar/ui)
+- [UX](/docs/components/sidebar/ux)
+- [DX](/docs/components/sidebar/dx)
+- [AX](/docs/components/sidebar/ax)
 :::
 :::components-hub-card{preview="pagination"}
 [Pagination](/docs/components/pagination)

@@ -193,6 +193,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Progress |
 | Radio Group |
 | Select |
+| Sidebar |
 | Skeleton |
 | Slider |
 | Spinner |
@@ -203,6 +204,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Tag Group |
 | Tags Input |
 | Textarea |
+| Time Picker |
 | Toast |
 | Toaster |
 | Toggle Group |
