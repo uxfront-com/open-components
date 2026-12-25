@@ -27,7 +27,7 @@ We build this list from the Tree View's checklists, so it always matches them. I
 
 | Rule | Level | Requirement | WCAG 2.2 | Basis |
 | ---- | ----- | ----------- | -------- | ----- |
-| [`tree-view/not-site-navigation`](/docs/components/tree-view/ux#ux-checklist) | Must | A site's navigation is nested lists of links, not a tree | None | APG |
+| [`tree-view/not-site-navigation`](/docs/components/tree-view/ux#ux-checklist) | Must | A site's navigation is nested lists of links, like the [Navigation Menu](/docs/components/navigation-menu), not a tree | None | APG |
 | [`tree-view/one-tab-stop`](/docs/components/tree-view/ux#ux-checklist) | Must | The tree is one tab stop: the item that last had focus, or the first selected one on screen, or the first | None | APG |
 | [`tree-view/arrow-keys`](/docs/components/tree-view/ux#ux-checklist) | Must | `ArrowUp` and `ArrowDown` move through the items on screen, and `Home` and `End` go to the first and the last | [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A) | WCAG 2.1.1 (A), APG |
 | [`tree-view/open-close-keys`](/docs/components/tree-view/ux#ux-checklist) | Must | `ArrowRight` opens a branch, then goes into it, and `ArrowLeft` closes it, then goes to its parent | [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A) | WCAG 2.1.1 (A), APG |

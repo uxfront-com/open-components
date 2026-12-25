@@ -69,9 +69,13 @@ beforeAll(() => {
     hide(this);
   };
   const matches = Element.prototype.matches;
-  Element.prototype.matches = function (this: Element, selector: string) {
-    return selector === ":popover-open" ? isShown(this) : matches.call(this, selector);
-  };
+  Object.defineProperty(Element.prototype, "matches", {
+    configurable: true,
+    writable: true,
+    value(this: Element, selector: string) {
+      return selector === ":popover-open" ? isShown(this) : matches.call(this, selector);
+    },
+  });
   // On the window, after everything else, so it only sees what nobody canceled.
   window.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("[popovertarget]");
@@ -608,9 +612,25 @@ describe("NavigationMenu", () => {
 
     const slots = [...container.querySelectorAll("[data-slot]")].map((el) => (el as HTMLElement).dataset.slot);
     expect(slots).toEqual([
-      ...["toggle", "list"],
-      ...["item", "trigger", "panel", "group", "links", "group", "group-label", "links", "description"],
-      ...["item", "trigger", "panel", "group", "links"],
+      "toggle",
+      "list",
+      // Products: links alone, then a group with a heading.
+      "item",
+      "trigger",
+      "panel",
+      "group",
+      "links",
+      "group",
+      "group-label",
+      "links",
+      "description",
+      // Support.
+      "item",
+      "trigger",
+      "panel",
+      "group",
+      "links",
+      // Pricing.
       "item",
     ]);
     expect({ ...nav().dataset }).toMatchObject({ size: "lg", color: "dark", variant: "link", collapse: "never" });

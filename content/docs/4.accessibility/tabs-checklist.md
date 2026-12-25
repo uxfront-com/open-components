@@ -28,7 +28,7 @@ We build this list from the Tabs's checklists, so it always matches them. It lea
 
 | Rule | Level | Requirement | WCAG 2.2 | Basis |
 | ---- | ----- | ----------- | -------- | ----- |
-| [`tabs/same-page`](/docs/components/tabs/ux#ux-checklist) | Must | Every tab opens a panel on the same page, and links to other pages are a `<nav>` with `aria-current="page"` | None | WAI-ARIA |
+| [`tabs/same-page`](/docs/components/tabs/ux#ux-checklist) | Must | Every tab opens a panel on the same page, and links to other pages are a `<nav>` with `aria-current="page"`, like the [Navigation Menu](/docs/components/navigation-menu) | None | WAI-ARIA |
 | [`tabs/icon-hidden`](/docs/components/tabs/ux#ux-checklist) | Must | An icon in the `leading` slot is hidden from assistive technologies | [1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) (A) | WCAG 1.1.1 (A) |
 | [`tabs/badge-in-name`](/docs/components/tabs/ux#ux-checklist) | Must | A count in a tab makes sense when it's read as part of the tab's name | [4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) (A) | Open Components, beyond WCAG 4.1.2 (A) |
 | [`tabs/no-close-button`](/docs/components/tabs/ux#ux-checklist) | Must | A tab holds no button, link or field | None | WAI-ARIA |

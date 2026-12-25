@@ -29,7 +29,7 @@ We build this list from the Dropdown Menu's checklists, so it always matches the
 
 | Rule | Level | Requirement | WCAG 2.2 | Basis |
 | ---- | ----- | ----------- | -------- | ----- |
-| [`dropdown-menu/actions-only`](/docs/components/dropdown-menu/ux#ux-checklist) | Must | Every item runs an action or changes an option in place, and links to other pages go in a navigation disclosure | None | APG |
+| [`dropdown-menu/actions-only`](/docs/components/dropdown-menu/ux#ux-checklist) | Must | Every item runs an action or changes an option in place, and links to other pages go in a [Navigation Menu](/docs/components/navigation-menu) | None | APG |
 | [`dropdown-menu/menu-content`](/docs/components/dropdown-menu/ux#ux-checklist) | Must | It holds no headings, paragraphs, form fields or links, which go in a Popover | None | WAI-ARIA |
 | [`dropdown-menu/visible-trigger`](/docs/components/dropdown-menu/ux#ux-checklist) | Must | Its actions are never reachable only by right-click, long press or a keyboard shortcut | [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A) | WCAG 2.1.1 (A) |
 | [`dropdown-menu/trigger`](/docs/components/dropdown-menu/ux#ux-checklist) | Must | Its trigger is a Button that points at it with `popovertarget` and sets `aria-haspopup="menu"` | [4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) (A) | WAI-ARIA, WCAG 4.1.2 (A) |

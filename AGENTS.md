@@ -183,6 +183,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Field Group |
 | Input |
 | Link |
+| Navigation Menu |
 | OTP Input |
 | Pagination |
 | Popover |

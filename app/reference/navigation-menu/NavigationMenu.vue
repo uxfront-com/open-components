@@ -121,7 +121,7 @@ const expanded = reactive(new Set<string>());
 // The stylesheet decides when the list folds, and this only asks whether its button is showing,
 // so a breakpoint of yours works too.
 const folded = () => !!toggle.value && getComputedStyle(toggle.value).display !== "none";
-const showing = (el: HTMLElement) => "showPopover" in el && el.matches(":popover-open");
+const showing = (el?: HTMLElement | null) => !!el && "showPopover" in el && el.matches(":popover-open");
 const panelOf = (key: string) => document.getElementById(panelId(key));
 const triggerOf = (key: string) => panelOf(key)?.previousElementSibling as HTMLElement | null | undefined;
 const holds = (key: string, target: EventTarget | null) => !!panelOf(key)?.parentElement?.contains(target as Node);
@@ -145,9 +145,9 @@ function onListToggle(event: Event) {
   const opened = (event as ToggleEvent).newState === "open";
   open.value = opened;
   if (opened) {
-    follow(list.value!, toggle.value!);
+    follow(list.value, toggle.value);
   } else {
-    release(list.value!);
+    release(event.target as HTMLElement);
     expanded.clear();
   }
 }
@@ -161,7 +161,7 @@ function onPanelToggle(key: string, event: Event) {
   }
   expanded.add(key);
   if (!folded()) {
-    follow(panel, triggerOf(key)!);
+    follow(panel, triggerOf(key));
   }
 }
 
@@ -204,8 +204,8 @@ function onKeydown(event: KeyboardEvent) {
     const trigger = triggerOf(section);
     close(section);
     trigger?.focus();
-  } else if (list.value && showing(list.value)) {
-    list.value.hidePopover();
+  } else if (showing(list.value)) {
+    list.value?.hidePopover();
     toggle.value?.querySelector<HTMLElement>("button, [popovertarget]")?.focus();
   } else {
     return;
@@ -236,7 +236,10 @@ const placed = new Map<HTMLElement, HTMLElement>();
 /** The space it keeps from the edges of the screen, in pixels. */
 const EDGE = 16;
 
-function follow(el: HTMLElement, anchor: HTMLElement) {
+function follow(el?: HTMLElement | null, anchor?: HTMLElement | null) {
+  if (!el || !anchor) {
+    return;
+  }
   placed.set(el, anchor);
   place(el, anchor);
 }
@@ -299,17 +302,17 @@ watch(open, sync, { flush: "post" });
 onMounted(() => {
   wasFolded = folded();
   // People may have opened the list or a section before the script ran, and it stays open.
-  if (showing(list.value!)) {
+  if (showing(list.value)) {
     open.value = true;
-    follow(list.value!, toggle.value!);
+    follow(list.value, toggle.value);
   } else {
     sync();
   }
   for (const { key, link } of entries.value) {
-    if (!link && showing(panelOf(key)!)) {
+    if (!link && showing(panelOf(key))) {
       expanded.add(key);
       if (!wasFolded) {
-        follow(panelOf(key)!, triggerOf(key)!);
+        follow(panelOf(key), triggerOf(key));
       }
     }
   }
