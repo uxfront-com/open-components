@@ -33,11 +33,15 @@ How agents read, fill in, build and check a number input, from its accessibility
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type and step as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Number Input with the same API in each.
+The examples on these pages run on the Number Input from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type and step as you read.
 
-Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/number-input/ax#deterministic). Astro renders the browser's own number field, since an Astro component runs no script.
+Inkline's Number Input has the standard's names for its props, its slots and `commit`, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`. In Vue, you bind its number with `v-model:value`, where the code on these pages has `v-model`. It adds a `color` and a `variant` for the field, and the examples leave both at their defaults. Nobody has checked it with a screen reader yet.
 
-::number-input-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Number Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/number-input/ax#deterministic).
+
+With Astro picked, the examples show the browser's own number field, with no buttons of ours and nothing in the line under it, since an Astro component runs no script. The playground shows React there.
+
+::inkline-example{example="number-input/NumberInputPlayground" title="Number Input playground" controls :height="420"}
 ::
 
 | Aspect | Number Input |
