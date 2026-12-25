@@ -193,6 +193,21 @@ const tags = [
 			</g>
 		</g>
 
+		<!-- Time Picker: a time with its button, and the list open with the time picked and one taken. -->
+		<g v-else-if="name === 'time-picker'">
+			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
+			<rect class="text" x="62" y="18" width="40" height="6" rx="3" />
+			<circle class="stroke-accent" cx="174" cy="21" r="6" />
+			<path class="stroke-accent" d="M174 17.5 v3.5 l2.5 1.5" />
+			<rect class="paper" x="52" y="40" width="136" height="72" rx="6" />
+			<rect class="line" x="62" y="49" width="40" height="6" rx="3" />
+			<rect class="text" x="62" y="65" width="40" height="6" rx="3" />
+			<path class="stroke-accent" d="m169 68 3.5 3.5 6 -7" />
+			<rect class="line" x="62" y="81" width="40" height="6" rx="3" />
+			<rect class="line" x="134" y="82" width="44" height="4" rx="2" />
+			<rect class="line" x="62" y="97" width="40" height="6" rx="3" />
+		</g>
+
 		<!-- Color Picker: a hex field over its panel, with the square and the hue track. -->
 		<g v-else-if="name === 'color-picker'">
 			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
