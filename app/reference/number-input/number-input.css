@@ -1,0 +1,255 @@
+/* What the Number Input draws. The root sets every variable, so one class on it restyles the field,
+   the buttons and the error.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .number-input {
+    /* Set per size. They're the Input's, so the two line up in a form. */
+    --number-input--height: 2.25rem;
+    --number-input--padding: 0.75rem;
+    --number-input--gap: 0.5rem;
+    --number-input--font-size: 0.875rem;
+    --number-input--icon--size: 1rem;
+    --number-input--radius: 0.5rem;
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
+    --number-input--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --number-input--border-width: 1px;
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --number-input--unit--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --number-input--icon--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --number-input--stepper--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --number-input--message--color: var(--color--error-text);
+    --number-input--message--font-size: 0.8125rem;
+    --number-input--message--gap: 0.375rem;
+
+    box-sizing: border-box;
+    inline-size: 100%;
+    /* In a flex row, it can get narrower than an <input> is on its own, rather than overflow. */
+    min-inline-size: 0;
+    color: var(--color--neutral-text);
+    font-size: var(--number-input--font-size);
+    line-height: 1.25;
+  }
+
+  /* Sizes */
+  .number-input[data-size="xs"] {
+    --number-input--height: 1.5rem;
+    --number-input--padding: 0.5rem;
+    --number-input--gap: 0.25rem;
+    --number-input--font-size: 0.75rem;
+    --number-input--icon--size: 0.875rem;
+    --number-input--radius: 0.375rem;
+    --number-input--message--font-size: 0.75rem;
+  }
+  .number-input[data-size="sm"] {
+    --number-input--height: 2rem;
+    --number-input--padding: 0.625rem;
+    --number-input--radius: 0.375rem;
+  }
+  .number-input[data-size="lg"] {
+    --number-input--height: 2.5rem;
+    --number-input--padding: 0.875rem;
+    --number-input--font-size: 1rem;
+    --number-input--icon--size: 1.25rem;
+    --number-input--message--font-size: 0.875rem;
+  }
+  .number-input[data-size="xl"] {
+    --number-input--height: 3rem;
+    --number-input--padding: 1rem;
+    --number-input--font-size: 1rem;
+    --number-input--icon--size: 1.25rem;
+    --number-input--radius: 0.75rem;
+    --number-input--message--font-size: 0.875rem;
+  }
+
+  /* The field. `::after` draws the one border around the number, its unit and the buttons. It's
+     drawn over them, so it takes no room and each target keeps the full height. */
+  .number-input > [data-slot="field"] {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    /* A minimum rather than a height, so the field grows with larger text. */
+    min-block-size: var(--number-input--height);
+    border-radius: var(--number-input--radius);
+    cursor: text;
+  }
+  .number-input > [data-slot="field"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: var(--number-input--border-width) solid var(--number-input--border-color);
+    border-radius: var(--number-input--radius);
+    pointer-events: none;
+  }
+  .number-input > [data-slot="field"] > [data-slot="control"] {
+    flex: 1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0 var(--number-input--padding);
+    border: 0;
+    border-radius: var(--number-input--radius);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    /* Every digit is as wide as the next, so a number doesn't jump as it's stepped. */
+    font-variant-numeric: tabular-nums;
+    letter-spacing: inherit;
+    /* A number runs left to right in every language, so the minus of -5 stays before it. */
+    direction: ltr;
+    text-align: left;
+    /* The field draws the focus ring, around the whole of it. */
+    outline: none;
+  }
+  .number-input:dir(rtl) > [data-slot="field"] > [data-slot="control"] {
+    text-align: right;
+  }
+  .number-input > [data-slot="field"] > [data-slot="control"]::placeholder {
+    /* 4.5:1 against the page. Firefox lowers its opacity on its own. */
+    color: color-mix(in srgb, currentColor 70%, transparent);
+    opacity: 1;
+  }
+
+  /* The unit, beside the number, down to the gap. */
+  .number-input > [data-slot="field"] > :is([data-slot="leading"], [data-slot="trailing"]) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--number-input--unit--color);
+    white-space: nowrap;
+  }
+  .number-input > [data-slot="field"] > [data-slot="leading"] {
+    margin-inline-end: calc(var(--number-input--gap) - var(--number-input--padding));
+    padding-inline-start: var(--number-input--padding);
+  }
+  .number-input > [data-slot="field"] > [data-slot="trailing"] {
+    margin-inline-start: calc(var(--number-input--gap) - var(--number-input--padding));
+    padding-inline-end: var(--number-input--padding);
+  }
+
+  /* The buttons, as wide as the field is tall. */
+  .number-input > [data-slot="field"] > button {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--number-input--height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--number-input--radius);
+    background: transparent;
+    color: var(--number-input--icon--color);
+    cursor: pointer;
+    /* A quick second press never zooms the page, and holding one selects no text and opens no menu. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .number-input > [data-slot="field"] > button svg {
+    flex: none;
+    inline-size: var(--number-input--icon--size);
+    block-size: var(--number-input--icon--size);
+  }
+
+  /* The error. It takes no room while there's none, like the Field's. */
+  .number-input > [data-slot="message"] {
+    margin: var(--number-input--message--gap) 0 0;
+    color: var(--number-input--message--color);
+    font-size: var(--number-input--message--font-size);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  .number-input > [data-slot="message"]:empty {
+    display: none;
+  }
+
+  /* States. Each reads the attribute that exposes it, so what people see and what assistive
+     technologies report can't drift apart. */
+  @media (hover: hover) {
+    .number-input > [data-slot="field"]:where(:not(:has(> [data-slot="control"]:is(:disabled, [readonly])))):hover {
+      --number-input--border-color: color-mix(in srgb, var(--color--neutral-text) 80%, transparent);
+    }
+    .number-input > [data-slot="field"] > button:enabled:not([aria-disabled="true"]):hover {
+      background-color: var(--number-input--stepper--hover--background);
+    }
+  }
+  .number-input > [data-slot="field"]:has(> [data-slot="control"]:focus-visible) {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+  }
+  .number-input > [data-slot="field"]:has(> [data-slot="control"][readonly]) {
+    cursor: default;
+  }
+  .number-input > [data-slot="field"]:has(> [data-slot="control"][readonly])::after {
+    /* Dashed, so it reads as something you can't change, while the number keeps its contrast. */
+    border-style: dashed;
+  }
+  /* A thicker border, drawn over the field, so it doesn't grow. */
+  .number-input > [data-slot="field"]:has(> [data-slot="control"][aria-invalid="true"]) {
+    --number-input--border-color: var(--color--error-text);
+    --number-input--border-width: 2px;
+  }
+  /* A button that can't go further. */
+  .number-input > [data-slot="field"] > button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .number-input > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .number-input > [data-slot="field"] > :disabled {
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when an input gets
+     focus, and each button's hit area reaches past it to 44px. */
+  @media (any-pointer: coarse) {
+    .number-input > [data-slot="field"] {
+      font-size: max(var(--number-input--font-size), 1rem);
+    }
+    .number-input > [data-slot="field"] > button::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (var(--number-input--height) - 2.75rem) / 2);
+    }
+  }
+
+  /* With more contrast, the border, the unit and the icons are drawn in the text color at full strength. */
+  @media (prefers-contrast: more) {
+    .number-input {
+      --number-input--border-color: var(--color--neutral-text);
+      --number-input--unit--color: var(--color--neutral-text);
+      --number-input--icon--color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so the states that rest on one name theirs. */
+  @media (forced-colors: active) {
+    .number-input > [data-slot="field"]:has(> [data-slot="control"]:focus-visible) {
+      outline-color: Highlight;
+    }
+    .number-input > [data-slot="field"] > button[aria-disabled="true"] {
+      opacity: 1;
+      color: GrayText;
+    }
+    .number-input > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+      opacity: 1;
+      color: GrayText;
+    }
+    .number-input > [data-slot="field"]:has(> [data-slot="control"]:disabled)::after {
+      border-color: GrayText;
+    }
+  }
+}
