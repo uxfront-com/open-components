@@ -177,9 +177,14 @@ describe("ColorPicker", () => {
       "oklch(62.3% 0.188 259.8)",
       "oklch(0.623 0.188 259.8deg)",
       "oklch(62.3% 47% 259.8)",
-    ])("color-picker/formats: reads %s", async (text) => {
+    ])("color-picker/formats: reads %s, typed or pasted", async (text) => {
       const { user, value } = await setup();
       await enter(user, text);
+      expect(value.value).toBe(BLUE);
+      await user.clear(input());
+      expect(value.value).toBe("");
+      await user.paste(text);
+      await user.tab();
       expect(value.value).toBe(BLUE);
       expect(input()).toHaveValue(BLUE);
       expect(line()).toHaveTextContent(/^vibrant blue$/);
