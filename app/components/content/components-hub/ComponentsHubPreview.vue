@@ -629,6 +629,17 @@ const tags = [
 			<rect class="line" x="80" y="92" width="64" height="5" rx="2.5" />
 		</g>
 
+		<!-- Carousel: a heading and two buttons, over a slide and the edge of the next one. -->
+		<g v-else-if="name === 'carousel'">
+			<rect class="text" x="44" y="22" width="56" height="6" rx="3" />
+			<rect class="paper" x="152" y="14" width="22" height="22" rx="6" />
+			<path class="stroke" d="M165 20.5 160.5 25 165 29.5" />
+			<rect class="paper" x="180" y="14" width="22" height="22" rx="6" />
+			<path class="stroke" d="M189 20.5 193.5 25 189 29.5" />
+			<rect class="tint-accent" x="44" y="46" width="124" height="60" rx="6" />
+			<path class="tint" d="M182 46 H202 V106 H182 A6 6 0 0 1 176 100 V52 A6 6 0 0 1 182 46 Z" />
+		</g>
+
 		<!-- Table: headers with a sort arrow, and three rows, one of them selected. -->
 		<g v-else-if="name === 'table'">
 			<rect class="paper" x="36" y="14" width="168" height="92" rx="8" />
