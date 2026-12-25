@@ -198,6 +198,16 @@ The Field Group joins separate controls that do one task together, like a curren
 - [DX](/docs/components/field-group/dx)
 - [AX](/docs/components/field-group/ax)
 :::
+:::components-hub-card{preview="file-upload"}
+[File Upload](/docs/components/file-upload)
+
+The File Upload takes files that people choose, drop or paste, and shows how each one is going.
+
+- [UI](/docs/components/file-upload/ui)
+- [UX](/docs/components/file-upload/ux)
+- [DX](/docs/components/file-upload/dx)
+- [AX](/docs/components/file-upload/ax)
+:::
 ::
 
 ## Overlays
@@ -402,6 +412,16 @@ The Avatar shows a person or a team, with a photo, their initials or an icon, an
 - [UX](/docs/components/avatar/ux)
 - [DX](/docs/components/avatar/dx)
 - [AX](/docs/components/avatar/ax)
+:::
+:::components-hub-card{preview="avatar-group"}
+[Avatar Group](/docs/components/avatar-group)
+
+The Avatar Group shows who's in a team or a conversation as overlapping faces, with a "+3" that opens the names of the people it hides.
+
+- [UI](/docs/components/avatar-group/ui)
+- [UX](/docs/components/avatar-group/ux)
+- [DX](/docs/components/avatar-group/dx)
+- [AX](/docs/components/avatar-group/ax)
 :::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
