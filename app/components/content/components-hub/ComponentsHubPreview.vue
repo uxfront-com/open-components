@@ -443,6 +443,26 @@ const tags = [
 			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
 		</g>
 
+		<!-- Sidebar: a panel of icons and labels beside the page, with the second item current. -->
+		<g v-else-if="name === 'sidebar'">
+			<rect class="paper" x="40" y="12" width="160" height="96" rx="8" />
+			<rect class="line" x="104" y="12" width="1" height="96" />
+			<rect class="stroke" x="50" y="22" width="7" height="7" rx="2" />
+			<rect class="text" x="64" y="22.5" width="28" height="6" rx="3" />
+			<rect class="tint" x="45" y="37" width="54" height="17" rx="3" />
+			<rect class="accent" x="45" y="37" width="3" height="17" rx="1.5" />
+			<rect class="stroke" x="52" y="42" width="7" height="7" rx="2" />
+			<rect class="text" x="66" y="42.5" width="26" height="6" rx="3" />
+			<rect class="stroke" x="50" y="63" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="64" width="30" height="5" rx="2.5" />
+			<rect class="stroke" x="50" y="83" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="84" width="22" height="5" rx="2.5" />
+			<rect class="text" x="118" y="28" width="44" height="7" rx="3.5" />
+			<rect class="line" x="118" y="46" width="68" height="5" rx="2.5" />
+			<rect class="line" x="118" y="58" width="58" height="5" rx="2.5" />
+			<rect class="line" x="118" y="70" width="64" height="5" rx="2.5" />
+		</g>
+
 		<!-- Pagination: an arrow at each end, two pages, the current one and an ellipsis. -->
 		<g v-else-if="name === 'pagination'">
 			<path class="stroke" d="M40 54 l-6 6 l6 6" />
