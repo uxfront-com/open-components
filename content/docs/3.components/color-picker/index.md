@@ -2122,6 +2122,12 @@ describe("ColorPicker", () => {
       expect(value.value).toBe("#0000ff");
     });
 
+    it("color-picker/keeps-hue: a gray people type keeps the hue they had", async () => {
+      const { user } = await setup({ inline: true }, "#0000ff");
+      await enter(user, "#808080");
+      expect(slider("Hue")).toHaveValue("240");
+    });
+
     it("color-picker/keeps-hue: the tracks move with no color to show it, too", async () => {
       const { user, value, commits } = await setup({ inline: true }, "#808080");
       slider("Hue").focus();
