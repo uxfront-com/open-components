@@ -298,7 +298,7 @@ function onControlClick(event: Event) {
 
 async function removeFile(item: FileUploadItem) {
   const index = current.findIndex((one) => one.id === item.id);
-  refused.value = [];
+  // What was refused stays until the next try: people often make room for the file it names.
   wasMissing.value = false;
   change(current.filter((one) => one.id !== item.id));
   announce(fill(words.value.removed, { name: item.name }));

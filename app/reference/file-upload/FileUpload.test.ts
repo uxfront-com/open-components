@@ -245,6 +245,22 @@ describe("FileUpload", () => {
       expect((await drop(outside, [file("a.txt")])).defaultPrevented).toBe(false);
     });
 
+    it("file-upload/stray-drop: leaves a drop alone when the app's own drop area has taken it", async () => {
+      await setup();
+      const own = document.createElement("div");
+      own.addEventListener("dragover", (event) => event.preventDefault());
+      document.body.append(own);
+      const over = (target: Element, dropEffect: string) => {
+        const data = Object.assign(transfer([file("a.txt")]), { dropEffect });
+        target.dispatchEvent(dragEvent("dragover", data));
+        return data.dropEffect;
+      };
+      expect(over(own, "copy")).toBe("copy");
+      // Beside every drop area the pointer says no, and over the field it says yes.
+      expect(over(document.body, "copy")).toBe("none");
+      expect(over(area(), "none")).toBe("copy");
+    });
+
     it("file-upload/drag-look: says files are over it until they leave, with more than a color", async () => {
       await setup();
       area().dispatchEvent(dragEvent("dragover", transfer([file("a.txt")])));
@@ -431,6 +447,27 @@ describe("FileUpload", () => {
       expect(errors()).toEqual([]);
     });
 
+    it("file-upload/error-place: a refused file's error stays as people remove a file, until the next try", async () => {
+      await setup({ multiple: true, maxFiles: 1 });
+      await choose(file("a.txt"), file("b.txt"));
+      const refused = ["Not added, since you can add up to 1: b.txt"];
+      expect(errors()).toEqual(refused);
+      // They're making room for b.txt, and the error is what says its name.
+      await fireEvent.click(remove("a.txt"));
+      expect(errors()).toEqual(refused);
+      await choose(file("b.txt"));
+      expect(errors()).toEqual([]);
+    });
+
+    it("file-upload/error-place: shows no error in a field people can't change", async () => {
+      const { props } = await setup({ accept: ".txt" });
+      await choose(file("run.exe", 1, "application/x"));
+      expect(errors()).toHaveLength(1);
+      props.disabled = true;
+      await nextTick();
+      expect(errors()).toEqual([]);
+    });
+
     it("file-upload/state-look: a failed file and a finished one say so in words, with no error given too", async () => {
       await setup({}, [
         { id: "s1", name: "a.txt", status: "done" },
@@ -579,6 +616,17 @@ describe("FileUpload", () => {
       await fireEvent.click(screen.getByRole("button", { name: "Cancel f4.txt" }));
       vi.advanceTimersByTime(1000);
       expect(heard().slice(2)).toEqual(["f4.txt removed", "f1.txt uploaded"]);
+    });
+
+    it("file-upload/announces-little: says nothing about an upload once its field has left the page", async () => {
+      vi.useFakeTimers();
+      const page = await setup({ multiple: true });
+      await uploadAll(page, [file("a.txt")]);
+      await page.update("a.txt", { status: "done" });
+      page.shown.value = false;
+      await nextTick();
+      vi.advanceTimersByTime(1000);
+      expect(heard()).toEqual(["a.txt added"]);
     });
 
     it("file-upload/announces-little: a failed file that comes back isn't news", async () => {
