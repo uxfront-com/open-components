@@ -33,11 +33,15 @@ How agents read, fill in, build and check a color picker, from its accessibility
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type colors and open the panel as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Color Picker with the same API in each.
+The examples on these pages run on the Color Picker from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type colors and open the panel as you read.
 
-Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/color-picker/ax#deterministic). An Astro component runs no script, so Astro renders a field from the browser.
+Inkline's Color Picker has the standard's names for its props, its slot and `commit`, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`. In Vue, you bind its color with `v-model:value`, where the code on these pages has `v-model`. It adds a `color` and a `variant` for the look of the field, and the examples leave both at their defaults. Nobody has checked it with a screen reader yet.
 
-::color-picker-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Color Picker with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/color-picker/ax#deterministic).
+
+With Astro picked, the examples show the browser's own color field, with no panel of ours, since an Astro component runs no script. An empty one, a read-only one and one with `alpha` are a text field there. The playground shows React.
+
+::inkline-example{example="color-picker/ColorPickerPlayground" title="Color Picker playground" controls :height="420"}
 ::
 
 | Aspect | Color Picker |
