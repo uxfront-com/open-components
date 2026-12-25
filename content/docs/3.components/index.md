@@ -48,6 +48,16 @@ The Input takes a single line of text, like a name, an email address or a search
 - [DX](/docs/components/input/dx)
 - [AX](/docs/components/input/ax)
 :::
+:::components-hub-card{preview="number-input"}
+[Number Input](/docs/components/number-input)
+
+The Number Input takes an exact amount, like a quantity, a price or a weight, typed or stepped.
+
+- [UI](/docs/components/number-input/ui)
+- [UX](/docs/components/number-input/ux)
+- [DX](/docs/components/number-input/dx)
+- [AX](/docs/components/number-input/ax)
+:::
 :::components-hub-card{preview="textarea"}
 [Textarea](/docs/components/textarea)
 
@@ -197,6 +207,16 @@ The Field Group joins separate controls that do one task together, like a curren
 - [UX](/docs/components/field-group/ux)
 - [DX](/docs/components/field-group/dx)
 - [AX](/docs/components/field-group/ax)
+:::
+:::components-hub-card{preview="file-upload"}
+[File Upload](/docs/components/file-upload)
+
+The File Upload takes files that people choose, drop or paste, and shows how each one is going.
+
+- [UI](/docs/components/file-upload/ui)
+- [UX](/docs/components/file-upload/ux)
+- [DX](/docs/components/file-upload/dx)
+- [AX](/docs/components/file-upload/ax)
 :::
 ::
 

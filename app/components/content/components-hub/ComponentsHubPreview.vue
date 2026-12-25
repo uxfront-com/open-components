@@ -56,6 +56,13 @@ const tags = [
 			<rect class="accent" x="116" y="52" width="1.5" height="16" />
 		</g>
 
+		<!-- Number Input: a number between a minus and a plus. -->
+		<g v-else-if="name === 'number-input'">
+			<rect class="paper" x="40" y="44" width="160" height="32" rx="6" />
+			<path class="stroke-accent" d="M52 60 h10 M178 60 h10 M183 55 v10" />
+			<rect class="text" x="76" y="57" width="36" height="6" rx="3" />
+		</g>
+
 		<!-- Textarea: lines of text and a resize grip. -->
 		<g v-else-if="name === 'textarea'">
 			<rect class="paper" x="50" y="22" width="140" height="76" rx="6" />
@@ -199,6 +206,26 @@ const tags = [
 			<rect class="line" x="62" y="81" width="40" height="6" rx="3" />
 			<rect class="line" x="134" y="82" width="44" height="4" rx="2" />
 			<rect class="line" x="62" y="97" width="40" height="6" rx="3" />
+		</g>
+
+		<!-- File Upload: the area to drop files on, over a file on its way. -->
+		<g v-else-if="name === 'file-upload'">
+			<rect
+				class="stroke-accent"
+				x="52"
+				y="12"
+				width="136"
+				height="54"
+				rx="6"
+				stroke-dasharray="6 5"
+			/>
+			<path class="stroke-accent" d="M120 48 v-18 M112 37 l8 -8 8 8 M108 48 v6 h24 v-6" />
+			<rect class="paper" x="52" y="76" width="136" height="32" rx="6" />
+			<rect class="tint-accent" x="59" y="83" width="18" height="18" rx="4" />
+			<rect class="text" x="85" y="84" width="44" height="6" rx="3" />
+			<rect class="line" x="85" y="96" width="82" height="4" rx="2" />
+			<rect class="accent" x="85" y="96" width="50" height="4" rx="2" />
+			<path class="stroke" d="M174 82 l6 6 M180 82 l-6 6" />
 		</g>
 
 		<!-- Tag: a label with its remove button. -->
