@@ -1,7 +1,7 @@
 ---
 title: The Avatar Group's examples run on Inkline
 description: The Avatar Group page's examples and anatomy now show Inkline's Avatar Group, built to follow this standard, in the framework you pick.
-date: 2026-12-25T20:30:00Z
+date: 2026-12-25T19:30:00Z
 category: Components
 link:
   label: Read the Avatar Group page
