@@ -396,6 +396,16 @@ The Pagination moves people through a long list a page at a time, and tells them
 - [DX](/docs/components/pagination/dx)
 - [AX](/docs/components/pagination/ax)
 :::
+:::components-hub-card{preview="navigation-menu"}
+[Navigation Menu](/docs/components/navigation-menu)
+
+The Navigation Menu takes people to a site's main sections from its header, and folds behind a button on a small screen.
+
+- [UI](/docs/components/navigation-menu/ui)
+- [UX](/docs/components/navigation-menu/ux)
+- [DX](/docs/components/navigation-menu/dx)
+- [AX](/docs/components/navigation-menu/ax)
+:::
 :::components-hub-card{preview="stepper"}
 [Stepper](/docs/components/stepper)
 

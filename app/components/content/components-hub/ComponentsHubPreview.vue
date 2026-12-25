@@ -415,6 +415,19 @@ const tags = [
 			<rect class="text" x="166" y="56" width="38" height="8" rx="4" />
 		</g>
 
+		<!-- Navigation menu: a row of a section and two links, with the section open under it. -->
+		<g v-else-if="name === 'navigation-menu'">
+			<rect class="text" x="44" y="24" width="36" height="6" rx="3" />
+			<path class="stroke" d="M86 25l4 4l4 -4" />
+			<rect class="accent" x="44" y="36" width="36" height="3" />
+			<rect class="line" x="116" y="24" width="30" height="6" rx="3" />
+			<rect class="line" x="166" y="24" width="30" height="6" rx="3" />
+			<rect class="paper" x="36" y="48" width="112" height="54" rx="6" />
+			<rect class="accent" x="44" y="58" width="3" height="10" />
+			<rect class="text" x="54" y="60" width="52" height="6" rx="3" />
+			<rect class="line" x="54" y="80" width="68" height="6" rx="3" />
+		</g>
+
 		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
 		<g v-else-if="name === 'tabs'">
 			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
