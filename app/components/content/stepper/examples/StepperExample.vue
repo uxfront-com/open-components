@@ -2,21 +2,8 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Stepper pages, the same as ButtonExample
- * on the Button page: the example, drawn with the reference implementation, above
- * the code that renders it, which is the page's `::framework-switcher`. Nest it with
- * as many colons as the example:
- *
- * ```md
- * ::stepper-sizes-example
- * ::framework-switcher
- * #vue
- * ```vue
- * <Stepper :steps="steps" />
- * ```
- * ::
- * ::
- * ```
+ * The frame around StepperInPlaceExample, which the reference's tests fill in: the example, drawn
+ * with the reference implementation, above any code in its `code` slot.
  */
 </script>
 
