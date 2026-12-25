@@ -106,7 +106,7 @@ const vanillaCode = () => {
 			? `  <div data-slot="header"><div data-slot="heading">${heading.value}</div></div>`
 			: '  <div data-slot="header"></div>',
 		`  <ul data-slot="list" role="list" aria-label="${labels?.slides ?? "Slides"}" tabindex="0">`,
-		`    <li data-slot="slide" data-label="${rooms.kitchen.label}">…</li>`,
+		`    <li data-slot="slide" data-value="kitchen" data-label="${rooms.kitchen.label}">…</li>`,
 		total.value > 1 && `    <!-- …and one for each of the others, ${total.value} in all -->`,
 		"  </ul>",
 		"</div>",

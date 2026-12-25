@@ -179,6 +179,8 @@ const indexOf = (value: string | undefined) => slides.findIndex((slide) => slide
 let settled: string | undefined;
 /** Where a scroll that's on its way ends, so a second quick press counts from there. */
 let goal: number | undefined;
+/** The slide that scroll is for. Its place changes when slides come or go before it's there. */
+let toward: string | undefined;
 /** The scroll on its way comes from a button or a key, so its end is announced. */
 let asked = false;
 let ending: ReturnType<typeof setTimeout> | undefined;
@@ -223,10 +225,15 @@ function finish() {
   }
 }
 
-/** Scrolls the list, and says whether that's a new place to go. */
-function scrollTo(place: number, smooth: boolean) {
+/** Scrolls the list to a slide, and says whether that's a new place to go. */
+function scrollTo(index: number, smooth: boolean) {
   const el = list.value;
-  if (!el || isSamePlace(place, goal ?? scrolledBy(el))) {
+  if (!el?.clientWidth) {
+    return false;
+  }
+  toward = slides[Math.max(0, Math.min(index, slides.length - 1))]?.value;
+  const place = placeOf(trackOf(el), index);
+  if (isSamePlace(place, goal ?? scrolledBy(el))) {
     return false;
   }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -239,24 +246,19 @@ function scrollTo(place: number, smooth: boolean) {
 /** Goes to a slide for the app, or for a change of size or of slides, and says nothing. */
 function show(index: number, smooth: boolean) {
   asked = false;
-  const goes = !!list.value?.clientWidth && scrollTo(placeOf(trackOf(list.value), index), smooth);
-  if (!goes && ending === undefined) {
+  if (!scrollTo(index, smooth) && ending === undefined) {
     finish();
   }
 }
 
-/** Goes where people asked, counted from where the last press is still going. */
+/**
+ * Goes where people asked, counted from where the last press is still going. At an end there's nowhere to go,
+ * so nothing happens. The buttons don't look at `aria-disabled` for that: it says where the list is, and a
+ * quick press can come before the last one has moved it.
+ */
 function move(to: (track: ReturnType<typeof trackOf>, at: number) => number) {
   if (list.value) {
-    const track = trackOf(list.value);
-    asked = scrollTo(placeOf(track, to(track, goal ?? scrolledBy(list.value))), true) || asked;
-  }
-}
-
-function onPress(step: 1 | -1) {
-  // At its end, the button is aria-disabled and keeps its focus, so the click still arrives.
-  if (!(step === 1 ? view.value.atEnd : view.value.atStart)) {
-    move(step === 1 ? slideAfter : slideBefore);
+    asked = scrollTo(to(trackOf(list.value), goal ?? scrolledBy(list.value)), true) || asked;
   }
 }
 
@@ -332,14 +334,36 @@ function wanted() {
   return index ?? Math.min(view.value.from, slides.length - 1);
 }
 
+/** Slides came or went during a scroll, so it goes on to the same slide, wherever that is now. */
+function follow(before: Array<string>) {
+  if (goal !== undefined) {
+    const index = indexOf(toward);
+    // The slide people pressed for is gone, so they get the one in its place.
+    scrollTo(index === -1 ? before.indexOf(toward ?? "") : index, true);
+    return;
+  }
+  // A swipe is the browser's to finish, unless its slide has moved from under it.
+  const index = indexOf(before[view.value.from]);
+  if (index !== view.value.from) {
+    show(index === -1 ? view.value.from : index, false);
+  }
+}
+
 // The app's own move, or slides that came or went. The list has its new slides by the time this runs.
-const values = computed(() => slides.map((slide) => slide.value).join("\n"));
+const values = computed<Array<string>>((before) => {
+  const now = slides.map((slide) => slide.value);
+  return before?.length === now.length && before.every((value, index) => value === now[index]) ? before : now;
+});
 watch(
   [model, values],
-  ([value, now], [, before]) => {
+  ([value, now], [was, before]) => {
     if (now !== before) {
       observe();
-      show(wanted(), false);
+      if (ending !== undefined && value === was) {
+        follow(before);
+      } else {
+        show(wanted(), false);
+      }
     } else if (value !== settled && indexOf(value) !== -1) {
       show(indexOf(value), true);
     }
@@ -408,10 +432,10 @@ onBeforeUnmount(() => {
       <div v-if="$slots.heading" data-slot="heading"><slot name="heading" /></div>
       <div v-if="scrolls" data-slot="controls">
         <span data-slot="count">{{ count }}</span>
-        <button type="button" data-slot="previous" :aria-label="words.previous" :aria-disabled="view.atStart || undefined" @click="onPress(-1)">
+        <button type="button" data-slot="previous" :aria-label="words.previous" :aria-disabled="view.atStart || undefined" @click="move(slideBefore)">
           <slot name="previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></slot>
         </button>
-        <button type="button" data-slot="next" :aria-label="words.next" :aria-disabled="view.atEnd || undefined" @click="onPress(1)">
+        <button type="button" data-slot="next" :aria-label="words.next" :aria-disabled="view.atEnd || undefined" @click="move(slideAfter)">
           <slot name="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></slot>
         </button>
       </div>
@@ -485,9 +509,9 @@ export function trackOf(list: HTMLElement): Track {
   };
 }
 
-/** Where the list scrolls to for a slide to come first, or as near as the row allows. */
+/** Where the list scrolls to for a slide to come first, or as near as the row allows. Past an end, that's the end. */
 export const placeOf = (track: Track, index: number) =>
-  Math.max(0, Math.min(track.slides[index]?.start ?? 0, track.max));
+  Math.max(0, Math.min(track.slides[Math.min(index, track.slides.length - 1)]?.start ?? 0, track.max));
 
 export function viewAt(track: Track, at: number): View {
   const inside = track.slides.flatMap(({ start, end }, index) =>
@@ -745,7 +769,7 @@ let position = 0;
 let steps: Array<ReturnType<typeof setTimeout>> = [];
 let scrolls: Array<ScrollToOptions> = [];
 let calm = false;
-let resize: () => void = () => {};
+let resize: (el?: Element) => void = () => {};
 
 const isList = (el: Element) => el.getAttribute("data-slot") === "list";
 const rtl = (el: Element) => getComputedStyle(el).direction === "rtl";
@@ -761,6 +785,11 @@ function moveTo(el: Element, place: number) {
 async function swipeTo(slide: number) {
   moveTo(list(), (slide - 1) * (layout.slide + layout.gap));
   await settle();
+}
+/** People take hold of the list, which stops where a press was taking it. */
+async function grab() {
+  await fireEvent.pointerDown(list());
+  steps.forEach(clearTimeout);
 }
 /** Long enough for a scroll to run and for its end to be noticed. */
 async function settle() {
@@ -779,11 +808,17 @@ beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
+      watched = new Set<Element>();
       constructor(callback: () => void) {
-        resize = callback;
+        // The browser only says so for what's watched.
+        resize = (el = list()) => this.watched.has(el) && callback();
       }
-      observe() {}
-      disconnect() {}
+      observe(el: Element) {
+        this.watched.add(el);
+      }
+      disconnect() {
+        this.watched.clear();
+      }
     },
   );
   vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
@@ -1058,6 +1093,29 @@ describe("Carousel", () => {
       await settle();
       expect(count()).toBe("2 of 5");
     });
+
+    it("carousel/quick-presses: turn back from either end before the scroll has started", async () => {
+      await mount();
+      await press(next());
+      await press(previous());
+      await settle();
+      expect(count()).toBe("1 of 5");
+      await swipeTo(5);
+      await press(previous());
+      await press(next());
+      await settle();
+      expect(count()).toBe("5 of 5");
+    });
+
+    it("carousel/quick-presses: count from where people have swiped to, and not from the press before", async () => {
+      await mount();
+      await press(next());
+      await grab();
+      moveTo(list(), 3 * (layout.slide + layout.gap));
+      await press(next());
+      await settle();
+      expect(count()).toBe("5 of 5");
+    });
   });
 
   describe("the keyboard", () => {
@@ -1071,6 +1129,18 @@ describe("Carousel", () => {
         seen.push(count());
       }
       expect(seen).toEqual(["2–4 of 8", "3–5 of 8", "2–4 of 8", "6–8 of 8", "6–8 of 8", "5–7 of 8", "1–3 of 8", "1–3 of 8"]);
+    });
+
+    it("carousel/arrow-keys: stop at the ends, with one slide in view", async () => {
+      await mount();
+      key("ArrowLeft");
+      await settle();
+      expect(count()).toBe("1 of 5");
+      key("End");
+      await settle();
+      key("ArrowRight");
+      await settle();
+      expect(count()).toBe("5 of 5");
     });
 
     it("carousel/arrow-keys: leave keys inside a slide, and up and down, alone", async () => {
@@ -1211,6 +1281,15 @@ describe("Carousel", () => {
       await mount();
       key("Home");
       await swipeTo(2);
+      expect(said()).toEqual([]);
+    });
+
+    it("carousel/silent-otherwise: says nothing after a swipe that takes over from a press", async () => {
+      await mount();
+      await press(next());
+      await grab();
+      await swipeTo(4);
+      expect(count()).toBe("4 of 5");
       expect(said()).toEqual([]);
     });
   });
@@ -1378,6 +1457,81 @@ describe("Carousel", () => {
       expect(said()).toEqual([]);
     });
 
+    it("carousel/slides-change: goes on to the slide people pressed for as others come and go", async () => {
+      const slides = ref(rooms(5));
+      const { value } = await mountSlides(slides, "s1");
+      await press(next());
+      await vi.advanceTimersByTimeAsync(45);
+      slides.value = rooms(6);
+      await settle();
+      expect([count(), value.value]).toEqual(["2 of 6", "s2"]);
+      await press(next());
+      await vi.advanceTimersByTimeAsync(45);
+      slides.value = [{ value: "s0", label: "Street" }, ...slides.value];
+      await settle();
+      expect([count(), value.value]).toEqual(["4 of 7", "s3"]);
+      expect(said()).toEqual(["Hall, 2 of 6", "Bathroom, 4 of 7"]);
+      await press(next());
+      slides.value = slides.value.filter((slide) => slide.value !== "s4");
+      await settle();
+      expect([count(), value.value]).toEqual(["5 of 6", "s5"]);
+    });
+
+    it("carousel/slides-change: leaves a swipe alone when a slide is added after it", async () => {
+      const slides = ref(rooms(5));
+      const { value } = await mountSlides(slides, "s1");
+      await grab();
+      const halfway = 1.6 * (layout.slide + layout.gap);
+      moveTo(list(), halfway);
+      slides.value = rooms(6);
+      await nextTick();
+      expect(position).toBe(halfway);
+      await swipeTo(3);
+      expect([count(), value.value]).toEqual(["3 of 6", "s3"]);
+    });
+
+    it("carousel/slides-change: keeps the slide people swiped to when one is added before it", async () => {
+      const slides = ref(rooms(5));
+      const { value } = await mountSlides(slides, "s1");
+      await grab();
+      moveTo(list(), 2 * (layout.slide + layout.gap));
+      slides.value = [{ value: "s0", label: "Street" }, ...slides.value];
+      await settle();
+      expect([count(), value.value]).toEqual(["4 of 6", "s3"]);
+      expect(said()).toEqual([]);
+    });
+
+    it("carousel/slides-change: goes to a slide that the app adds and picks during a scroll", async () => {
+      const slides = ref(rooms(5));
+      const { value } = await mountSlides(slides, "s1");
+      await press(next());
+      slides.value = rooms(6);
+      value.value = "s6";
+      await settle();
+      expect([count(), value.value]).toEqual(["6 of 6", "s6"]);
+      expect(said()).toEqual([]);
+    });
+
+    it("carousel/resize-keeps-slide: leaves the list to a swipe when a picture loads", async () => {
+      await mount();
+      await grab();
+      const halfway = 1.6 * (layout.slide + layout.gap);
+      moveTo(list(), halfway);
+      resize();
+      expect(position).toBe(halfway);
+    });
+
+    it("carousel/resize-keeps-slide: watches the slides that are added later too", async () => {
+      const slides = ref(rooms(3));
+      await mountSlides(slides, "s3");
+      slides.value = rooms(4);
+      await settle();
+      layout.slide = 200;
+      resize(screen.getAllByRole("listitem")[3]);
+      await settle();
+      expect(position).toBe(2 * (layout.slide + layout.gap));
+    });
+
     it("carousel/resize-keeps-slide: keeps the first slide in view when its size changes", async () => {
       const { value } = await mountBound("s3");
       Object.assign(layout, { room: 500, slide: 460 });
@@ -1397,6 +1551,16 @@ describe("Carousel", () => {
       await mount({}, { previous: () => h("i", "<"), next: () => h("i", ">") });
       expect(next()).toHaveTextContent(">");
       expect(previous()).toHaveTextContent("<");
+    });
+
+    it("leaves nothing listening on the page once it's gone", async () => {
+      const added = vi.spyOn(document, "addEventListener");
+      const removed = vi.spyOn(document, "removeEventListener");
+      const { unmount } = await mount();
+      const ours = added.mock.calls.filter(([type]) => type === "keydown");
+      unmount();
+      expect(ours).toHaveLength(1);
+      expect(removed.mock.calls).toEqual(expect.arrayContaining(ours));
     });
 
     it("carousel/root-attributes: puts classes, attributes and listeners on the root", async () => {

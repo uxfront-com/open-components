@@ -94,6 +94,8 @@ const indexOf = (value: string | undefined) => slides.findIndex((slide) => slide
 let settled: string | undefined;
 /** Where a scroll that's on its way ends, so a second quick press counts from there. */
 let goal: number | undefined;
+/** The slide that scroll is for. Its place changes when slides come or go before it's there. */
+let toward: string | undefined;
 /** The scroll on its way comes from a button or a key, so its end is announced. */
 let asked = false;
 let ending: ReturnType<typeof setTimeout> | undefined;
@@ -138,10 +140,15 @@ function finish() {
   }
 }
 
-/** Scrolls the list, and says whether that's a new place to go. */
-function scrollTo(place: number, smooth: boolean) {
+/** Scrolls the list to a slide, and says whether that's a new place to go. */
+function scrollTo(index: number, smooth: boolean) {
   const el = list.value;
-  if (!el || isSamePlace(place, goal ?? scrolledBy(el))) {
+  if (!el?.clientWidth) {
+    return false;
+  }
+  toward = slides[Math.max(0, Math.min(index, slides.length - 1))]?.value;
+  const place = placeOf(trackOf(el), index);
+  if (isSamePlace(place, goal ?? scrolledBy(el))) {
     return false;
   }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -154,24 +161,19 @@ function scrollTo(place: number, smooth: boolean) {
 /** Goes to a slide for the app, or for a change of size or of slides, and says nothing. */
 function show(index: number, smooth: boolean) {
   asked = false;
-  const goes = !!list.value?.clientWidth && scrollTo(placeOf(trackOf(list.value), index), smooth);
-  if (!goes && ending === undefined) {
+  if (!scrollTo(index, smooth) && ending === undefined) {
     finish();
   }
 }
 
-/** Goes where people asked, counted from where the last press is still going. */
+/**
+ * Goes where people asked, counted from where the last press is still going. At an end there's nowhere to go,
+ * so nothing happens. The buttons don't look at `aria-disabled` for that: it says where the list is, and a
+ * quick press can come before the last one has moved it.
+ */
 function move(to: (track: ReturnType<typeof trackOf>, at: number) => number) {
   if (list.value) {
-    const track = trackOf(list.value);
-    asked = scrollTo(placeOf(track, to(track, goal ?? scrolledBy(list.value))), true) || asked;
-  }
-}
-
-function onPress(step: 1 | -1) {
-  // At its end, the button is aria-disabled and keeps its focus, so the click still arrives.
-  if (!(step === 1 ? view.value.atEnd : view.value.atStart)) {
-    move(step === 1 ? slideAfter : slideBefore);
+    asked = scrollTo(to(trackOf(list.value), goal ?? scrolledBy(list.value)), true) || asked;
   }
 }
 
@@ -247,14 +249,36 @@ function wanted() {
   return index ?? Math.min(view.value.from, slides.length - 1);
 }
 
+/** Slides came or went during a scroll, so it goes on to the same slide, wherever that is now. */
+function follow(before: Array<string>) {
+  if (goal !== undefined) {
+    const index = indexOf(toward);
+    // The slide people pressed for is gone, so they get the one in its place.
+    scrollTo(index === -1 ? before.indexOf(toward ?? "") : index, true);
+    return;
+  }
+  // A swipe is the browser's to finish, unless its slide has moved from under it.
+  const index = indexOf(before[view.value.from]);
+  if (index !== view.value.from) {
+    show(index === -1 ? view.value.from : index, false);
+  }
+}
+
 // The app's own move, or slides that came or went. The list has its new slides by the time this runs.
-const values = computed(() => slides.map((slide) => slide.value).join("\n"));
+const values = computed<Array<string>>((before) => {
+  const now = slides.map((slide) => slide.value);
+  return before?.length === now.length && before.every((value, index) => value === now[index]) ? before : now;
+});
 watch(
   [model, values],
-  ([value, now], [, before]) => {
+  ([value, now], [was, before]) => {
     if (now !== before) {
       observe();
-      show(wanted(), false);
+      if (ending !== undefined && value === was) {
+        follow(before);
+      } else {
+        show(wanted(), false);
+      }
     } else if (value !== settled && indexOf(value) !== -1) {
       show(indexOf(value), true);
     }
@@ -323,10 +347,10 @@ onBeforeUnmount(() => {
       <div v-if="$slots.heading" data-slot="heading"><slot name="heading" /></div>
       <div v-if="scrolls" data-slot="controls">
         <span data-slot="count">{{ count }}</span>
-        <button type="button" data-slot="previous" :aria-label="words.previous" :aria-disabled="view.atStart || undefined" @click="onPress(-1)">
+        <button type="button" data-slot="previous" :aria-label="words.previous" :aria-disabled="view.atStart || undefined" @click="move(slideBefore)">
           <slot name="previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></slot>
         </button>
-        <button type="button" data-slot="next" :aria-label="words.next" :aria-disabled="view.atEnd || undefined" @click="onPress(1)">
+        <button type="button" data-slot="next" :aria-label="words.next" :aria-disabled="view.atEnd || undefined" @click="move(slideAfter)">
           <slot name="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></slot>
         </button>
       </div>

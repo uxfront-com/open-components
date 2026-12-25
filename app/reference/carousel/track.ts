@@ -47,9 +47,9 @@ export function trackOf(list: HTMLElement): Track {
   };
 }
 
-/** Where the list scrolls to for a slide to come first, or as near as the row allows. */
+/** Where the list scrolls to for a slide to come first, or as near as the row allows. Past an end, that's the end. */
 export const placeOf = (track: Track, index: number) =>
-  Math.max(0, Math.min(track.slides[index]?.start ?? 0, track.max));
+  Math.max(0, Math.min(track.slides[Math.min(index, track.slides.length - 1)]?.start ?? 0, track.max));
 
 export function viewAt(track: Track, at: number): View {
   const inside = track.slides.flatMap(({ start, end }, index) =>
