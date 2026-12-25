@@ -56,6 +56,13 @@ const tags = [
 			<rect class="accent" x="116" y="52" width="1.5" height="16" />
 		</g>
 
+		<!-- Number Input: a number between a minus and a plus. -->
+		<g v-else-if="name === 'number-input'">
+			<rect class="paper" x="40" y="44" width="160" height="32" rx="6" />
+			<path class="stroke-accent" d="M52 60 h10 M178 60 h10 M183 55 v10" />
+			<rect class="text" x="76" y="57" width="36" height="6" rx="3" />
+		</g>
+
 		<!-- Textarea: lines of text and a resize grip. -->
 		<g v-else-if="name === 'textarea'">
 			<rect class="paper" x="50" y="22" width="140" height="76" rx="6" />
