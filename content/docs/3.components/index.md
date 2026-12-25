@@ -443,6 +443,16 @@ The Card groups related content, like a project or a product, in one container.
 - [DX](/docs/components/card/dx)
 - [AX](/docs/components/card/ax)
 :::
+:::components-hub-card{preview="carousel"}
+[Carousel](/docs/components/carousel)
+
+The Carousel lets people browse a few pictures or cards in one row, and never moves by itself.
+
+- [UI](/docs/components/carousel/ui)
+- [UX](/docs/components/carousel/ux)
+- [DX](/docs/components/carousel/dx)
+- [AX](/docs/components/carousel/ax)
+:::
 :::components-hub-card{preview="table"}
 [Table](/docs/components/table)
 

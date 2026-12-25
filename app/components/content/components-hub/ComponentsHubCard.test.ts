@@ -130,7 +130,7 @@ describe("ComponentsHubPreview", () => {
 	});
 
 	it("draws nothing for a component it doesn't know", () => {
-		const { container } = render(ComponentsHubPreview, { props: { name: "carousel" } });
+		const { container } = render(ComponentsHubPreview, { props: { name: "splitter" } });
 		expect(container.querySelector("svg > g")).toBeNull();
 	});
 });
