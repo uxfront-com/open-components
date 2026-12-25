@@ -198,6 +198,16 @@ The Field Group joins separate controls that do one task together, like a curren
 - [DX](/docs/components/field-group/dx)
 - [AX](/docs/components/field-group/ax)
 :::
+:::components-hub-card{preview="file-upload"}
+[File Upload](/docs/components/file-upload)
+
+The File Upload takes files that people choose, drop or paste, and shows how each one is going.
+
+- [UI](/docs/components/file-upload/ui)
+- [UX](/docs/components/file-upload/ux)
+- [DX](/docs/components/file-upload/dx)
+- [AX](/docs/components/file-upload/ax)
+:::
 ::
 
 ## Overlays

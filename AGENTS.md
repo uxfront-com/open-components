@@ -181,6 +181,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Empty State |
 | Field |
 | Field Group |
+| File Upload |
 | Input |
 | Link |
 | Number Input |
