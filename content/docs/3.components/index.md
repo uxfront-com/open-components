@@ -396,6 +396,16 @@ The Pagination moves people through a long list a page at a time, and tells them
 - [DX](/docs/components/pagination/dx)
 - [AX](/docs/components/pagination/ax)
 :::
+:::components-hub-card{preview="stepper"}
+[Stepper](/docs/components/stepper)
+
+The Stepper shows the steps of a longer task, like a checkout, and takes people back to one they've reached.
+
+- [UI](/docs/components/stepper/ui)
+- [UX](/docs/components/stepper/ux)
+- [DX](/docs/components/stepper/dx)
+- [AX](/docs/components/stepper/ax)
+:::
 ::
 
 ## Feedback and display

@@ -491,6 +491,21 @@ const tags = [
 			<path class="stroke" d="M200 54 l6 6 l-6 6" />
 		</g>
 
+		<!-- Stepper: three marks on a line. One is done, one is current and one is still to do. -->
+		<g v-else-if="name === 'stepper'">
+			<path class="stroke" d="M70 50 h32 M138 50 h32" />
+			<circle class="accent" cx="52" cy="50" r="12" />
+			<path class="check" d="M46.5 50.5 l4 4 l7 -8" />
+			<circle class="paper-accent" cx="120" cy="50" r="12" />
+			<circle class="ring" cx="120" cy="50" r="11" />
+			<rect class="text" x="116" y="47" width="8" height="6" rx="3" />
+			<circle class="paper" cx="188" cy="50" r="12" />
+			<rect class="line" x="184" y="47" width="8" height="6" rx="3" />
+			<rect class="line" x="36" y="74" width="32" height="5" rx="2.5" />
+			<rect class="text" x="98" y="73" width="44" height="7" rx="3.5" />
+			<rect class="line" x="172" y="74" width="32" height="5" rx="2.5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
