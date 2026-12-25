@@ -7,8 +7,8 @@ import Sidebar from "./Sidebar.vue";
 import type { SidebarItem, SidebarLink, SidebarProps } from "./Sidebar.vue";
 
 // jsdom has no layout and no stylesheet here, so these tests say what shows: the bar with the
-// "Menu" button on a small screen, and what's in a closed group, a closed Drawer or on the rail
-// never. Contrast, sizes, both directions and the screen's real width are checked in a browser.
+// "Menu" button on a small screen, the fold button on a wide one, and what's in a closed group, a
+// closed Drawer or on the rail never. Contrast, sizes, both directions and the screen's real width are checked in a browser.
 let small = false;
 const resized = new Set<() => void>();
 
@@ -19,6 +19,7 @@ function isShown(element: Element) {
   const group = element.closest("details");
   return !(
     (inBar && !small) ||
+    (small && element.closest('[data-slot="toggle"]')) ||
     (small && inPage && root?.hasAttribute("data-drawer") && element.closest('[data-slot="panel"]')) ||
     (element.closest("dialog") && !element.closest("dialog")?.open) ||
     (group && !group.open && !element.closest("summary")) ||
@@ -160,6 +161,9 @@ describe("Sidebar", () => {
       expect(within(nav).getByRole("list", { name: "Workspace" })).toContainElement(part("reports"));
       expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/home");
       expect(nav.querySelector('[role^="menu"], [role^="tree"]')).toBeNull();
+      // Safari drops the role from a list without markers, unless it's written out.
+      expect(nav.querySelectorAll("ul")).toHaveLength(4);
+      expect(nav.querySelectorAll('ul:not([role="list"])')).toHaveLength(0);
     });
 
     it("sidebar/unique-name: takes its name from the app, and starts every ID with its own", async () => {
@@ -238,6 +242,13 @@ describe("Sidebar", () => {
       expect(marked[0]).toHaveAttribute("href", "/sales");
     });
 
+    it("sidebar/current-page: marks the first of two links in groups that go to one page, and only its group", async () => {
+      const again = { id: "again", label: "Again", children: [{ id: "sales-again", label: "Sales again", href: "/sales" }] };
+      await mount({ items: [...items, again] });
+      expect([...document.querySelectorAll("[aria-current]")].map((element) => element.id)).toEqual(["app-reports", "app-sales"]);
+      expect(group("again").open).toBe(false);
+    });
+
     it("sidebar/current-page: marks nothing when no link goes to the page", async () => {
       await mount({}, { current: "/nowhere" });
       expect(document.querySelector("[aria-current]")).toBeNull();
@@ -305,6 +316,10 @@ describe("Sidebar", () => {
       await settle();
       expect(group("settings").open).toBe(true);
       expect(group("reports").open).toBe(false);
+      // Back on its page, the group opens again, since that's where people are.
+      state.value.current = "/sales";
+      await settle();
+      expect(group("reports").open).toBe(true);
     });
 
     it("sidebar/current-in-view: scrolls the list to the current page as it loads, and never the page", async () => {
@@ -379,6 +394,25 @@ describe("Sidebar", () => {
       expect(tips()).toEqual([]);
       await user.hover(part("inbox"));
       await vi.waitFor(() => expect(tips()).toEqual(["Inbox, 3 unread"]));
+    });
+
+    it("sidebar/rail-tooltips: shows none on a small screen, where a saved fold draws no rail", async () => {
+      small = true;
+      const { user } = await mount({ collapsible: true, drawer: false }, { collapsed: true });
+      part("inbox").focus();
+      await nextTick();
+      expect(tips()).toEqual([]);
+      await user.hover(part("home"));
+      // Longer than the Tooltip waits for the pointer.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 600);
+      });
+      expect(tips()).toEqual([]);
+      // The same page on a wide screen has the rail, and the names with it.
+      await resize("wide");
+      part("home").focus();
+      await nextTick();
+      expect(tips()).toEqual(["Home"]);
     });
 
     it("sidebar/rail-groups: opens the sidebar with the group open, and keeps focus on it", async () => {
@@ -559,6 +593,8 @@ describe("Sidebar", () => {
       const open = await serverPage({ collapsible: true });
       group("settings").open = true;
       group("reports").open = false;
+      // The browser says so before the script is there to hear it.
+      await settle();
       const page = createSSRApp(open.component);
       page.mount("#page");
       await settle();
@@ -568,6 +604,7 @@ describe("Sidebar", () => {
 
       const folded = await serverPage({ collapsible: true }, { collapsed: true });
       group("settings").open = true;
+      await settle();
       const rail = createSSRApp(folded.component);
       rail.mount("#page");
       await settle();

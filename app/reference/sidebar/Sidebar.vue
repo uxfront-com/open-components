@@ -260,9 +260,14 @@ function onClick(event: MouseEvent) {
 
 // The Tooltip shows an item's name, so it only opens on the rail, where the name is hidden. It's
 // around the item at both widths, since an item that moved in and out of one would lose its focus.
-function onRail(trigger: TooltipTrigger): Partial<TooltipTrigger> {
-  const { onPointerenter: _enter, onFocus: _focus, ...rest } = trigger;
-  return folded.value ? trigger : rest;
+// A small screen has no rail, even with the fold saved, and the stylesheet hides the fold button there.
+const isRail = () => folded.value && (toggle.value?.checkVisibility() ?? false);
+function onRail(trigger: TooltipTrigger): TooltipTrigger {
+  return {
+    ...trigger,
+    onPointerenter: (event) => isRail() && trigger.onPointerenter(event),
+    onFocus: (event) => isRail() && trigger.onFocus(event),
+  };
 }
 const tooltip = (item: SidebarLink | SidebarGroup) =>
   isGroup(item) || !item.badge ? item.label : `${item.label}, ${item.badgeLabel ?? item.badge}`;
@@ -734,8 +739,9 @@ function warn() {
       }
     }
   }
-  /* A tooltip that was open on the rail goes as the sidebar opens. */
-  .sidebar:not([data-collapsed]) .tooltip {
+  /* An item's tooltip that was open on the rail goes as the sidebar opens. One of yours, on an
+     action or in the header, isn't an item's, and stays. */
+  .sidebar:not([data-collapsed]) [data-slot="item"] > .tooltip {
     display: none;
   }
 
@@ -748,7 +754,8 @@ function warn() {
       height: auto;
       border-inline-end-width: 0;
     }
-    .sidebar [data-slot="toggle"] {
+    /* There's no rail here, so no names to show. */
+    .sidebar :is([data-slot="toggle"], [data-slot="item"] > .tooltip) {
       display: none;
     }
   }

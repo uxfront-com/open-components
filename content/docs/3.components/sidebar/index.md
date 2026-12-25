@@ -62,7 +62,7 @@ The scope says who meets a rule. **Component** rules are met by the Sidebar, so 
 
 The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and the rules that rest on it name the success criteria behind them. Others come from **WAI-ARIA**, the **APG** and **HTML**. The rest are our own **Open Components** rules, like opening the whole sidebar when people press a group on the rail.
 
-A rule that asks for more than its criterion says **beyond**. There are two: a skip link before the sidebar, and no animation for people who ask for less motion. The second one names a criterion at level **AAA**.
+A rule that asks for more than its criterion says **beyond**, and eight of them do. WCAG doesn't ask you to show names on the rail, for example. It says how a tooltip behaves once you have one, and we ask for the tooltip too. The rule for people who ask for less motion names a criterion at level **AAA**.
 
 You'll find the rules for each layer on its page:
 
@@ -344,9 +344,14 @@ function onClick(event: MouseEvent) {
 
 // The Tooltip shows an item's name, so it only opens on the rail, where the name is hidden. It's
 // around the item at both widths, since an item that moved in and out of one would lose its focus.
-function onRail(trigger: TooltipTrigger): Partial<TooltipTrigger> {
-  const { onPointerenter: _enter, onFocus: _focus, ...rest } = trigger;
-  return folded.value ? trigger : rest;
+// A small screen has no rail, even with the fold saved, and the stylesheet hides the fold button there.
+const isRail = () => folded.value && (toggle.value?.checkVisibility() ?? false);
+function onRail(trigger: TooltipTrigger): TooltipTrigger {
+  return {
+    ...trigger,
+    onPointerenter: (event) => isRail() && trigger.onPointerenter(event),
+    onFocus: (event) => isRail() && trigger.onFocus(event),
+  };
 }
 const tooltip = (item: SidebarLink | SidebarGroup) =>
   isGroup(item) || !item.badge ? item.label : `${item.label}, ${item.badgeLabel ?? item.badge}`;
@@ -818,8 +823,9 @@ function warn() {
       }
     }
   }
-  /* A tooltip that was open on the rail goes as the sidebar opens. */
-  .sidebar:not([data-collapsed]) .tooltip {
+  /* An item's tooltip that was open on the rail goes as the sidebar opens. One of yours, on an
+     action or in the header, isn't an item's, and stays. */
+  .sidebar:not([data-collapsed]) [data-slot="item"] > .tooltip {
     display: none;
   }
 
@@ -832,7 +838,8 @@ function warn() {
       height: auto;
       border-inline-end-width: 0;
     }
-    .sidebar [data-slot="toggle"] {
+    /* There's no rail here, so no names to show. */
+    .sidebar :is([data-slot="toggle"], [data-slot="item"] > .tooltip) {
       display: none;
     }
   }
@@ -891,8 +898,8 @@ import Sidebar from "./Sidebar.vue";
 import type { SidebarItem, SidebarLink, SidebarProps } from "./Sidebar.vue";
 
 // jsdom has no layout and no stylesheet here, so these tests say what shows: the bar with the
-// "Menu" button on a small screen, and what's in a closed group, a closed Drawer or on the rail
-// never. Contrast, sizes, both directions and the screen's real width are checked in a browser.
+// "Menu" button on a small screen, the fold button on a wide one, and what's in a closed group, a
+// closed Drawer or on the rail never. Contrast, sizes, both directions and the screen's real width are checked in a browser.
 let small = false;
 const resized = new Set<() => void>();
 
@@ -903,6 +910,7 @@ function isShown(element: Element) {
   const group = element.closest("details");
   return !(
     (inBar && !small) ||
+    (small && element.closest('[data-slot="toggle"]')) ||
     (small && inPage && root?.hasAttribute("data-drawer") && element.closest('[data-slot="panel"]')) ||
     (element.closest("dialog") && !element.closest("dialog")?.open) ||
     (group && !group.open && !element.closest("summary")) ||
@@ -1044,6 +1052,9 @@ describe("Sidebar", () => {
       expect(within(nav).getByRole("list", { name: "Workspace" })).toContainElement(part("reports"));
       expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute("href", "/home");
       expect(nav.querySelector('[role^="menu"], [role^="tree"]')).toBeNull();
+      // Safari drops the role from a list without markers, unless it's written out.
+      expect(nav.querySelectorAll("ul")).toHaveLength(4);
+      expect(nav.querySelectorAll('ul:not([role="list"])')).toHaveLength(0);
     });
 
     it("sidebar/unique-name: takes its name from the app, and starts every ID with its own", async () => {
@@ -1122,6 +1133,13 @@ describe("Sidebar", () => {
       expect(marked[0]).toHaveAttribute("href", "/sales");
     });
 
+    it("sidebar/current-page: marks the first of two links in groups that go to one page, and only its group", async () => {
+      const again = { id: "again", label: "Again", children: [{ id: "sales-again", label: "Sales again", href: "/sales" }] };
+      await mount({ items: [...items, again] });
+      expect([...document.querySelectorAll("[aria-current]")].map((element) => element.id)).toEqual(["app-reports", "app-sales"]);
+      expect(group("again").open).toBe(false);
+    });
+
     it("sidebar/current-page: marks nothing when no link goes to the page", async () => {
       await mount({}, { current: "/nowhere" });
       expect(document.querySelector("[aria-current]")).toBeNull();
@@ -1189,6 +1207,10 @@ describe("Sidebar", () => {
       await settle();
       expect(group("settings").open).toBe(true);
       expect(group("reports").open).toBe(false);
+      // Back on its page, the group opens again, since that's where people are.
+      state.value.current = "/sales";
+      await settle();
+      expect(group("reports").open).toBe(true);
     });
 
     it("sidebar/current-in-view: scrolls the list to the current page as it loads, and never the page", async () => {
@@ -1263,6 +1285,25 @@ describe("Sidebar", () => {
       expect(tips()).toEqual([]);
       await user.hover(part("inbox"));
       await vi.waitFor(() => expect(tips()).toEqual(["Inbox, 3 unread"]));
+    });
+
+    it("sidebar/rail-tooltips: shows none on a small screen, where a saved fold draws no rail", async () => {
+      small = true;
+      const { user } = await mount({ collapsible: true, drawer: false }, { collapsed: true });
+      part("inbox").focus();
+      await nextTick();
+      expect(tips()).toEqual([]);
+      await user.hover(part("home"));
+      // Longer than the Tooltip waits for the pointer.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 600);
+      });
+      expect(tips()).toEqual([]);
+      // The same page on a wide screen has the rail, and the names with it.
+      await resize("wide");
+      part("home").focus();
+      await nextTick();
+      expect(tips()).toEqual(["Home"]);
     });
 
     it("sidebar/rail-groups: opens the sidebar with the group open, and keeps focus on it", async () => {
@@ -1443,6 +1484,8 @@ describe("Sidebar", () => {
       const open = await serverPage({ collapsible: true });
       group("settings").open = true;
       group("reports").open = false;
+      // The browser says so before the script is there to hear it.
+      await settle();
       const page = createSSRApp(open.component);
       page.mount("#page");
       await settle();
@@ -1452,6 +1495,7 @@ describe("Sidebar", () => {
 
       const folded = await serverPage({ collapsible: true }, { collapsed: true });
       group("settings").open = true;
+      await settle();
       const rail = createSSRApp(folded.component);
       rail.mount("#page");
       await settle();
