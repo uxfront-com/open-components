@@ -217,7 +217,7 @@ function onKeydown(event: KeyboardEvent) {
 // On a wide screen an open section hangs over what's below it, which is the next row of
 // buttons when the row wraps, so it closes as soon as focus is anywhere else. Sections in the
 // folded list cover nothing, and close with it. It listens on the page, since focus can also
-// come from nowhere, like after a press on plain text.
+// come from nowhere, like when the link that had it is gone.
 function onFocusin({ target }: FocusEvent) {
   if (!root.value?.contains(target as Node)) {
     closeAll();
@@ -233,6 +233,24 @@ function onFocusin({ target }: FocusEvent) {
 // What's placed against which button. CSS places a panel until the script does, and steps
 // aside once it has `data-side`.
 const placed = new Map<HTMLElement, HTMLElement>();
+// The browser says nothing when a popover leaves the page, so a section that's taken out of
+// `items` while it's open is forgotten here.
+watch(
+  () => items,
+  () => {
+    for (const key of expanded) {
+      if (!panelOf(key)) {
+        expanded.delete(key);
+      }
+    }
+    for (const el of placed.keys()) {
+      if (!el.isConnected) {
+        placed.delete(el);
+      }
+    }
+  },
+  { flush: "post", deep: true },
+);
 /** The space it keeps from the edges of the screen, in pixels. */
 const EDGE = 16;
 
@@ -370,8 +388,11 @@ onBeforeUnmount(() => {
       </slot>
     </div>
     <!-- One list for every screen. On a wide one, nobody opens this popover, and CSS shows it in
-         the page. Safari drops the list role along with the markers, and `role` brings it back. -->
-    <ul :id="listId" ref="list" data-slot="list" role="list" popover="auto" @toggle="onListToggle">
+         the page. Safari drops the list role along with the markers, and `role` brings it back.
+         With `tabindex`, a press on plain text keeps focus in what's open, so Escape still knows
+         what to close. Tab skips it. The list only has it while it's open, or a Dialog around a
+         closed one would start on it. -->
+    <ul :id="listId" ref="list" data-slot="list" role="list" popover="auto" :tabindex="open ? -1 : undefined" @toggle="onListToggle">
       <li v-for="entry in entries" :key="entry.key" data-slot="item">
         <slot v-if="entry.link" name="item" :item="entry.link.link" :current="entry.link.current">
           <a :href="entry.link.link.href" :aria-current="entry.link.current ? 'page' : undefined">{{ entry.label }}</a>
@@ -391,7 +412,7 @@ onBeforeUnmount(() => {
             </svg>
           </button>
           <!-- Right after its button, so Tab goes from one into the other. -->
-          <div :id="panelId(entry.key)" data-slot="panel" popover="auto" @toggle="onPanelToggle(entry.key, $event)">
+          <div :id="panelId(entry.key)" data-slot="panel" popover="auto" tabindex="-1" @toggle="onPanelToggle(entry.key, $event)">
             <div v-for="(group, index) in entry.groups" :key="index" data-slot="group">
               <!-- Not a heading, or the site's menu would be in every page's outline. It names its list. -->
               <p v-if="group.label !== undefined" :id="`${panelId(entry.key)}-${index}`" data-slot="group-label">{{ group.label }}</p>
@@ -645,6 +666,10 @@ onBeforeUnmount(() => {
   .navigation-menu :deep(li a:focus-visible) {
     outline: 2px solid var(--color--focus);
     outline-offset: 2px;
+  }
+  /* They only have focus after a press on their text, which needs no ring. */
+  .navigation-menu [popover]:focus-visible {
+    outline: none;
   }
   .navigation-menu [data-slot="trigger"][aria-expanded="true"] > svg {
     rotate: 180deg;

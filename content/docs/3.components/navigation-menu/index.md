@@ -60,7 +60,13 @@ The scope says who meets a rule. **Component** rules are met by the Navigation M
 
 The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and the rules that rest on it name the success criteria behind them. Others come from **WAI-ARIA** and the **APG**. The rest are our own **Open Components** rules, like opening one section at a time.
 
-A rule that asks for more than its criterion says **beyond**. There are three: a skip link even where landmarks would do, nothing that opens on hover or focus, and names that are never cut off.
+A rule that asks for more than its criterion says **beyond**. There are five:
+
+- `navigation-menu/current-mark` asks for a mark that isn't weight alone.
+- `navigation-menu/wraps` never cuts a name off.
+- `navigation-menu/skip-link` asks for a skip link even where landmarks would do.
+- `navigation-menu/no-hover` opens nothing on hover or focus.
+- `navigation-menu/leaving-closes` closes a section before it covers any part of what has focus.
 
 You'll find the rules for each layer on its page:
 
@@ -297,7 +303,7 @@ function onKeydown(event: KeyboardEvent) {
 // On a wide screen an open section hangs over what's below it, which is the next row of
 // buttons when the row wraps, so it closes as soon as focus is anywhere else. Sections in the
 // folded list cover nothing, and close with it. It listens on the page, since focus can also
-// come from nowhere, like after a press on plain text.
+// come from nowhere, like when the link that had it is gone.
 function onFocusin({ target }: FocusEvent) {
   if (!root.value?.contains(target as Node)) {
     closeAll();
@@ -313,6 +319,24 @@ function onFocusin({ target }: FocusEvent) {
 // What's placed against which button. CSS places a panel until the script does, and steps
 // aside once it has `data-side`.
 const placed = new Map<HTMLElement, HTMLElement>();
+// The browser says nothing when a popover leaves the page, so a section that's taken out of
+// `items` while it's open is forgotten here.
+watch(
+  () => items,
+  () => {
+    for (const key of expanded) {
+      if (!panelOf(key)) {
+        expanded.delete(key);
+      }
+    }
+    for (const el of placed.keys()) {
+      if (!el.isConnected) {
+        placed.delete(el);
+      }
+    }
+  },
+  { flush: "post", deep: true },
+);
 /** The space it keeps from the edges of the screen, in pixels. */
 const EDGE = 16;
 
@@ -450,8 +474,11 @@ onBeforeUnmount(() => {
       </slot>
     </div>
     <!-- One list for every screen. On a wide one, nobody opens this popover, and CSS shows it in
-         the page. Safari drops the list role along with the markers, and `role` brings it back. -->
-    <ul :id="listId" ref="list" data-slot="list" role="list" popover="auto" @toggle="onListToggle">
+         the page. Safari drops the list role along with the markers, and `role` brings it back.
+         With `tabindex`, a press on plain text keeps focus in what's open, so Escape still knows
+         what to close. Tab skips it. The list only has it while it's open, or a Dialog around a
+         closed one would start on it. -->
+    <ul :id="listId" ref="list" data-slot="list" role="list" popover="auto" :tabindex="open ? -1 : undefined" @toggle="onListToggle">
       <li v-for="entry in entries" :key="entry.key" data-slot="item">
         <slot v-if="entry.link" name="item" :item="entry.link.link" :current="entry.link.current">
           <a :href="entry.link.link.href" :aria-current="entry.link.current ? 'page' : undefined">{{ entry.label }}</a>
@@ -471,7 +498,7 @@ onBeforeUnmount(() => {
             </svg>
           </button>
           <!-- Right after its button, so Tab goes from one into the other. -->
-          <div :id="panelId(entry.key)" data-slot="panel" popover="auto" @toggle="onPanelToggle(entry.key, $event)">
+          <div :id="panelId(entry.key)" data-slot="panel" popover="auto" tabindex="-1" @toggle="onPanelToggle(entry.key, $event)">
             <div v-for="(group, index) in entry.groups" :key="index" data-slot="group">
               <!-- Not a heading, or the site's menu would be in every page's outline. It names its list. -->
               <p v-if="group.label !== undefined" :id="`${panelId(entry.key)}-${index}`" data-slot="group-label">{{ group.label }}</p>
@@ -725,6 +752,10 @@ onBeforeUnmount(() => {
   .navigation-menu :deep(li a:focus-visible) {
     outline: 2px solid var(--color--focus);
     outline-offset: 2px;
+  }
+  /* They only have focus after a press on their text, which needs no ring. */
+  .navigation-menu [popover]:focus-visible {
+    outline: none;
   }
   .navigation-menu [data-slot="trigger"][aria-expanded="true"] > svg {
     rotate: 180deg;
@@ -1176,6 +1207,83 @@ describe("NavigationMenu", () => {
     expect(onKeydown).toHaveBeenCalledOnce();
   });
 
+  it("navigation-menu/escape: still knows the section after a press on its text", async () => {
+    page();
+    await userEvent.click(section("Products"));
+    await userEvent.click(screen.getByText("Over and in ear"));
+    expect(section("Products")).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(section("Products")).toHaveAttribute("aria-expanded", "false");
+    expect(section("Products")).toHaveFocus();
+  });
+
+  it("navigation-menu/escape: closes one level at a time after a press on text in the folded list", async () => {
+    small();
+    page();
+    await userEvent.click(menu());
+    await userEvent.click(section("Products"));
+    await userEvent.click(screen.getByText("Over and in ear"));
+
+    await userEvent.keyboard("{Escape}");
+    expect(section("Products")).toHaveFocus();
+    expect(section("Products")).toHaveAttribute("aria-expanded", "false");
+    expect(menu()).toHaveAttribute("aria-expanded", "true");
+
+    // The list's own edge, beside its links.
+    await userEvent.click(screen.getAllByRole("list")[0]!);
+    await userEvent.keyboard("{Escape}");
+    expect(menu()).toHaveFocus();
+    expect(menu()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("navigation-menu/leaving-closes: stays open on a press on its text, inside something that takes focus", async () => {
+    render({ render: () => h("div", { tabindex: -1 }, h(NavigationMenu, { items })) });
+    await userEvent.click(section("Products"));
+
+    await userEvent.click(screen.getByText("Over and in ear"));
+
+    expect(section("Products")).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("navigation-menu/leaving-closes: stops listening to the page once it's gone", () => {
+    const added = vi.spyOn(document, "addEventListener");
+    const removed = vi.spyOn(document, "removeEventListener");
+    const { unmount } = page();
+    const listeners = added.mock.calls.filter(([type]) => type === "focusin");
+    expect(listeners).toHaveLength(1);
+
+    unmount();
+
+    expect(removed.mock.calls.filter(([type]) => type === "focusin").map(([, listener]) => listener)).toEqual([
+      listeners[0]![1],
+    ]);
+  });
+
+  it("navigation-menu/small-screen: closes what's open when collapse changes where the list folds", async () => {
+    const { rerender } = render(NavigationMenu, { props: { items } });
+    const products = section("Products");
+    await userEvent.click(products);
+
+    small();
+    await rerender({ collapse: "lg" });
+
+    expect(products).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("navigation-menu/section-button: starts closed when a section that was open comes back", async () => {
+    const { rerender } = render(NavigationMenu, { props: { items } });
+    await userEvent.click(section("Support"));
+
+    await rerender({ items: items.slice(0, 1) });
+    // The browser hides a popover that leaves the page, and tells nobody.
+    shown.clear();
+    await rerender({ items });
+
+    expect(section("Support")).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("navigation-menu/leaving-closes: closes a section when focus goes to the next section's button", async () => {
     page();
     section("Products").focus();
@@ -1192,7 +1300,7 @@ describe("NavigationMenu", () => {
     expect(section("Support")).toHaveFocus();
   });
 
-  it("navigation-menu/leaving-closes: closes a section when focus was nowhere, like after a press on its text", async () => {
+  it("navigation-menu/leaving-closes: closes a section when focus was nowhere, like when the link that had it is gone", async () => {
     page();
     await userEvent.click(section("Products"));
     (document.activeElement as HTMLElement).blur();

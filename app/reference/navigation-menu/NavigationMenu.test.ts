@@ -355,6 +355,83 @@ describe("NavigationMenu", () => {
     expect(onKeydown).toHaveBeenCalledOnce();
   });
 
+  it("navigation-menu/escape: still knows the section after a press on its text", async () => {
+    page();
+    await userEvent.click(section("Products"));
+    await userEvent.click(screen.getByText("Over and in ear"));
+    expect(section("Products")).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(section("Products")).toHaveAttribute("aria-expanded", "false");
+    expect(section("Products")).toHaveFocus();
+  });
+
+  it("navigation-menu/escape: closes one level at a time after a press on text in the folded list", async () => {
+    small();
+    page();
+    await userEvent.click(menu());
+    await userEvent.click(section("Products"));
+    await userEvent.click(screen.getByText("Over and in ear"));
+
+    await userEvent.keyboard("{Escape}");
+    expect(section("Products")).toHaveFocus();
+    expect(section("Products")).toHaveAttribute("aria-expanded", "false");
+    expect(menu()).toHaveAttribute("aria-expanded", "true");
+
+    // The list's own edge, beside its links.
+    await userEvent.click(screen.getAllByRole("list")[0]!);
+    await userEvent.keyboard("{Escape}");
+    expect(menu()).toHaveFocus();
+    expect(menu()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("navigation-menu/leaving-closes: stays open on a press on its text, inside something that takes focus", async () => {
+    render({ render: () => h("div", { tabindex: -1 }, h(NavigationMenu, { items })) });
+    await userEvent.click(section("Products"));
+
+    await userEvent.click(screen.getByText("Over and in ear"));
+
+    expect(section("Products")).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("navigation-menu/leaving-closes: stops listening to the page once it's gone", () => {
+    const added = vi.spyOn(document, "addEventListener");
+    const removed = vi.spyOn(document, "removeEventListener");
+    const { unmount } = page();
+    const listeners = added.mock.calls.filter(([type]) => type === "focusin");
+    expect(listeners).toHaveLength(1);
+
+    unmount();
+
+    expect(removed.mock.calls.filter(([type]) => type === "focusin").map(([, listener]) => listener)).toEqual([
+      listeners[0]![1],
+    ]);
+  });
+
+  it("navigation-menu/small-screen: closes what's open when collapse changes where the list folds", async () => {
+    const { rerender } = render(NavigationMenu, { props: { items } });
+    const products = section("Products");
+    await userEvent.click(products);
+
+    small();
+    await rerender({ collapse: "lg" });
+
+    expect(products).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("navigation-menu/section-button: starts closed when a section that was open comes back", async () => {
+    const { rerender } = render(NavigationMenu, { props: { items } });
+    await userEvent.click(section("Support"));
+
+    await rerender({ items: items.slice(0, 1) });
+    // The browser hides a popover that leaves the page, and tells nobody.
+    shown.clear();
+    await rerender({ items });
+
+    expect(section("Support")).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("navigation-menu/leaving-closes: closes a section when focus goes to the next section's button", async () => {
     page();
     section("Products").focus();
@@ -371,7 +448,7 @@ describe("NavigationMenu", () => {
     expect(section("Support")).toHaveFocus();
   });
 
-  it("navigation-menu/leaving-closes: closes a section when focus was nowhere, like after a press on its text", async () => {
+  it("navigation-menu/leaving-closes: closes a section when focus was nowhere, like when the link that had it is gone", async () => {
     page();
     await userEvent.click(section("Products"));
     (document.activeElement as HTMLElement).blur();
