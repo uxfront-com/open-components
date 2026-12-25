@@ -168,6 +168,16 @@ The Time Picker takes a time that people type their own way, or pick from a list
 - [DX](/docs/components/time-picker/dx)
 - [AX](/docs/components/time-picker/ax)
 :::
+:::components-hub-card{preview="color-picker"}
+[Color Picker](/docs/components/color-picker)
+
+The Color Picker takes a color that people type or paste in any common format, or pick from a panel that opens.
+
+- [UI](/docs/components/color-picker/ui)
+- [UX](/docs/components/color-picker/ux)
+- [DX](/docs/components/color-picker/dx)
+- [AX](/docs/components/color-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
@@ -396,6 +406,16 @@ The Navigation Menu takes people to a site's main sections from its header, and 
 - [DX](/docs/components/navigation-menu/dx)
 - [AX](/docs/components/navigation-menu/ax)
 :::
+:::components-hub-card{preview="stepper"}
+[Stepper](/docs/components/stepper)
+
+The Stepper shows the steps of a longer task, like a checkout, and takes people back to one they've reached.
+
+- [UI](/docs/components/stepper/ui)
+- [UX](/docs/components/stepper/ux)
+- [DX](/docs/components/stepper/dx)
+- [AX](/docs/components/stepper/ax)
+:::
 ::
 
 ## Feedback and display
@@ -502,6 +522,16 @@ The Card groups related content, like a project or a product, in one container.
 - [UX](/docs/components/card/ux)
 - [DX](/docs/components/card/dx)
 - [AX](/docs/components/card/ax)
+:::
+:::components-hub-card{preview="carousel"}
+[Carousel](/docs/components/carousel)
+
+The Carousel lets people browse a few pictures or cards in one row, and never moves by itself.
+
+- [UI](/docs/components/carousel/ui)
+- [UX](/docs/components/carousel/ux)
+- [DX](/docs/components/carousel/dx)
+- [AX](/docs/components/carousel/ax)
 :::
 :::components-hub-card{preview="table"}
 [Table](/docs/components/table)

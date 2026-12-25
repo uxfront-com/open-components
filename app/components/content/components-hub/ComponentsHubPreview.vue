@@ -208,6 +208,19 @@ const tags = [
 			<rect class="line" x="62" y="97" width="40" height="6" rx="3" />
 		</g>
 
+		<!-- Color Picker: a hex field over its panel, with the square and the hue track. -->
+		<g v-else-if="name === 'color-picker'">
+			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
+			<rect class="accent" x="59" y="14" width="14" height="14" rx="3" />
+			<rect class="text" x="82" y="18" width="46" height="6" rx="3" />
+			<rect class="line" x="52" y="40" width="64" height="4" rx="2" />
+			<rect class="paper" x="52" y="50" width="104" height="62" rx="6" />
+			<rect class="tint-accent" x="60" y="58" width="68" height="46" rx="3" />
+			<circle class="stroke-accent" cx="108" cy="72" r="5" />
+			<rect class="line" x="136" y="58" width="12" height="46" rx="3" />
+			<rect class="accent" x="134" y="76" width="16" height="5" rx="2.5" />
+		</g>
+
 		<!-- File Upload: the area to drop files on, over a file on its way. -->
 		<g v-else-if="name === 'file-upload'">
 			<rect
@@ -491,6 +504,21 @@ const tags = [
 			<path class="stroke" d="M200 54 l6 6 l-6 6" />
 		</g>
 
+		<!-- Stepper: three marks on a line. One is done, one is current and one is still to do. -->
+		<g v-else-if="name === 'stepper'">
+			<path class="stroke" d="M70 50 h32 M138 50 h32" />
+			<circle class="accent" cx="52" cy="50" r="12" />
+			<path class="check" d="M46.5 50.5 l4 4 l7 -8" />
+			<circle class="paper-accent" cx="120" cy="50" r="12" />
+			<circle class="ring" cx="120" cy="50" r="11" />
+			<rect class="text" x="116" y="47" width="8" height="6" rx="3" />
+			<circle class="paper" cx="188" cy="50" r="12" />
+			<rect class="line" x="184" y="47" width="8" height="6" rx="3" />
+			<rect class="line" x="36" y="74" width="32" height="5" rx="2.5" />
+			<rect class="text" x="98" y="73" width="44" height="7" rx="3.5" />
+			<rect class="line" x="172" y="74" width="32" height="5" rx="2.5" />
+		</g>
+
 		<!-- Spinner: a track, and the arc that turns around it. -->
 		<g v-else-if="name === 'spinner'">
 			<circle class="track" cx="120" cy="60" r="22" />
@@ -612,6 +640,17 @@ const tags = [
 			<rect class="text" x="80" y="68" width="56" height="6" rx="3" />
 			<rect class="line" x="80" y="81" width="80" height="5" rx="2.5" />
 			<rect class="line" x="80" y="92" width="64" height="5" rx="2.5" />
+		</g>
+
+		<!-- Carousel: a heading and two buttons, over a slide and the edge of the next one. -->
+		<g v-else-if="name === 'carousel'">
+			<rect class="text" x="44" y="22" width="56" height="6" rx="3" />
+			<rect class="paper" x="152" y="14" width="22" height="22" rx="6" />
+			<path class="stroke" d="M165 20.5 160.5 25 165 29.5" />
+			<rect class="paper" x="180" y="14" width="22" height="22" rx="6" />
+			<path class="stroke" d="M189 20.5 193.5 25 189 29.5" />
+			<rect class="tint-accent" x="44" y="46" width="124" height="60" rx="6" />
+			<path class="tint" d="M182 46 H202 V106 H182 A6 6 0 0 1 176 100 V52 A6 6 0 0 1 182 46 Z" />
 		</g>
 
 		<!-- Table: headers with a sort arrow, and three rows, one of them selected. -->
