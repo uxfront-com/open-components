@@ -43,7 +43,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 
 The playground shows React when you pick Astro. In the other examples, the drawn thumb and the text beside it don't follow the value with Astro picked, since Inkline's Astro preview runs no client code. [Developer Experience](/docs/components/slider/dx) shows how to load a Slider that does.
 
-A slider is for a value that can be rough. When people need an exact one, use an [Input](/docs/components/input), or [both together](/docs/components/slider/ux#pair-it-with-an-input). For a color, use a [Color Picker](/docs/components/color-picker), since its panel puts a Slider for the hue beside a square of shades, and people can type or paste the color as well.
+A slider is for a value that can be rough. When people need an exact one, use a [Number Input](/docs/components/number-input), or [both together](/docs/components/slider/ux#pair-it-with-an-input). For a color, use a [Color Picker](/docs/components/color-picker), since its panel puts a Slider for the hue beside a square of shades, and people can type or paste the color as well.
 
 ::inkline-example{example="slider/SliderPlayground" title="Slider playground" controls :height="420"}
 ::
