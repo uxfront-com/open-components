@@ -33,11 +33,17 @@ How agents read, build and check an avatar group, from its accessibility tree to
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Avatar Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/avatar-group/ax#deterministic).
+The examples on these pages run on the Avatar Group from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the counts and read the hidden names as you go.
+
+Inkline's Avatar Group has the standard's names for its props and its slot, and the same defaults. It spells `aria-labelledby` as `ariaLabelledby`. With Astro picked, the playground shows React. In the other examples, a count that opens a panel still does, and focus stays on the count, since Inkline's Astro preview runs no client code.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Avatar Group with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/avatar-group/ax#deterministic).
 
 An avatar group is a named list of [Avatars](/docs/components/avatar), with a [Popover](/docs/components/popover) for the people who don't fit. Each of the two is the shipped component, unchanged. The group owns what's between them: who shows, how the faces overlap, what the count says and where focus goes when someone leaves.
 
-::avatar-group-playground
+Set `max` to 3 in the playground, and the count goes from "+3" to "+5". Its people have initials and no photos, so you can see the colors too.
+
+::inkline-example{example="avatar-group/AvatarGroupPlayground" title="Avatar Group playground" controls :height="420"}
 ::
 
 | Aspect   | Avatar Group                                                                                          |
