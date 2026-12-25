@@ -64,7 +64,7 @@ The scope says who meets a rule. **Component** rules are met by the Time Picker,
 
 **Both** rules need the two to work together, like an error for a taken time: you write the reason, and the Time Picker shows it.
 
-The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about two in five of the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** and the **APG**, the ARIA Authoring Practices Guide.
+The basis says where a rule comes from. We follow **WCAG** 2.2 at level AA, and about a third of the rules rest on it and name the success criteria behind them. A few come from **HTML**, **WAI-ARIA** and the **APG**, the ARIA Authoring Practices Guide.
 
 The rest are our own **Open Components** rules, like saying a time back with its part of the day. Where a rule goes further than its criterion, its basis says **beyond**.
 
@@ -404,6 +404,10 @@ function closeList() {
     panel.value?.hidePopover?.();
   }
 }
+
+// An app may lock the field with its list open, as it saves. The list closes before the render that
+// takes it away, since a popover that leaves the page says nothing.
+watch(isLocked, closeList);
 
 function onBeforetoggle(event: Event) {
   open.value = (event as ToggleEvent).newState === "open";
@@ -1267,6 +1271,7 @@ beforeEach(() => {
 afterEach(() => {
   document.body.innerHTML = "";
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -1581,6 +1586,35 @@ describe("TimePicker", () => {
       expect(isOpen()).toBe(false);
     });
 
+    it("time-picker/opens-on-request: stays closed when people leave as it's about to open", async () => {
+      await setup();
+      input().focus();
+      const isDone = fireEvent.update(input(), "9");
+      input().blur();
+      await isDone;
+      await nextTick();
+      expect(isOpen()).toBe(false);
+    });
+
+    it.each(["readonly", "disabled"])("time-picker/opens-on-request: %s closes it, and it opens again once that's over", async (lock) => {
+      const { user, props } = await setup({ readonly: false, disabled: false });
+      await user.click(input());
+      const field = document.querySelector('[data-slot="field"]');
+      for (const open of [() => user.keyboard("{ArrowDown}"), () => user.click(button()), () => user.keyboard("9")]) {
+        await open();
+        expect(isOpen()).toBe(true);
+        props[lock] = true;
+        await nextTick();
+        expect(field).toHaveAttribute("data-state", "closed");
+        expect(input()).not.toHaveAttribute("aria-activedescendant");
+        props[lock] = false;
+        await nextTick();
+        expect(isOpen()).toBe(false);
+        expect(list()).not.toHaveStyle({ display: "block" });
+        input().focus();
+      }
+    });
+
     it.each([
       [{}, "", "09:00"],
       [{ openAt: "13:10" }, "", "13:30"],
@@ -1594,6 +1628,21 @@ describe("TimePicker", () => {
       await user.click(input());
       await user.keyboard("{ArrowDown}");
       expect(highlighted()).toBe(time);
+    });
+
+    it.each([
+      ["the button", (user: ReturnType<typeof userEvent.setup>) => user.click(button())],
+      ["Alt with Down", (user: ReturnType<typeof userEvent.setup>) => user.keyboard("{Alt>}{ArrowDown}{/Alt}")],
+    ])("time-picker/opens-near: %s scrolls the list to the field's time, with nothing highlighted", async (_, open) => {
+      // jsdom has no layout, so each time is 30px below the one before.
+      vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (this: HTMLElement) {
+        return 30 * options().indexOf(this);
+      });
+      const { user } = await setup({}, "10:30");
+      await user.click(input());
+      await open(user);
+      expect(highlighted()).toBeUndefined();
+      expect(list().scrollTop).toBe(30 * listed().indexOf("10:30"));
     });
 
     it("time-picker/opens-near: a refused time opens the list beside the ones that are free", async () => {
@@ -1631,6 +1680,19 @@ describe("TimePicker", () => {
       expect(listed()).toHaveLength(48);
       await user.keyboard("{Backspace}{Backspace}");
       expect(listed()).toEqual(["09:00", "09:30", "21:00", "21:30"]);
+    });
+
+    it("time-picker/fits-screen: the list fits in what an on-screen keyboard leaves", async () => {
+      vi.stubGlobal("CSS", { supports: () => true });
+      const visual = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, width: 390 });
+      vi.stubGlobal("visualViewport", visual);
+      const { user } = await setup();
+      await user.click(input());
+      await user.keyboard("{ArrowDown}");
+      expect(list()).not.toHaveAttribute("data-fit");
+      visual.height = window.innerHeight / 2;
+      visual.dispatchEvent(new Event("resize"));
+      expect(list()).toHaveAttribute("data-fit", "visual");
     });
 
     it.each([
@@ -1778,6 +1840,20 @@ describe("TimePicker", () => {
       await vi.advanceTimersByTimeAsync(COUNT_PAUSE);
       expect(status()).toBe("");
     });
+
+    it("time-picker/count-announced: says nothing once the list has closed", async () => {
+      vi.useFakeTimers();
+      await setup();
+      input().focus();
+      await vi.advanceTimersByTimeAsync(200);
+      await fireEvent.update(input(), "9");
+      await nextTick();
+      expect(isOpen()).toBe(true);
+      await fireEvent.keyDown(input(), { key: "Escape" });
+      expect(isOpen()).toBe(false);
+      await vi.advanceTimersByTimeAsync(COUNT_PAUSE);
+      expect(document.querySelector('[role="status"]')).toHaveTextContent(/^$/);
+    });
   });
 
   describe("language", () => {
@@ -1786,6 +1862,7 @@ describe("TimePicker", () => {
       ["de-DE", "21.30 Uhr", "21:30"],
       ["fa-IR", "۲۱:۳۰", "۲۱:۳۰"],
       ["en-US-u-hc-h23", "9:30pm", "21:30"],
+      ["en-US-u-hc-h11", "9:30pm", "9:30 PM"],
     ])("time-picker/locale-clock: in %s, reads %s and shows %s", async (locale, text, shows) => {
       const { user, value } = await setup({ locale });
       await enter(user, text);
@@ -1917,6 +1994,32 @@ describe("TimePicker", () => {
       expect(field).toHaveAttribute("type", "text");
       expect(field).toHaveValue("9:30 PM");
       expect(sent()).toEqual(["21:30"]);
+      client.unmount();
+    });
+
+    it("time-picker/keeps-early-time: takes one the browser gives with its seconds", async () => {
+      const changes = vi.fn();
+      const app = () => form({ "onUpdate:modelValue": changes });
+      const root = await served(app);
+      await fireEvent.update(input(), "21:30:00");
+      expect(input()).toHaveValue("21:30:00");
+      const client = await hydrate(root, app);
+      expect(changes).toHaveBeenCalledExactlyOnceWith("21:30");
+      expect(input()).toHaveValue("9:30 PM");
+      client.unmount();
+    });
+
+    it("time-picker/keeps-early-time: each field on a page keeps its own", async () => {
+      const app = () =>
+        h("form", ["start", "end"].map((id) => h("label", [id, h(TimePicker, { id, name: id })])));
+      const root = await served(app);
+      const [start, end] = screen.getAllByLabelText<HTMLInputElement>(/start|end/);
+      await fireEvent.update(start!, "09:30");
+      await fireEvent.update(end!, "17:00");
+      const client = await hydrate(root, app);
+      expect(start).toHaveValue("9:30 AM");
+      expect(end).toHaveValue("5:00 PM");
+      expect(Object.fromEntries(new FormData(formOf()))).toEqual({ start: "09:30", end: "17:00" });
       client.unmount();
     });
 
@@ -2203,6 +2306,15 @@ describe("TimePicker", () => {
       expect(having("aria-selected")).toEqual(["09:30"]);
       expect(having("aria-disabled")).toEqual(["10:00", "10:30", "14:00"]);
       expect(option("10:00")).toHaveAttribute("aria-selected", "false");
+    });
+
+    it("time-picker/option-state: the selected time is the one the text says, as people type", async () => {
+      const { user, value } = await setup({}, "09:30");
+      await user.click(input());
+      await user.clear(input());
+      await user.keyboard("10");
+      expect(value.value).toBe("09:30");
+      expect(options().filter((each) => each.getAttribute("aria-selected") === "true")).toEqual([option("10:00")]);
     });
 
     it("time-picker/readonly-plain: read-only has no list, no button and no combobox role, and sends its time", async () => {

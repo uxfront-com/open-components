@@ -315,6 +315,10 @@ function closeList() {
   }
 }
 
+// An app may lock the field with its list open, as it saves. The list closes before the render that
+// takes it away, since a popover that leaves the page says nothing.
+watch(isLocked, closeList);
+
 function onBeforetoggle(event: Event) {
   open.value = (event as ToggleEvent).newState === "open";
   listen(open.value);
