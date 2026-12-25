@@ -208,6 +208,19 @@ const tags = [
 			<rect class="line" x="62" y="97" width="40" height="6" rx="3" />
 		</g>
 
+		<!-- Color Picker: a hex field over its panel, with the square and the hue track. -->
+		<g v-else-if="name === 'color-picker'">
+			<rect class="paper" x="52" y="8" width="136" height="26" rx="6" />
+			<rect class="accent" x="59" y="14" width="14" height="14" rx="3" />
+			<rect class="text" x="82" y="18" width="46" height="6" rx="3" />
+			<rect class="line" x="52" y="40" width="64" height="4" rx="2" />
+			<rect class="paper" x="52" y="50" width="104" height="62" rx="6" />
+			<rect class="tint-accent" x="60" y="58" width="68" height="46" rx="3" />
+			<circle class="stroke-accent" cx="108" cy="72" r="5" />
+			<rect class="line" x="136" y="58" width="12" height="46" rx="3" />
+			<rect class="accent" x="134" y="76" width="16" height="5" rx="2.5" />
+		</g>
+
 		<!-- File Upload: the area to drop files on, over a file on its way. -->
 		<g v-else-if="name === 'file-upload'">
 			<rect
@@ -443,6 +456,26 @@ const tags = [
 			<rect class="text" x="80" y="86" width="40" height="6" rx="3" />
 		</g>
 
+		<!-- Sidebar: a panel of icons and labels beside the page, with the second item current. -->
+		<g v-else-if="name === 'sidebar'">
+			<rect class="paper" x="40" y="12" width="160" height="96" rx="8" />
+			<rect class="line" x="104" y="12" width="1" height="96" />
+			<rect class="stroke" x="50" y="22" width="7" height="7" rx="2" />
+			<rect class="text" x="64" y="22.5" width="28" height="6" rx="3" />
+			<rect class="tint" x="45" y="37" width="54" height="17" rx="3" />
+			<rect class="accent" x="45" y="37" width="3" height="17" rx="1.5" />
+			<rect class="stroke" x="52" y="42" width="7" height="7" rx="2" />
+			<rect class="text" x="66" y="42.5" width="26" height="6" rx="3" />
+			<rect class="stroke" x="50" y="63" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="64" width="30" height="5" rx="2.5" />
+			<rect class="stroke" x="50" y="83" width="7" height="7" rx="2" />
+			<rect class="line" x="64" y="84" width="22" height="5" rx="2.5" />
+			<rect class="text" x="118" y="28" width="44" height="7" rx="3.5" />
+			<rect class="line" x="118" y="46" width="68" height="5" rx="2.5" />
+			<rect class="line" x="118" y="58" width="58" height="5" rx="2.5" />
+			<rect class="line" x="118" y="70" width="64" height="5" rx="2.5" />
+		</g>
+
 		<!-- Pagination: an arrow at each end, two pages, the current one and an ellipsis. -->
 		<g v-else-if="name === 'pagination'">
 			<path class="stroke" d="M40 54 l-6 6 l6 6" />
@@ -456,6 +489,21 @@ const tags = [
 			<circle class="text" cx="173" cy="60" r="2" />
 			<circle class="text" cx="181" cy="60" r="2" />
 			<path class="stroke" d="M200 54 l6 6 l-6 6" />
+		</g>
+
+		<!-- Stepper: three marks on a line. One is done, one is current and one is still to do. -->
+		<g v-else-if="name === 'stepper'">
+			<path class="stroke" d="M70 50 h32 M138 50 h32" />
+			<circle class="accent" cx="52" cy="50" r="12" />
+			<path class="check" d="M46.5 50.5 l4 4 l7 -8" />
+			<circle class="paper-accent" cx="120" cy="50" r="12" />
+			<circle class="ring" cx="120" cy="50" r="11" />
+			<rect class="text" x="116" y="47" width="8" height="6" rx="3" />
+			<circle class="paper" cx="188" cy="50" r="12" />
+			<rect class="line" x="184" y="47" width="8" height="6" rx="3" />
+			<rect class="line" x="36" y="74" width="32" height="5" rx="2.5" />
+			<rect class="text" x="98" y="73" width="44" height="7" rx="3.5" />
+			<rect class="line" x="172" y="74" width="32" height="5" rx="2.5" />
 		</g>
 
 		<!-- Spinner: a track, and the arc that turns around it. -->

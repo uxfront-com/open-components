@@ -173,6 +173,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Carousel |
 | Checkbox |
 | Checkbox Group |
+| Color Picker |
 | Combobox |
 | Command Palette |
 | Context Menu |
@@ -193,9 +194,11 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Progress |
 | Radio Group |
 | Select |
+| Sidebar |
 | Skeleton |
 | Slider |
 | Spinner |
+| Stepper |
 | Switch |
 | Table |
 | Tabs |

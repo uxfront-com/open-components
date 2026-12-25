@@ -168,6 +168,16 @@ The Time Picker takes a time that people type their own way, or pick from a list
 - [DX](/docs/components/time-picker/dx)
 - [AX](/docs/components/time-picker/ax)
 :::
+:::components-hub-card{preview="color-picker"}
+[Color Picker](/docs/components/color-picker)
+
+The Color Picker takes a color that people type or paste in any common format, or pick from a panel that opens.
+
+- [UI](/docs/components/color-picker/ui)
+- [UX](/docs/components/color-picker/ux)
+- [DX](/docs/components/color-picker/dx)
+- [AX](/docs/components/color-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
@@ -366,6 +376,16 @@ The Tree View lets people browse nested items and pick from them, like the folde
 - [DX](/docs/components/tree-view/dx)
 - [AX](/docs/components/tree-view/ax)
 :::
+:::components-hub-card{preview="sidebar"}
+[Sidebar](/docs/components/sidebar)
+
+The Sidebar lets people move between an app's pages, folds to a rail of icons and opens in a Drawer on a phone.
+
+- [UI](/docs/components/sidebar/ui)
+- [UX](/docs/components/sidebar/ux)
+- [DX](/docs/components/sidebar/dx)
+- [AX](/docs/components/sidebar/ax)
+:::
 :::components-hub-card{preview="pagination"}
 [Pagination](/docs/components/pagination)
 
@@ -375,6 +395,16 @@ The Pagination moves people through a long list a page at a time, and tells them
 - [UX](/docs/components/pagination/ux)
 - [DX](/docs/components/pagination/dx)
 - [AX](/docs/components/pagination/ax)
+:::
+:::components-hub-card{preview="stepper"}
+[Stepper](/docs/components/stepper)
+
+The Stepper shows the steps of a longer task, like a checkout, and takes people back to one they've reached.
+
+- [UI](/docs/components/stepper/ui)
+- [UX](/docs/components/stepper/ux)
+- [DX](/docs/components/stepper/dx)
+- [AX](/docs/components/stepper/ax)
 :::
 ::
 
