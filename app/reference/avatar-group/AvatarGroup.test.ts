@@ -322,6 +322,20 @@ describe("AvatarGroup", () => {
       expect(ada).toHaveFocus();
     });
 
+    it("leaves focus where your app puts it in the same change", async () => {
+      const people = ref(LINKED);
+      render({
+        render: () => [
+          h("button", { type: "button", onVnodeUpdated: ({ el }) => (el as HTMLElement).focus() }, "Undo"),
+          h(AvatarGroup, { label: "Team", people: people.value }),
+        ],
+      });
+      screen.getByRole("link", { name: "Ada Lovelace" }).focus();
+      people.value = LINKED.slice(1);
+      await nextTick();
+      expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus();
+    });
+
     it("never takes focus that was elsewhere, or nowhere", async () => {
       const { leave } = page();
       const invite = screen.getByRole("button", { name: "Invite" });
