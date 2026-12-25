@@ -336,6 +336,16 @@ The Tree View lets people browse nested items and pick from them, like the folde
 - [DX](/docs/components/tree-view/dx)
 - [AX](/docs/components/tree-view/ax)
 :::
+:::components-hub-card{preview="sidebar"}
+[Sidebar](/docs/components/sidebar)
+
+The Sidebar lets people move between an app's pages, folds to a rail of icons and opens in a Drawer on a phone.
+
+- [UI](/docs/components/sidebar/ui)
+- [UX](/docs/components/sidebar/ux)
+- [DX](/docs/components/sidebar/dx)
+- [AX](/docs/components/sidebar/ax)
+:::
 :::components-hub-card{preview="pagination"}
 [Pagination](/docs/components/pagination)
 
