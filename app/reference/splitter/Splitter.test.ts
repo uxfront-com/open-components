@@ -878,6 +878,18 @@ describe("Splitter", () => {
         { value: 50, folded: true },
       ]);
 
+      // Each repeat of a key that's held down is a step.
+      folded.value = false;
+      await settled();
+      for (const repeat of [false, true]) {
+        await fireEvent.keyDown(slider(), { key: "ArrowRight", repeat });
+        await settled();
+      }
+      expect(commits.splice(4)).toEqual([
+        { value: 55, folded: false },
+        { value: 60, folded: false },
+      ]);
+
       // The app's own changes, a key with nowhere to go and a drag that comes back.
       folded.value = false;
       value.value = 80;
