@@ -3,9 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { FRAMEWORKS } from "~/data/frameworks";
 import {
-	INKLINE_PREVIEW_ORIGIN,
 	embedTheme,
 	inklineEmbedUrl,
+	inklinePreviewOrigin,
 	inklineTarget,
 	readResizeMessage,
 	themeMessage,
@@ -15,7 +15,7 @@ import type { EmbedTheme } from "~/lib/inkline-embed";
 
 /**
  * A live example from Inkline, whose components follow this standard, embedded
- * from its deployed preview above the code that renders it. It shows the
+ * from its framework's deployed preview above the code that renders it. It shows the
  * example in the framework picked in the Framework select, follows the docs'
  * color mode and takes the height of its content. The page's markdown inside
  * it, a `::framework-switcher` with the code in every framework, is its default
@@ -70,7 +70,7 @@ const ready = ref(false);
 const src = ref<string>();
 
 function post(value: EmbedTheme) {
-	frame.value?.contentWindow?.postMessage(themeMessage(value), INKLINE_PREVIEW_ORIGIN);
+	frame.value?.contentWindow?.postMessage(themeMessage(value), inklinePreviewOrigin(target.value));
 }
 
 // A new framework loads a new page, in the mode the docs have then. A new mode
@@ -100,7 +100,7 @@ watch(theme, (value) => {
 });
 
 function onMessage(event: MessageEvent) {
-	const height = readResizeMessage(event, frame.value?.contentWindow);
+	const height = readResizeMessage(event, frame.value?.contentWindow, target.value);
 	if (height === undefined) {
 		return;
 	}
