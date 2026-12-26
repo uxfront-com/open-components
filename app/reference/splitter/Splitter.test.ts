@@ -847,10 +847,12 @@ describe("Splitter", () => {
       const onCommit = vi.fn();
       render({ render: () => splitter({ value: 40, "onUpdate:value": () => {}, folded: false, "onUpdate:folded": () => {}, foldable: "start", onCommit }) });
       await settled();
-      await key("ArrowRight");
-      await key("Enter");
+      // First, since a key would make Vue draw the input again.
       await fireEvent.update(slider(), "41");
       await settled();
+      expect([share()[0], slider().value]).toEqual([40, "40"]);
+      await key("ArrowRight");
+      await key("Enter");
       expect([share()[0], slider().value]).toEqual([40, "40"]);
       expect(root()).not.toHaveAttribute("data-folded");
       expect(onCommit).not.toHaveBeenCalled();
