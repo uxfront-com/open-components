@@ -41,7 +41,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 
 With Astro picked, the examples show the browser's own color field, with no panel of ours, since an Astro component runs no script. An empty one, a read-only one and one with `alpha` are a text field there. The playground shows React.
 
-::inkline-example{example="color-picker/ColorPickerPlayground" title="Color Picker playground" controls :height="420"}
+::inkline-example{example="color-picker/ColorPickerPlayground" title="Color Picker playground" controls :height="517"}
 ::
 
 | Aspect | Color Picker |
