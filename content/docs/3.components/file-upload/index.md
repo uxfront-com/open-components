@@ -33,11 +33,17 @@ How agents read, fill in, build and check a file upload, from its accessibility 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can add files of your own as you read. None of them leaves your browser. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a File Upload with the same API in each.
+The examples on these pages run on the File Upload from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can add files of your own as you read, and no example uploads them.
 
-Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/file-upload/ax#deterministic). Astro renders the browser's own file field, since an Astro component runs no script.
+Inkline's File Upload has the standard's names for its props, its slot and `fileOf`, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`. In Angular, its `cancel` event is `ufCancel`. It adds a `color` and a `variant` for the area, and the examples leave both at their defaults. Nobody has tried it with a screen reader yet.
 
-::file-upload-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a File Upload with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/file-upload/ax#deterministic).
+
+With Astro picked, the examples show the browser's own file field, since Inkline's Astro preview runs no client code. Nothing checks or lists the files you add, and the ones already in a list have no buttons.
+
+That's also what people get [before the script runs](/docs/components/file-upload/ux#before-the-script-runs). The playground shows React there. With Astro picked, pressing Save or Send sends Inkline's preview the files' names, and never the files.
+
+::inkline-example{example="file-upload/FileUploadPlayground" title="File Upload playground" controls :height="420"}
 ::
 
 | Aspect | File Upload |

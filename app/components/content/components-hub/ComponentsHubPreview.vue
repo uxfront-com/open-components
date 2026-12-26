@@ -580,6 +580,20 @@ const tags = [
 			<circle class="accent" cx="152" cy="64" r="9" />
 		</g>
 
+		<!-- Splitter: two panels with lines of text, and a line with a grip between them. -->
+		<g v-else-if="name === 'splitter'">
+			<rect class="paper" x="40" y="18" width="160" height="84" rx="6" />
+			<rect class="text" x="52" y="32" width="34" height="5" rx="2.5" />
+			<rect class="line" x="52" y="46" width="28" height="5" rx="2.5" />
+			<rect class="line" x="52" y="60" width="34" height="5" rx="2.5" />
+			<rect class="text" x="118" y="32" width="50" height="5" rx="2.5" />
+			<rect class="line" x="118" y="46" width="70" height="5" rx="2.5" />
+			<rect class="line" x="118" y="60" width="62" height="5" rx="2.5" />
+			<rect class="line" x="118" y="74" width="66" height="5" rx="2.5" />
+			<path class="stroke-accent" d="M102 18 V102" />
+			<rect class="accent" x="98" y="46" width="8" height="28" rx="4" />
+		</g>
+
 		<!-- Alert: an icon, a heading, a message and an action, in the page between lines of text. -->
 		<g v-else-if="name === 'alert'">
 			<rect class="line" x="36" y="14" width="120" height="5" rx="2.5" />

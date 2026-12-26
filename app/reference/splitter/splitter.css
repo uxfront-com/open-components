@@ -1,0 +1,331 @@
+/* How the panels share the room, fold and stack, and what the handle looks like. The script writes
+   two variables on the root, `--splitter--start` and `--splitter--end`, and the browser does the rest.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .splitter {
+    /* Each panel's share of the room, in percent. The script writes both on the root, and so does the server. */
+    --splitter--start: 50;
+    --splitter--end: 50;
+    /* The room the handle takes between the panels. */
+    --splitter--handle--size: 0.75rem;
+    --splitter--line--size: 1px;
+    --splitter--line--color: color-mix(in srgb, var(--color--neutral-text) 20%, transparent);
+    /* What people press: wider than the handle, so it's 24px. Each button is as wide. */
+    --splitter--grip--size: 1.5rem;
+    --splitter--grip--length: 3rem;
+    /* The bar in it, which is all that's drawn. At 55%, the text color has 3:1 against the page. */
+    --splitter--grip--bar--size: 0.25rem;
+    --splitter--grip--bar--length: 2rem;
+    --splitter--grip--color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --splitter--grip--hover--color: var(--color--neutral-text);
+    --splitter--button--background: Canvas;
+    --splitter--button--hover--background: color-mix(in srgb, var(--color--neutral-text) 8%, Canvas);
+    --splitter--button--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    /* Drawn inside each button and the grip, which stay square: a round corner takes no press. */
+    --splitter--button--radius: 0.1875rem;
+    --splitter--button--disabled--opacity: 0.5;
+    --splitter--icon--size: 1rem;
+    /* A vertical one's. Side by side, it's as tall as its panels, unless a class of yours sets a height. */
+    --splitter--height: 18.75rem;
+    /* Between the panels once they're stacked. */
+    --splitter--stacked--gap: 1rem;
+
+    /* For the stylesheet alone: how long the Splitter is, and how much of that is before the handle. */
+    --splitter--length: 100cqi;
+    --splitter--place: var(--splitter--start);
+    --splitter--before: calc((var(--splitter--length) - var(--splitter--handle--size)) * var(--splitter--place) / 100);
+    /* In the middle of the handle, and never past either end of the Splitter. */
+    --splitter--grip--start: clamp(
+      -1 * var(--splitter--before),
+      (var(--splitter--handle--size) - var(--splitter--grip--size)) / 2,
+      var(--splitter--length) - var(--splitter--before) - var(--splitter--grip--size)
+    );
+    /* The two buttons are a pair, twice as wide as the grip. */
+    --splitter--button--start: clamp(
+      -1 * var(--splitter--before),
+      var(--splitter--handle--size) / 2 - var(--splitter--grip--size),
+      var(--splitter--length) - var(--splitter--before) - 2 * var(--splitter--grip--size)
+    );
+
+    /* It stacks by its own width, in a narrow place on a wide screen too. */
+    container-type: inline-size;
+    /* A container has no width from its content, so in a parent that shrinks to fit it would have none. */
+    contain-intrinsic-inline-size: 18rem;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    /* Room for the grip and the buttons after it, with the grip in the middle. */
+    min-block-size: calc(var(--splitter--grip--length) + 2 * var(--splitter--grip--size));
+    /* The handle goes over the panels, and never over the page around them. */
+    isolation: isolate;
+    color: var(--color--neutral-text);
+  }
+  .splitter[data-orientation="vertical"] {
+    --splitter--length: 100cqb;
+    container-type: size;
+    block-size: var(--splitter--height);
+    min-block-size: 0;
+  }
+  .splitter[data-folded="start"] {
+    --splitter--place: 0;
+  }
+  .splitter[data-folded="end"] {
+    --splitter--place: 100;
+  }
+
+  .splitter > [data-slot="panels"] {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] {
+    flex-direction: column;
+  }
+  .splitter > [data-slot="panels"] > :is([data-slot="start"], [data-slot="end"]) {
+    min-inline-size: 0;
+    min-block-size: 0;
+    /* What doesn't fit scrolls in its panel. */
+    overflow: auto;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="start"] {
+    flex: var(--splitter--start) 1 0;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="end"] {
+    flex: var(--splitter--end) 1 0;
+  }
+  /* Out of the page and out of the tab order. The handle stays, as the way back. */
+  .splitter[data-folded="start"] > [data-slot="panels"] > [data-slot="start"],
+  .splitter[data-folded="end"] > [data-slot="panels"] > [data-slot="end"] {
+    display: none;
+  }
+
+  /* The handle. It has its room and its line before the script, and the rest comes with the input. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 var(--splitter--handle--size);
+    /* On the handle alone, so a swipe on a panel still scrolls. */
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - var(--splitter--line--size) / 2);
+    /* A border, since forced colors mode keeps it and drops backgrounds. */
+    border-inline-start: var(--splitter--line--size) solid var(--splitter--line--color);
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"]::before {
+    inset-block: calc(50% - var(--splitter--line--size) / 2) auto;
+    inset-inline: 0;
+    border-inline-start: 0;
+    border-block-start: var(--splitter--line--size) solid var(--splitter--line--color);
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"]:has(> [data-slot="control"]) {
+    cursor: col-resize;
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"]:has(> [data-slot="control"]) {
+    cursor: row-resize;
+  }
+
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    /* The browser's own thumb is wider than the handle. Nobody sees it, and it would scroll the page sideways. */
+    contain: paint;
+  }
+
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"] {
+    position: absolute;
+    inset-block-start: calc(50% - var(--splitter--grip--length) / 2);
+    inset-inline-start: var(--splitter--grip--start);
+    display: grid;
+    place-items: center;
+    inline-size: var(--splitter--grip--size);
+    block-size: var(--splitter--grip--length);
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
+    content: "";
+    inline-size: var(--splitter--grip--bar--size);
+    block-size: var(--splitter--grip--bar--length);
+    border-radius: 999px;
+    background: var(--splitter--grip--color);
+  }
+  /* Where the focus ring goes. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--splitter--button--radius);
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"] {
+    inset-block-start: var(--splitter--grip--start);
+    inset-inline-start: calc(50% - var(--splitter--grip--length) / 2);
+    inline-size: var(--splitter--grip--length);
+    block-size: var(--splitter--grip--size);
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
+    inline-size: var(--splitter--grip--bar--length);
+    block-size: var(--splitter--grip--bar--size);
+  }
+
+  /* The two buttons, at the end of the grip and in the order the arrows point. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button {
+    position: absolute;
+    inset-block-start: calc(50% + var(--splitter--grip--length) / 2);
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--splitter--grip--size);
+    block-size: var(--splitter--grip--size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid var(--splitter--button--border-color);
+    border-radius: var(--splitter--button--radius);
+    background: var(--splitter--button--background);
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="decrease"] {
+    inset-inline-start: var(--splitter--button--start);
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="increase"] {
+    inset-inline-start: calc(var(--splitter--button--start) + var(--splitter--grip--size));
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > button {
+    inset-inline-start: calc(50% + var(--splitter--grip--length) / 2);
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > [data-slot="decrease"] {
+    inset-block-start: var(--splitter--button--start);
+  }
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > [data-slot="increase"] {
+    inset-block-start: calc(var(--splitter--button--start) + var(--splitter--grip--size));
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button > svg {
+    inline-size: var(--splitter--icon--size);
+    block-size: var(--splitter--icon--size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .splitter[data-orientation="horizontal"] > [data-slot="panels"] > [data-slot="handle"] > button > svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  /* Left becomes up, and right becomes down. */
+  .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > button > svg {
+    transform: rotate(90deg);
+  }
+
+  /* States */
+  @media (hover: hover) {
+    .splitter > [data-slot="panels"] > [data-slot="handle"]:hover > [data-slot="grip"]::before {
+      background: var(--splitter--grip--hover--color);
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button:not([aria-disabled="true"]):hover::before {
+      background: var(--splitter--button--hover--background);
+    }
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"]:active > [data-slot="grip"]::before {
+    background: var(--splitter--grip--hover--color);
+  }
+  /* Inside the grip's edge, or the page would cut it off beside a folded panel. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
+    outline: 2px solid var(--color--focus);
+    outline-offset: -2px;
+  }
+  /* Dashed too, so it never rests on the color alone. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"]::before {
+    border-style: dashed;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
+    cursor: default;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] > svg {
+    opacity: var(--splitter--button--disabled--opacity);
+  }
+
+  /* With a touch screen, or any other coarse pointer, there's room for a fingertip. */
+  @media (any-pointer: coarse) {
+    .splitter {
+      --splitter--grip--size: 2.75rem;
+    }
+  }
+
+  /* Under 30rem, two panels side by side are too narrow to use. There's no handle to bring a folded
+     one back, so it shows. */
+  @container (width < 30rem) {
+    .splitter[data-orientation="horizontal"] > [data-slot="panels"] {
+      flex-direction: column;
+      gap: var(--splitter--stacked--gap);
+      overflow: auto;
+    }
+    .splitter[data-orientation="horizontal"] > [data-slot="panels"] > :is([data-slot="start"], [data-slot="end"]) {
+      display: block;
+      flex: none;
+    }
+    .splitter[data-orientation="horizontal"] > [data-slot="panels"] > [data-slot="handle"] {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .splitter {
+      --splitter--line--color: var(--color--neutral-text);
+      --splitter--grip--color: var(--color--neutral-text);
+      --splitter--button--border-color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so what rests on one names its own. */
+  @media (forced-colors: active) {
+    .splitter > [data-slot="panels"] > [data-slot="handle"]::before {
+      border-color: CanvasText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
+      background: ButtonText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
+      outline-color: Highlight;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button {
+      color: ButtonText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
+      border-color: ButtonBorder;
+      background: ButtonFace;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
+      color: GrayText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"]::before {
+      border-color: GrayText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] > svg {
+      opacity: 1;
+    }
+  }
+}

@@ -33,12 +33,22 @@ How agents read, build and check a stepper, from what screen readers say to its 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Stepper with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/stepper/ax#deterministic).
+The examples on these pages run on the Stepper from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press the steps and tab through them as you read.
+
+Inkline's Stepper has the standard's names for its props, and spells `aria-labelledby` as `ariaLabelledby`. Name its list with one of `label` and `ariaLabelledby`, since an `aria-label` stays on the root there.
+
+In Vue, you bind the current step with `v-model:value`, where the code on these pages has `v-model`. Inkline's Stepper also adds a `color`, `primary` or `neutral`. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Stepper with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/stepper/ax#deterministic).
+
+With Astro picked, a step that's a button does nothing, since Inkline's Astro preview runs no client code. The compact line still opens. The playground shows React there.
 
 Some people call the up and down buttons of a number field a stepper too. Those are part of a [Number Input](/docs/components/number-input), and this page is about the steps of a task.
 
-::stepper-playground
+::inkline-example{example="stepper/StepperPlayground" title="Stepper playground" controls :height="393"}
 ::
+
+Beside its controls, the playground has less than 40rem for the Stepper, so it's compact on a wide screen too. Press the line to see the names. Its steps are links with no pages behind them, so pressing one doesn't change the current step.
 
 | Aspect     | Stepper                                                                                                     |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
@@ -79,7 +89,7 @@ Our Vue 3 reference implementation does its part of every rule on this page. You
 
 It needs no other component. Copy the Button's [`tokens.css`](/docs/components/button#reference-implementation) into your theme too, since the Stepper reads its colors from there.
 
-The tests are in `Stepper.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. One of them fills in the [live example of steps in place](/docs/components/stepper/dx#steps-in-place). Point that one at a page of your own.
+The tests are in `Stepper.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. One of them fills in `StepperInPlaceExample.vue`, a small page with [steps in place](/docs/components/stepper/dx#steps-in-place) that we keep for the tests. Point that one at a page of your own.
 
 ::code-collapse
 :::code-group
