@@ -33,9 +33,13 @@ How agents read, build and check a tree view, from its accessibility tree to its
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can open the branches as you read. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, and the API is the same in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it uses the markup from the [DOM contract](/docs/components/tree-view/ax#deterministic) and a short script.
+The examples on these pages run on the Tree View from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the branches and move through them with the arrow keys as you read.
 
-::tree-view-playground
+Inkline's Tree View has the standard's names for its props, its event and its slots, and the same defaults. It spells `aria-labelledby` as `ariaLabelledby`. With Astro picked, the playground shows React. In the other examples, the links work and nothing opens, closes or gets selected, since Astro's Tree View runs no script.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, and the API is the same in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it uses the markup from the [DOM contract](/docs/components/tree-view/ax#deterministic) and a short script.
+
+::inkline-example{example="tree-view/TreeViewPlayground" title="Tree View playground" controls :height="332"}
 ::
 
 | Aspect   | Tree View |
@@ -49,7 +53,7 @@ Every example on these pages runs on our reference implementation, so you can op
 | Pattern  | The APG's [Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) |
 | WCAG 2.2 | 1.3.1, 1.4.3, 1.4.10, 1.4.11, 2.1.1, 2.4.7, 2.5.8, 4.1.2 and 4.1.3, among others |
 
-A tree asks people to learn its keys, and some screen readers handle it badly. A site's navigation is better off as plain links. [Tree View or something else?](/docs/components/tree-view/ux#tree-view-or-something-else) says when to pick one.
+A tree asks people to learn its keys, and some screen readers handle it badly. A site's navigation is better off as plain links, and an app's pages go in a [Sidebar](/docs/components/sidebar). [Tree View or something else?](/docs/components/tree-view/ux#tree-view-or-something-else) says when to pick one.
 
 ## Checklist
 

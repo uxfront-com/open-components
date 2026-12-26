@@ -1,0 +1,321 @@
+/* What the Time Picker draws. The root sets every variable, so one class on it restyles the field,
+   the button, the list and the line under it.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .time-picker {
+    /* Set per size. They're the Input's, so the two line up in a form. */
+    --time-picker--height: 2.25rem;
+    --time-picker--padding: 0.75rem;
+    --time-picker--font-size: 0.875rem;
+    --time-picker--icon--size: 1rem;
+    --time-picker--radius: 0.5rem;
+    /* The text color at 55%, which has 3:1 against the page, so people can see where to type. */
+    --time-picker--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --time-picker--border-width: 1px;
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --time-picker--icon--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --time-picker--arrow--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --time-picker--message--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --time-picker--message--font-size: 0.8125rem;
+    --time-picker--message--gap: 0.375rem;
+
+    /* The list looks like the Select's. */
+    --time-picker--panel--offset: 0.25rem;
+    --time-picker--panel--padding: 0.25rem;
+    --time-picker--panel--max-height: 16rem;
+    --time-picker--panel--radius: 0.5rem;
+    --time-picker--panel--border-color: color-mix(in srgb, currentColor 20%, transparent);
+    --time-picker--panel--background: Canvas;
+    --time-picker--panel--box-shadow: 0 0.25rem 1rem color-mix(in srgb, #000 15%, transparent);
+    --time-picker--option--padding-block: 0.375rem;
+    --time-picker--option--padding-inline: 0.5rem;
+    --time-picker--option--radius: 0.25rem;
+    --time-picker--option--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --time-picker--option--selected--font-weight: 600;
+    /* A taken time and its reason. People have to read them, so they aren't faded to half. */
+    --time-picker--option--disabled--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    color: var(--color--neutral-text);
+    font-size: var(--time-picker--font-size);
+    line-height: 1.25;
+  }
+
+  /* Sizes */
+  .time-picker[data-size="xs"] {
+    --time-picker--height: 1.5rem;
+    --time-picker--padding: 0.5rem;
+    --time-picker--font-size: 0.75rem;
+    --time-picker--icon--size: 0.875rem;
+    --time-picker--radius: 0.375rem;
+    --time-picker--message--font-size: 0.75rem;
+  }
+  .time-picker[data-size="sm"] {
+    --time-picker--height: 2rem;
+    --time-picker--padding: 0.625rem;
+    --time-picker--radius: 0.375rem;
+  }
+  .time-picker[data-size="lg"] {
+    --time-picker--height: 2.5rem;
+    --time-picker--padding: 0.875rem;
+    --time-picker--font-size: 1rem;
+    --time-picker--icon--size: 1.25rem;
+    --time-picker--message--font-size: 0.875rem;
+  }
+  .time-picker[data-size="xl"] {
+    --time-picker--height: 3rem;
+    --time-picker--padding: 1rem;
+    --time-picker--font-size: 1rem;
+    --time-picker--icon--size: 1.25rem;
+    --time-picker--radius: 0.75rem;
+    --time-picker--message--font-size: 0.875rem;
+  }
+
+  /* The field. `::after` draws the one border around the input and the button. It's drawn over
+     them, so it takes no room and each target keeps the full height. */
+  .time-picker > [data-slot="field"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* A minimum rather than a height, so the field grows with larger text. */
+    grid-template-rows: minmax(var(--time-picker--height), auto);
+    border-radius: var(--time-picker--radius);
+  }
+  .time-picker > [data-slot="field"]::after {
+    content: "";
+    grid-area: 1 / 1 / -1 / -1;
+    border: var(--time-picker--border-width) solid var(--time-picker--border-color);
+    border-radius: var(--time-picker--radius);
+    pointer-events: none;
+  }
+  .time-picker > [data-slot="field"] > [data-slot="control"] {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0 var(--time-picker--padding);
+    border: 0;
+    border-radius: var(--time-picker--radius);
+    appearance: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    /* The field draws the focus ring, since the button isn't a stop of its own. */
+    outline: none;
+  }
+  /* The native time field, before the script, is as tall as the text field that takes its place. */
+  .time-picker > [data-slot="field"] > [data-slot="control"]::-webkit-date-and-time-value {
+    text-align: start;
+  }
+  .time-picker > [data-slot="field"] > [data-slot="arrow"] {
+    position: relative;
+    grid-area: 1 / 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--time-picker--height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--time-picker--radius);
+    background: transparent;
+    color: var(--time-picker--icon--color);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .time-picker > [data-slot="field"] > [data-slot="arrow"] > svg {
+    flex: none;
+    inline-size: var(--time-picker--icon--size);
+    block-size: var(--time-picker--icon--size);
+  }
+
+  /* The list. Under the field, as wide as it, and flipped when there's no room. When neither side
+     has room, it shrinks on the bigger one. */
+  .time-picker > [data-slot="field"] > [data-slot="panel"] {
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, --time-picker-fit, flip-block --time-picker-fit;
+    inset: auto;
+    box-sizing: border-box;
+    width: anchor-size(width);
+    max-width: calc(100vw - 2rem);
+    max-height: min(var(--time-picker--panel--max-height), 100dvh - 2rem);
+    margin: var(--time-picker--panel--offset) 0;
+    padding: var(--time-picker--panel--padding);
+    overflow-y: auto;
+    border: 1px solid var(--time-picker--panel--border-color);
+    border-radius: var(--time-picker--panel--radius);
+    background-color: var(--time-picker--panel--background);
+    box-shadow: var(--time-picker--panel--box-shadow);
+    color: var(--color--neutral-text);
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+  /* While an on-screen keyboard is up, the script places the list in what's left of the screen,
+     since anchor positioning can't see the keyboard. */
+  .time-picker > [data-slot="field"] > [data-slot="panel"][data-fit="visual"] {
+    position-area: none;
+    position-try-fallbacks: none;
+  }
+  .time-picker [data-slot="option"] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--time-picker--option--padding-block) var(--time-picker--option--padding-inline);
+    border-radius: var(--time-picker--option--radius);
+    cursor: pointer;
+  }
+  .time-picker [data-slot="option-label"] {
+    flex: 1 0 auto;
+  }
+  .time-picker [data-slot="reason"] {
+    min-width: 0;
+    font-size: 0.9em;
+    text-align: end;
+  }
+  /* It keeps its room while it's hidden, so nothing moves as the pick changes. */
+  .time-picker [data-slot="check"] {
+    flex: none;
+    inline-size: var(--time-picker--icon--size);
+    block-size: var(--time-picker--icon--size);
+    visibility: hidden;
+  }
+
+  /* The line. It keeps its height while it's empty, so nothing moves as the script starts. */
+  .time-picker > [data-slot="message"] {
+    min-block-size: 1.5em;
+    margin: var(--time-picker--message--gap) 0 0;
+    color: var(--time-picker--message--color);
+    font-size: var(--time-picker--message--font-size);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  /* A time keeps its own order, also an English one on a right-to-left page, while it stays on the
+     side the page's language starts. */
+  .time-picker :is([data-slot="control"], [data-slot="option-label"], [data-slot="message"]) {
+    unicode-bidi: plaintext;
+  }
+  .time-picker:dir(rtl) :is([data-slot="control"], [data-slot="option-label"], [data-slot="message"]) {
+    text-align: right;
+  }
+
+  /* States. Each reads the attribute that exposes it, so what people see and what assistive
+     technologies report can't drift apart. */
+  @media (hover: hover) {
+    .time-picker > [data-slot="field"]:where(:not(:has(> [data-slot="control"]:is(:disabled, [readonly])))):hover {
+      --time-picker--border-color: color-mix(in srgb, var(--color--neutral-text) 80%, transparent);
+    }
+    .time-picker > [data-slot="field"] > [data-slot="arrow"]:enabled:hover {
+      background-color: var(--time-picker--arrow--hover--background);
+    }
+    .time-picker [data-slot="option"]:hover:not([aria-disabled="true"]) {
+      background-color: var(--time-picker--option--hover--background);
+    }
+  }
+  .time-picker > [data-slot="field"]:has(> [data-slot="control"]:focus-visible) {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+  }
+  .time-picker > [data-slot="field"]:has(> [data-slot="control"][readonly])::after {
+    /* Dashed, so it reads as something you can't change, while the time keeps its contrast. */
+    border-style: dashed;
+  }
+  /* A thicker border, drawn over the input, so the field doesn't grow. */
+  .time-picker > [data-slot="field"]:has(> [data-slot="control"][aria-invalid="true"]) {
+    --time-picker--border-color: var(--color--error-text);
+    --time-picker--border-width: 2px;
+  }
+  .time-picker > [data-slot="message"][data-error] {
+    color: var(--color--error-text);
+  }
+  .time-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+    opacity: 0.5;
+  }
+  .time-picker > [data-slot="field"] > :disabled {
+    cursor: not-allowed;
+  }
+  /* The highlight from the keyboard, as an outline, since focus stays in the input. */
+  .time-picker [data-slot="option"][data-active="true"] {
+    outline: 2px solid var(--color--focus);
+    outline-offset: -2px;
+  }
+  /* A check mark as well as the weight, so the picked time doesn't rest on one cue. */
+  .time-picker [data-slot="option"][aria-selected="true"] {
+    font-weight: var(--time-picker--option--selected--font-weight);
+  }
+  .time-picker [data-slot="option"][aria-selected="true"] > [data-slot="check"] {
+    visibility: visible;
+  }
+  .time-picker [data-slot="option"][aria-disabled="true"] {
+    color: var(--time-picker--option--disabled--color);
+    cursor: not-allowed;
+  }
+
+  /* On touch screens, the text is at least 16px, or Safari on iOS zooms in when an input gets
+     focus, and the button's hit area and each time reach 44px. */
+  @media (any-pointer: coarse) {
+    .time-picker > [data-slot="field"] > [data-slot="control"] {
+      font-size: max(var(--time-picker--font-size), 1rem);
+    }
+    .time-picker > [data-slot="field"] > [data-slot="arrow"]::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, (var(--time-picker--height) - 2.75rem) / 2);
+    }
+    .time-picker [data-slot="option"] {
+      min-block-size: 2.75rem;
+      box-sizing: border-box;
+    }
+  }
+
+  /* With more contrast, the borders and the icon are drawn in the text color at full strength. */
+  @media (prefers-contrast: more) {
+    .time-picker {
+      --time-picker--border-color: var(--color--neutral-text);
+      --time-picker--icon--color: var(--color--neutral-text);
+      --time-picker--message--color: var(--color--neutral-text);
+      --time-picker--panel--border-color: var(--color--neutral-text);
+      --time-picker--option--disabled--color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so the states that rest on one name theirs. */
+  @media (forced-colors: active) {
+    .time-picker > [data-slot="field"]:has(> [data-slot="control"]:focus-visible),
+    .time-picker [data-slot="option"][data-active="true"] {
+      outline-color: Highlight;
+    }
+    .time-picker > [data-slot="field"] > [data-slot="panel"] {
+      border-color: CanvasText;
+    }
+    .time-picker [data-slot="option"][aria-disabled="true"] {
+      color: GrayText;
+    }
+    .time-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled) {
+      opacity: 1;
+      color: GrayText;
+    }
+    .time-picker > [data-slot="field"]:has(> [data-slot="control"]:disabled)::after {
+      border-color: GrayText;
+    }
+  }
+}
+
+/* The list's last resort, as tall as the side it opens on allows, less the gap on each side. The
+   minimum turns down a side with less than about half the screen, so it shrinks on the bigger one. */
+@position-try --time-picker-fit {
+  max-height: calc(100% - 2 * var(--time-picker--panel--offset));
+  min-height: calc(50dvh - 3rem);
+}

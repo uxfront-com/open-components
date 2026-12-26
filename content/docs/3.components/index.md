@@ -48,6 +48,16 @@ The Input takes a single line of text, like a name, an email address or a search
 - [DX](/docs/components/input/dx)
 - [AX](/docs/components/input/ax)
 :::
+:::components-hub-card{preview="number-input"}
+[Number Input](/docs/components/number-input)
+
+The Number Input takes an exact amount, like a quantity, a price or a weight, typed or stepped.
+
+- [UI](/docs/components/number-input/ui)
+- [UX](/docs/components/number-input/ux)
+- [DX](/docs/components/number-input/dx)
+- [AX](/docs/components/number-input/ax)
+:::
 :::components-hub-card{preview="textarea"}
 [Textarea](/docs/components/textarea)
 
@@ -148,6 +158,26 @@ The Date Picker takes a date or a range that people type their own way, or pick 
 - [DX](/docs/components/date-picker/dx)
 - [AX](/docs/components/date-picker/ax)
 :::
+:::components-hub-card{preview="time-picker"}
+[Time Picker](/docs/components/time-picker)
+
+The Time Picker takes a time that people type their own way, or pick from a list where the taken ones say why.
+
+- [UI](/docs/components/time-picker/ui)
+- [UX](/docs/components/time-picker/ux)
+- [DX](/docs/components/time-picker/dx)
+- [AX](/docs/components/time-picker/ax)
+:::
+:::components-hub-card{preview="color-picker"}
+[Color Picker](/docs/components/color-picker)
+
+The Color Picker takes a color that people type or paste in any common format, or pick from a panel that opens.
+
+- [UI](/docs/components/color-picker/ui)
+- [UX](/docs/components/color-picker/ux)
+- [DX](/docs/components/color-picker/dx)
+- [AX](/docs/components/color-picker/ax)
+:::
 :::components-hub-card{preview="tag"}
 [Tag](/docs/components/tag)
 
@@ -187,6 +217,16 @@ The Field Group joins separate controls that do one task together, like a curren
 - [UX](/docs/components/field-group/ux)
 - [DX](/docs/components/field-group/dx)
 - [AX](/docs/components/field-group/ax)
+:::
+:::components-hub-card{preview="file-upload"}
+[File Upload](/docs/components/file-upload)
+
+The File Upload takes files that people choose, drop or paste, and shows how each one is going.
+
+- [UI](/docs/components/file-upload/ui)
+- [UX](/docs/components/file-upload/ux)
+- [DX](/docs/components/file-upload/dx)
+- [AX](/docs/components/file-upload/ax)
 :::
 ::
 
@@ -336,6 +376,16 @@ The Tree View lets people browse nested items and pick from them, like the folde
 - [DX](/docs/components/tree-view/dx)
 - [AX](/docs/components/tree-view/ax)
 :::
+:::components-hub-card{preview="sidebar"}
+[Sidebar](/docs/components/sidebar)
+
+The Sidebar lets people move between an app's pages, folds to a rail of icons and opens in a Drawer on a phone.
+
+- [UI](/docs/components/sidebar/ui)
+- [UX](/docs/components/sidebar/ux)
+- [DX](/docs/components/sidebar/dx)
+- [AX](/docs/components/sidebar/ax)
+:::
 :::components-hub-card{preview="pagination"}
 [Pagination](/docs/components/pagination)
 
@@ -345,6 +395,26 @@ The Pagination moves people through a long list a page at a time, and tells them
 - [UX](/docs/components/pagination/ux)
 - [DX](/docs/components/pagination/dx)
 - [AX](/docs/components/pagination/ax)
+:::
+:::components-hub-card{preview="navigation-menu"}
+[Navigation Menu](/docs/components/navigation-menu)
+
+The Navigation Menu takes people to a site's main sections from its header, and folds behind a button on a small screen.
+
+- [UI](/docs/components/navigation-menu/ui)
+- [UX](/docs/components/navigation-menu/ux)
+- [DX](/docs/components/navigation-menu/dx)
+- [AX](/docs/components/navigation-menu/ax)
+:::
+:::components-hub-card{preview="stepper"}
+[Stepper](/docs/components/stepper)
+
+The Stepper shows the steps of a longer task, like a checkout, and takes people back to one they've reached.
+
+- [UI](/docs/components/stepper/ui)
+- [UX](/docs/components/stepper/ux)
+- [DX](/docs/components/stepper/dx)
+- [AX](/docs/components/stepper/ax)
 :::
 ::
 
@@ -382,6 +452,16 @@ The Avatar shows a person or a team, with a photo, their initials or an icon, an
 - [UX](/docs/components/avatar/ux)
 - [DX](/docs/components/avatar/dx)
 - [AX](/docs/components/avatar/ax)
+:::
+:::components-hub-card{preview="avatar-group"}
+[Avatar Group](/docs/components/avatar-group)
+
+The Avatar Group shows who's in a team or a conversation as overlapping faces, with a "+3" that opens the names of the people it hides.
+
+- [UI](/docs/components/avatar-group/ui)
+- [UX](/docs/components/avatar-group/ux)
+- [DX](/docs/components/avatar-group/dx)
+- [AX](/docs/components/avatar-group/ax)
 :::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
@@ -423,6 +503,16 @@ The Alert tells people something important, from a success to an error, right on
 - [DX](/docs/components/alert/dx)
 - [AX](/docs/components/alert/ax)
 :::
+:::components-hub-card{preview="empty-state"}
+[Empty State](/docs/components/empty-state)
+
+The Empty State stands where content would be, and says why there's none and what to do next.
+
+- [UI](/docs/components/empty-state/ui)
+- [UX](/docs/components/empty-state/ux)
+- [DX](/docs/components/empty-state/dx)
+- [AX](/docs/components/empty-state/ax)
+:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
@@ -432,6 +522,16 @@ The Card groups related content, like a project or a product, in one container.
 - [UX](/docs/components/card/ux)
 - [DX](/docs/components/card/dx)
 - [AX](/docs/components/card/ax)
+:::
+:::components-hub-card{preview="carousel"}
+[Carousel](/docs/components/carousel)
+
+The Carousel lets people browse a few pictures or cards in one row, and never moves by itself.
+
+- [UI](/docs/components/carousel/ui)
+- [UX](/docs/components/carousel/ux)
+- [DX](/docs/components/carousel/dx)
+- [AX](/docs/components/carousel/ax)
 :::
 :::components-hub-card{preview="table"}
 [Table](/docs/components/table)

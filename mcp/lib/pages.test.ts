@@ -74,8 +74,8 @@ describe("findPage", () => {
 	});
 
 	it.each([
-		"carousel",
-		"/docs/components/carousel",
+		"splitter",
+		"/docs/components/splitter",
 		"/docs/components/button/nope",
 		"butt",
 		"button/keep-focus",

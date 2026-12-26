@@ -34,13 +34,15 @@ How agents read, build and check a breadcrumb, from its accessibility tree to it
 
 ## At a glance
 
-The examples on these pages run on our Vue 3 [reference implementation](/docs/components/breadcrumb#reference-implementation). You can hover them and tab through them as you read.
+The examples on these pages run on the Breadcrumb from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can hover them and tab through them as you read.
+
+Inkline's Breadcrumb has the standard's names for its props and slots, and the same defaults. With Astro picked, the playground shows React. The other examples work the same there, since the Breadcrumb needs no script.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Breadcrumb with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/breadcrumb/ax#deterministic). In the code, `trail` is the list of steps.
 
 Each step is the [Link](/docs/components/link), so what the Link does holds here too.
 
-::breadcrumb-playground
+::inkline-example{example="breadcrumb/BreadcrumbPlayground" title="Breadcrumb playground" controls :height="420"}
 ::
 
 | Aspect   | Breadcrumb                                                                                    |

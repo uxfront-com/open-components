@@ -33,9 +33,17 @@ How agents read, build and check an OTP input, from its accessibility tree to it
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type in the fields and paste into them as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an OTP Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/otp-input/ax#deterministic).
+The examples on these pages run on the OTP Input from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type in the fields and paste into them as you read.
 
-::otp-input-playground
+Inkline's OTP Input has the standard's names for its props and its event, and spells the ARIA ones `ariaLabel`, `ariaDescribedby` and `ariaInvalid`. It adds a `color` and a `variant`, and the examples leave both at their defaults, `neutral` and `default`.
+
+Our [reference implementation](/docs/components/otp-input#reference-implementation) does its part of every rule in the [checklist](/docs/components/otp-input#checklist).
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an OTP Input with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/otp-input/ax#deterministic).
+
+The playground shows React when you pick Astro. In the other examples, a code stays the way you put it in with Astro picked, spaces and dashes included, since Inkline's Astro preview runs no client code. [A short script](/docs/components/otp-input/dx#without-a-script) cleans it on a page of your own.
+
+::inkline-example{example="otp-input/OtpInputPlayground" title="OTP Input playground" controls :height="420"}
 ::
 
 | Aspect   | OTP Input |

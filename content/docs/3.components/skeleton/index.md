@@ -33,11 +33,17 @@ How agents read, build and check a skeleton, from the accessibility tree to its 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Skeleton with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/skeleton/ax#deterministic).
+The examples on these pages run on the Skeleton from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard, and its Skeleton has the same two props, `shape` and `lines`.
+
+Our [reference implementation](/docs/components/skeleton#reference-implementation) does its part of every rule in the [checklist](/docs/components/skeleton#checklist).
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Skeleton with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/skeleton/ax#deterministic).
 
 A Skeleton is for the first load of content whose layout you know. When you don't know the layout, use a [Spinner](/docs/components/spinner). [Which one to use](/docs/components/skeleton/ux#which-one-to-use) has the whole list.
 
-::skeleton-playground
+The playground shows React when you pick Astro. Pick `block` in it and the skeleton disappears. A block fills its container, and nothing in the playground gives it a height. On your page, [a class does](/docs/components/skeleton/ui#circles-and-blocks).
+
+::inkline-example{example="skeleton/SkeletonPlayground" title="Skeleton playground" controls :height="215"}
 ::
 
 | Aspect    | Skeleton                                                                             |

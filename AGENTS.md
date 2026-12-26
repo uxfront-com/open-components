@@ -15,7 +15,7 @@ Before you plan, build or write docs here, read the [UXFront vision](https://raw
 | `content/changelog/` | One entry per release of something readers will notice |
 | `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
 | `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
-| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference. The Button, the Switch, the Checkbox, the Textarea, the Radio Group, the Input, the Checkbox Group, the Spinner, the Field, the Tooltip, the Popover, the Dialog, the Card, the Toast, the Tag, the Tag Group, the Dropdown Menu, the Select, the Combobox, the Badge, the Tabs, the Avatar, the Accordion, the Progress, the Link, the Toggle Group, the Calendar, the Slider, the Drawer, the Command Palette, the Context Menu, the Alert and the Table embed Inkline's examples, playground and anatomy instead |
+| `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference. A page that shows Inkline's version embeds it with `::inkline-example` instead |
 | `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
 | `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
 | `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
@@ -164,13 +164,16 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Accordion |
 | Alert |
 | Avatar |
+| Avatar Group |
 | Badge |
 | Breadcrumb |
 | Button |
 | Calendar |
 | Card |
+| Carousel |
 | Checkbox |
 | Checkbox Group |
+| Color Picker |
 | Combobox |
 | Command Palette |
 | Context Menu |
@@ -178,19 +181,25 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Dialog |
 | Drawer |
 | Dropdown Menu |
+| Empty State |
 | Field |
 | Field Group |
+| File Upload |
 | Input |
 | Link |
+| Navigation Menu |
+| Number Input |
 | OTP Input |
 | Pagination |
 | Popover |
 | Progress |
 | Radio Group |
 | Select |
+| Sidebar |
 | Skeleton |
 | Slider |
 | Spinner |
+| Stepper |
 | Switch |
 | Table |
 | Tabs |
@@ -198,6 +207,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Tag Group |
 | Tags Input |
 | Textarea |
+| Time Picker |
 | Toast |
 | Toaster |
 | Toggle Group |

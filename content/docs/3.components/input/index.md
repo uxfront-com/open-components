@@ -37,6 +37,8 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 
 The Input is the box you type in. Its label, hint and error message are separate elements, and you link them to it by ID. The [Field](/docs/components/field) puts them together for you. The examples on this page link them with a plain `<label>`, so you can see the markup the Field writes, and the rules hold either way.
 
+For a color, use a [Color Picker](/docs/components/color-picker). It reads the formats people paste, and it has a panel to pick from.
+
 ::inkline-example{example="input/InputPlayground" title="Input playground" controls :height="420"}
 ::
 
