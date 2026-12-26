@@ -151,7 +151,11 @@ describe("readResizeMessage", () => {
 			),
 		).toBeUndefined();
 		expect(
-			readResizeMessage(event({ data: { type: "other", kind: "resize", height: 240 } }), frame),
+			readResizeMessage(
+				event({ data: { type: "other", kind: "resize", height: 240 } }),
+				frame,
+				"vue",
+			),
 		).toBeUndefined();
 		expect(readResizeMessage(event({ data: "resize" }), frame, "vue")).toBeUndefined();
 		expect(readResizeMessage(event({ data: null }), frame, "vue")).toBeUndefined();
