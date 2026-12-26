@@ -33,11 +33,17 @@ How agents read, build and check a navigation menu, from its accessibility tree 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Navigation Menu with the same API in each. Pick yours from the Framework select above the sidebar.
+The examples on these pages run on the Navigation Menu from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can open the sections and tab through the links as you read.
 
-Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/navigation-menu/ax#deterministic). In the code, `items` is the list of links and sections. The pages in the examples don't exist, so their links don't take you anywhere.
+Inkline's Navigation Menu has the standard's names for its props and slots, and the same defaults. Its `toggle` slot is [only on the headless one](/docs/components/navigation-menu/dx#a-menu-button-of-yours). Nobody has tried it with a screen reader yet.
 
-::navigation-menu-playground
+Most of the examples fold under 768px, and it's the width of their frame that counts. On a small screen or in a narrow window, you'll see the Menu button in place of the row.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Navigation Menu with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/navigation-menu/ax#deterministic). In the code, `items` is the list of links and sections.
+
+The pages in the examples don't exist, so their links don't take you anywhere. With Astro picked, the sections open and close [with no script](/docs/components/navigation-menu/ux#on-astro-and-with-no-script), and one stays open when you follow a link inside it. The playground shows React there.
+
+::inkline-example{example="navigation-menu/NavigationMenuPlayground" title="Navigation Menu playground" controls :height="260"}
 ::
 
 | Aspect   | Navigation Menu                                                                                 |
