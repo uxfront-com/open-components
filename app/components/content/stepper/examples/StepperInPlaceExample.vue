@@ -10,9 +10,10 @@ import Stepper from "~/reference/stepper/Stepper.vue";
 import StepperExample from "./StepperExample.vue";
 
 /**
- * `::stepper-in-place-example`: three steps that change on one page. Focus goes to the new step's
- * heading, the answers stay filled in, and the furthest step stays within reach. Your page changes
- * its title too, and this one leaves that out, since it's only part of a page.
+ * Three steps that change on one page, for the reference's tests. The docs show Inkline's version.
+ * Focus goes to the new step's heading, the answers stay filled in, and the furthest step stays
+ * within reach. Your page changes its title too, and this one leaves that out, since it's only part
+ * of a page.
  */
 const NAMES = ["Your details", "Address", "Check your answers"];
 
