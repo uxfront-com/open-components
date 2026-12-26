@@ -33,11 +33,17 @@ How agents read, build and check a carousel, from its group and list in the acce
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Carousel with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/carousel/ax#deterministic).
+The examples on these pages run on the Carousel from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can swipe the slides, press the buttons and tab through them as you read.
+
+Inkline's Carousel has the standard's names for its props and slots, and spells `aria-labelledby` and `aria-describedby` as `ariaLabelledby` and `ariaDescribedby`. In Vue, you bind the slide in view with `v-model:value`, where the code on these pages has `v-model`. It also adds a `color`: `light`, `dark` or `neutral`. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Carousel with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/carousel/ax#deterministic).
+
+With Astro picked, the examples have no count and no buttons, since Inkline's Astro preview runs no client code. You can still swipe the slides, or go through them with the arrow keys. That's also what people get [before the script runs](/docs/components/carousel/ux#before-the-script-runs). The playground shows React there.
 
 Most people never see the second slide. [When to use one](/docs/components/carousel/ux#when-to-use-one) has the numbers, and what to use instead.
 
-::carousel-playground
+::inkline-example{example="carousel/CarouselPlayground" title="Carousel playground" controls :height="420"}
 ::
 
 | Aspect    | Carousel |
