@@ -288,6 +288,16 @@ describe("Splitter", () => {
       expect(value.value).toBe(42.5);
     });
 
+    it.each([0, -5])("splitter/keyboard: takes a step of %d as 1, as a native input does", async (step) => {
+      const { value } = await mount({ step });
+      await key("ArrowRight");
+      expect(value.value).toBe(41);
+      await press();
+      await fireEvent.click(button("Decrease File list width"), { detail: 1 });
+      await settled();
+      expect(value.value).toBe(40);
+    });
+
     it.each<[string, Props, Array<number>]>([
       ["side by side, right to left", { dir: "rtl" }, [40, 50, 50, 40, 65, 25, 20, 80]],
       ["vertical", { orientation: "vertical" }, [50, 40, 40, 50, 25, 65, 20, 80]],
@@ -699,6 +709,11 @@ describe("Splitter", () => {
       expect(place()).toBe("0");
       render({ render: () => splitter({ label: "Other", foldable: "end", folded: true }) });
       expect(getComputedStyle(document.querySelector('[data-folded="end"]')!).getPropertyValue("--splitter--place")).toBe("100");
+    });
+
+    it("splitter/target-size: rounds only what's drawn, since a round corner takes no press", () => {
+      const rounded = [...styles.matchAll(/([^{};]+)\{[^{}]*border-radius:/g)].map(([, selector]) => selector!.trim().split(" > ").at(-1));
+      expect(rounded).toEqual(['[data-slot="grip"]::before', '[data-slot="grip"]::after', "button::before"]);
     });
 
     it("splitter/panels-scroll: scrolls what doesn't fit in its own panel", async () => {

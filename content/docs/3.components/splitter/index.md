@@ -321,8 +321,6 @@ watch(
     }
   },
 );
-// The browser moves the input between new limits by itself.
-watch([shown, limits, () => foldable], hold);
 
 onMounted(() => {
   ready.value = true;
@@ -545,7 +543,7 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     --splitter--button--background: Canvas;
     --splitter--button--hover--background: color-mix(in srgb, var(--color--neutral-text) 8%, Canvas);
     --splitter--button--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
-    /* A rounder corner would take presses away from the 24px. */
+    /* Drawn inside each button and the grip, which stay square: a round corner takes no press. */
     --splitter--button--radius: 0.1875rem;
     --splitter--button--disabled--opacity: 0.5;
     --splitter--icon--size: 1rem;
@@ -675,7 +673,6 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     place-items: center;
     inline-size: var(--splitter--grip--size);
     block-size: var(--splitter--grip--length);
-    border-radius: var(--splitter--button--radius);
   }
   .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
     content: "";
@@ -683,6 +680,13 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     block-size: var(--splitter--grip--bar--length);
     border-radius: 999px;
     background: var(--splitter--grip--color);
+  }
+  /* Where the focus ring goes. */
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--splitter--button--radius);
   }
   .splitter[data-orientation="vertical"] > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"] {
     inset-block-start: var(--splitter--grip--start);
@@ -699,6 +703,7 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
   .splitter > [data-slot="panels"] > [data-slot="handle"] > button {
     position: absolute;
     inset-block-start: calc(50% + var(--splitter--grip--length) / 2);
+    isolation: isolate;
     display: grid;
     place-items: center;
     box-sizing: border-box;
@@ -706,11 +711,19 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     block-size: var(--splitter--grip--size);
     margin: 0;
     padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
     border: 1px solid var(--splitter--button--border-color);
     border-radius: var(--splitter--button--radius);
     background: var(--splitter--button--background);
-    color: inherit;
-    cursor: pointer;
   }
   .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="decrease"] {
     inset-inline-start: var(--splitter--button--start);
@@ -749,7 +762,7 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     .splitter > [data-slot="panels"] > [data-slot="handle"]:hover > [data-slot="grip"]::before {
       background: var(--splitter--grip--hover--color);
     }
-    .splitter > [data-slot="panels"] > [data-slot="handle"] > button:not([aria-disabled="true"]):hover {
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button:not([aria-disabled="true"]):hover::before {
       background: var(--splitter--button--hover--background);
     }
   }
@@ -757,13 +770,15 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     background: var(--splitter--grip--hover--color);
   }
   /* Inside the grip's edge, or the page would cut it off beside a folded panel. */
-  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"] {
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
     outline: 2px solid var(--color--focus);
     outline-offset: -2px;
   }
   /* Dashed too, so it never rests on the color alone. */
-  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"]::before {
     border-style: dashed;
+  }
+  .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
     cursor: default;
   }
   .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] > svg {
@@ -810,17 +825,21 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
       background: ButtonText;
     }
-    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"] {
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
       outline-color: Highlight;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button {
-      border-color: ButtonBorder;
-      background: ButtonFace;
       color: ButtonText;
     }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
+      border-color: ButtonBorder;
+      background: ButtonFace;
+    }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
-      border-color: GrayText;
       color: GrayText;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"]::before {
+      border-color: GrayText;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] > svg {
       opacity: 1;
@@ -1118,6 +1137,16 @@ describe("Splitter", () => {
         expect(await key(name)).toBe(false);
       }
       expect(value.value).toBe(42.5);
+    });
+
+    it.each([0, -5])("splitter/keyboard: takes a step of %d as 1, as a native input does", async (step) => {
+      const { value } = await mount({ step });
+      await key("ArrowRight");
+      expect(value.value).toBe(41);
+      await press();
+      await fireEvent.click(button("Decrease File list width"), { detail: 1 });
+      await settled();
+      expect(value.value).toBe(40);
     });
 
     it.each<[string, Props, Array<number>]>([
@@ -1531,6 +1560,11 @@ describe("Splitter", () => {
       expect(place()).toBe("0");
       render({ render: () => splitter({ label: "Other", foldable: "end", folded: true }) });
       expect(getComputedStyle(document.querySelector('[data-folded="end"]')!).getPropertyValue("--splitter--place")).toBe("100");
+    });
+
+    it("splitter/target-size: rounds only what's drawn, since a round corner takes no press", () => {
+      const rounded = [...styles.matchAll(/([^{};]+)\{[^{}]*border-radius:/g)].map(([, selector]) => selector!.trim().split(" > ").at(-1));
+      expect(rounded).toEqual(['[data-slot="grip"]::before', '[data-slot="grip"]::after', "button::before"]);
     });
 
     it("splitter/panels-scroll: scrolls what doesn't fit in its own panel", async () => {

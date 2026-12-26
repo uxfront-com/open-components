@@ -239,8 +239,6 @@ watch(
     }
   },
 );
-// The browser moves the input between new limits by itself.
-watch([shown, limits, () => foldable], hold);
 
 onMounted(() => {
   ready.value = true;
