@@ -1,7 +1,7 @@
 ---
 title: The Sidebar
 description: A new component page, on a sidebar that folds without losing names or focus, says where people are and opens in a Drawer on a phone.
-date: 2026-12-24T23:55:00Z
+date: 2026-12-24T23:58:00Z
 category: Components
 link:
   label: Read the Sidebar page

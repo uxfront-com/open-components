@@ -33,11 +33,19 @@ How agents read, build and check a sidebar, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Sidebar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/sidebar/ax#deterministic).
+The examples on these pages run on the Sidebar from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard.
 
-In the code, `items` is the list of links and groups, and `path` is the address of the page people are on. The links in the examples stay on this page, and only move the mark. "Small screen" shows what people get under 768px.
+Its Sidebar has the standard's names for its props, its models, its slots and its item types, and adds a `color` and a `variant` for the panel. In Astro, `icon` and `action` are props that take a function. Nobody has tried it with a screen reader yet.
 
-::sidebar-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Sidebar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/sidebar/ax#deterministic).
+
+In the code, `items` is the list of links and groups, and `path` is the address of the page people are on. The links in the examples stay on this page, and only move the mark.
+
+Each example goes by the width of its own frame, and on some laptops that's under 768px too. The playground then shows the "Menu" button that people get on a phone, and so does the [folded sidebar](/docs/components/sidebar/ux#folded). The [small screen](/docs/components/sidebar/ux#small-screens) shows it at any width. The others set `drawer` to `false`, so the links stay in sight.
+
+With Astro picked, the examples run no client code. Groups still open, but the mark stays where it is, nothing folds and "Menu" does nothing. The playground shows React there.
+
+::inkline-example{example="sidebar/SidebarPlayground" title="Sidebar playground" controls :height="416"}
 ::
 
 | Aspect   | Sidebar |
