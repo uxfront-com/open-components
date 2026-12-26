@@ -493,6 +493,16 @@ The Slider lets people pick a value or a range that can be rough, with a press, 
 - [DX](/docs/components/slider/dx)
 - [AX](/docs/components/slider/ax)
 :::
+:::components-hub-card{preview="splitter"}
+[Splitter](/docs/components/splitter)
+
+The Splitter lets people give one of two panels more room, with a drag, a press or the keyboard.
+
+- [UI](/docs/components/splitter/ui)
+- [UX](/docs/components/splitter/ux)
+- [DX](/docs/components/splitter/dx)
+- [AX](/docs/components/splitter/ax)
+:::
 :::components-hub-card{preview="alert"}
 [Alert](/docs/components/alert)
 

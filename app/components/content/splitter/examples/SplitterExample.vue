@@ -2,16 +2,16 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Time Picker page, the same as ButtonExample on the Button
- * page: the example, drawn with the reference implementation, above the code that renders it,
- * which is the page's `::framework-switcher`. Nest it with as many colons as the example:
+ * The frame around each live example on the Splitter pages: the example, drawn with the
+ * reference implementation, above the code that renders it, which is the page's
+ * `::framework-switcher`. Nest it with as many colons as the example:
  *
  * ```md
- * ::time-picker-sizes-example
+ * ::splitter-vertical-example
  * ::framework-switcher
  * #vue
  * ```vue
- * <TimePicker id="meeting" size="sm" />
+ * <Splitter label="Preview height" orientation="vertical">…</Splitter>
  * ```
  * ::
  * ::
@@ -22,7 +22,7 @@ import "~/reference/button/tokens.css";
 <template>
 	<div class="my-5">
 		<div
-			class="time-picker-example not-prose rounded-md border border-muted p-4 text-sm"
+			class="splitter-example not-prose relative rounded-md border border-muted p-4"
 			:class="{ 'rounded-b-none border-b-0': $slots.code }"
 		>
 			<slot />
@@ -39,10 +39,10 @@ import "~/reference/button/tokens.css";
 
 <style>
 /* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
-.time-picker-example {
+.splitter-example {
 	color-scheme: light;
 }
-.dark .time-picker-example {
+.dark .splitter-example {
 	color-scheme: dark;
 }
 </style>

@@ -33,11 +33,17 @@ How agents read, fill in, build and check a time picker, from its accessibility 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can type times and open the list as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Time Picker with the same API in each.
+The examples on these pages run on the Time Picker from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can type times and open the list as you read.
 
-Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/time-picker/ax#deterministic). Astro renders the browser's own time field, since an Astro component runs no script.
+Inkline's Time Picker has the standard's names for its props, its words and its slot, and spells the four ARIA ones `ariaLabel`, `ariaLabelledby`, `ariaDescribedby` and `ariaInvalid`. In Vue, you bind its time with `v-model:value`, where the code on these pages has `v-model`. It adds a `color` and a `variant` for the field, and the examples leave both at their defaults. Nobody has checked it with a screen reader yet.
 
-::time-picker-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Time Picker with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, and it writes out the markup from the [DOM contract](/docs/components/time-picker/ax#deterministic).
+
+With Astro picked, the examples show the browser's own time field, with no list and nothing in the line under it, since an Astro component runs no script. The playground shows React there.
+
+The playground is a form. Pressing `Enter` with no time highlighted sends it, and a message takes the example's place. Reload the page to bring it back.
+
+::inkline-example{example="time-picker/TimePickerPlayground" title="Time Picker playground" controls :height="420"}
 ::
 
 | Aspect | Time Picker |
