@@ -33,13 +33,19 @@ How agents read, build and check a splitter, from the slider in the accessibilit
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Splitter with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/splitter/ax#deterministic).
+The examples on these pages run on the Splitter from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can drag the handles, press them and use the arrow keys as you read.
+
+Inkline's Splitter has the standard's names for its props, slots and events, and adds a `color`: `light`, `dark` or `neutral`. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Splitter with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/splitter/ax#deterministic).
+
+With Astro picked, the examples show both panels at their starting size and no handle, since Inkline's Astro preview runs no client code. That's also what people get [before the script runs](/docs/components/splitter/ux#before-the-script-runs). The playground shows React there.
 
 Many layouts need no handle. [When to use one](/docs/components/splitter/ux#when-to-use-one) says what to use instead.
 
-On a phone, the panels of the playground stack and there's no handle. Pick `vertical` to try it there.
+Each example goes by the width of its own frame. On a phone, side by side panels stack and there's no handle. The playground shares its frame with its controls, and on some laptops its panels stack too. Pick `vertical` to try the handle there.
 
-::splitter-playground
+::inkline-example{example="splitter/SplitterPlayground" title="Splitter playground" controls :height="420"}
 ::
 
 | Aspect    | Splitter |
@@ -822,7 +828,9 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     .splitter > [data-slot="panels"] > [data-slot="handle"]::before {
       border-color: CanvasText;
     }
-    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
+    /* Hovered and dragged too, since those rules win over the one at rest. */
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before,
+    .splitter > [data-slot="panels"] > [data-slot="handle"]:is(:hover, :active) > [data-slot="grip"]::before {
       background: ButtonText;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
@@ -833,6 +841,9 @@ export function askOf(key: string, held: boolean, step: number, vertical: boolea
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
       border-color: ButtonBorder;
+      background: ButtonFace;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button:not([aria-disabled="true"]):hover::before {
       background: ButtonFace;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
