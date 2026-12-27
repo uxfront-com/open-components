@@ -33,11 +33,17 @@ How agents read, build and check an empty state, from the accessibility tree to 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Empty State with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/empty-state/ax#deterministic).
+The examples on these pages run on the Empty State from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can search, filter, add and delete in them as you read.
+
+Inkline's Empty State has the standard's names for its props and slots, and the same defaults. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an Empty State with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/empty-state/ax#deterministic).
+
+With Astro picked, the examples look the same and don't react to you, since Inkline's Astro preview runs no client code. The playground shows React there.
 
 Some components already have a line of text for when they're empty. [Which one to use](/docs/components/empty-state/ux#which-one-to-use) says when that's enough.
 
-::empty-state-playground
+::inkline-example{example="empty-state/EmptyStatePlayground" title="Empty State playground" controls :height="420"}
 ::
 
 | Aspect    | Empty State                                                                                   |
@@ -75,7 +81,7 @@ Our Vue 3 reference implementation does its part of every rule on this page. You
 
 It speaks through the Button's [`announce.ts`](/docs/components/button#reference-implementation), so copy that file and the Button's `tokens.css` into your theme too.
 
-The tests are in `EmptyState.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. Two of them press the buttons of the [live example on focus](/docs/components/empty-state/ux#keep-peoples-place). Point those two at a page of your own.
+The tests are in `EmptyState.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. Two of them press the buttons of a small page in the same file. It moves focus the way [your page has to](/docs/components/empty-state/ux#keep-peoples-place).
 
 ::code-collapse
 :::code-group
@@ -306,7 +312,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import EmptyStateFocusExample from "~/components/content/empty-state/examples/EmptyStateFocusExample.vue";
 import Button from "../button/Button.vue";
 import EmptyState from "./EmptyState.vue";
 import type { EmptyStateProps } from "./EmptyState.vue";
@@ -451,11 +456,51 @@ describe("EmptyState", () => {
     });
   });
 
-  // These two press the live example's buttons on the UX page, where the page moves focus.
+  // Moving focus is the page's part, so these two press the buttons of a small page that does it.
   describe("the page around it", () => {
+    const ProjectsPage = {
+      setup() {
+        const projects = ref<Array<string>>([]);
+        const section = ref<HTMLElement>();
+        let added = 0;
+
+        async function add() {
+          added += 1;
+          projects.value.push(`Project ${added}`);
+          await nextTick();
+          section.value?.querySelector<HTMLElement>("li:last-child a")?.focus();
+        }
+        async function remove(name: string) {
+          projects.value = projects.value.filter((project) => project !== name);
+          await nextTick();
+          // The Empty State's heading or the list's, whichever is there now.
+          section.value?.querySelector<HTMLElement>("h2")?.focus();
+        }
+
+        const none = () =>
+          h(
+            EmptyState,
+            { heading: "No projects yet", headingLevel: 2 },
+            { actions: () => h(Button, { onClick: add }, () => "Add project") },
+          );
+        const list = () => [
+          h("h2", { tabindex: -1 }, "Your projects"),
+          h(
+            "ul",
+            projects.value.map((name) =>
+              h("li", { key: name }, [
+                h("a", { href: "#project" }, name),
+                h(Button, { "aria-label": `Delete ${name}`, onClick: () => remove(name) }, () => "Delete"),
+              ]),
+            ),
+          ),
+        ];
+        return () => h("section", { ref: section }, projects.value.length ? list() : none());
+      },
+    };
     const setup = () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      render(EmptyStateFocusExample, { global: { stubs: { EmptyStateExample: { template: "<div><slot /></div>" } } } });
+      render(ProjectsPage);
       return user;
     };
 
