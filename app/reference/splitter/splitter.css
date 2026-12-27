@@ -305,7 +305,9 @@
     .splitter > [data-slot="panels"] > [data-slot="handle"]::before {
       border-color: CanvasText;
     }
-    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before {
+    /* Hovered and dragged too, since those rules win over the one at rest. */
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="grip"]::before,
+    .splitter > [data-slot="panels"] > [data-slot="handle"]:is(:hover, :active) > [data-slot="grip"]::before {
       background: ButtonText;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > [data-slot="control"]:focus-visible + [data-slot="grip"]::after {
@@ -316,6 +318,9 @@
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button::before {
       border-color: ButtonBorder;
+      background: ButtonFace;
+    }
+    .splitter > [data-slot="panels"] > [data-slot="handle"] > button:not([aria-disabled="true"]):hover::before {
       background: ButtonFace;
     }
     .splitter > [data-slot="panels"] > [data-slot="handle"] > button[aria-disabled="true"] {
