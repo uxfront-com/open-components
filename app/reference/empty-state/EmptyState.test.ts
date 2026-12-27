@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import EmptyStateFocusExample from "~/components/content/empty-state/examples/EmptyStateFocusExample.vue";
 import Button from "../button/Button.vue";
 import EmptyState from "./EmptyState.vue";
 import type { EmptyStateProps } from "./EmptyState.vue";
@@ -148,11 +147,51 @@ describe("EmptyState", () => {
     });
   });
 
-  // These two press the live example's buttons on the UX page, where the page moves focus.
+  // Moving focus is the page's part, so these two press the buttons of a small page that does it.
   describe("the page around it", () => {
+    const ProjectsPage = {
+      setup() {
+        const projects = ref<Array<string>>([]);
+        const section = ref<HTMLElement>();
+        let added = 0;
+
+        async function add() {
+          added += 1;
+          projects.value.push(`Project ${added}`);
+          await nextTick();
+          section.value?.querySelector<HTMLElement>("li:last-child a")?.focus();
+        }
+        async function remove(name: string) {
+          projects.value = projects.value.filter((project) => project !== name);
+          await nextTick();
+          // The Empty State's heading or the list's, whichever is there now.
+          section.value?.querySelector<HTMLElement>("h2")?.focus();
+        }
+
+        const none = () =>
+          h(
+            EmptyState,
+            { heading: "No projects yet", headingLevel: 2 },
+            { actions: () => h(Button, { onClick: add }, () => "Add project") },
+          );
+        const list = () => [
+          h("h2", { tabindex: -1 }, "Your projects"),
+          h(
+            "ul",
+            projects.value.map((name) =>
+              h("li", { key: name }, [
+                h("a", { href: "#project" }, name),
+                h(Button, { "aria-label": `Delete ${name}`, onClick: () => remove(name) }, () => "Delete"),
+              ]),
+            ),
+          ),
+        ];
+        return () => h("section", { ref: section }, projects.value.length ? list() : none());
+      },
+    };
     const setup = () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      render(EmptyStateFocusExample, { global: { stubs: { EmptyStateExample: { template: "<div><slot /></div>" } } } });
+      render(ProjectsPage);
       return user;
     };
 
