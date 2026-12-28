@@ -245,6 +245,16 @@ The Dialog asks for someone's full attention, and holds focus until they're done
 - [DX](/docs/components/dialog/dx)
 - [AX](/docs/components/dialog/ax)
 :::
+:::components-hub-card{preview="confirm-dialog"}
+[Confirm Dialog](/docs/components/confirm-dialog)
+
+The Confirm Dialog asks a yes or no before something people can't undo, and starts on the safe answer.
+
+- [UI](/docs/components/confirm-dialog/ui)
+- [UX](/docs/components/confirm-dialog/ux)
+- [DX](/docs/components/confirm-dialog/dx)
+- [AX](/docs/components/confirm-dialog/ax)
+:::
 :::components-hub-card{preview="drawer"}
 [Drawer](/docs/components/drawer)
 
