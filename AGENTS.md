@@ -192,6 +192,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Input |
 | Link |
 | List |
+| Navbar |
 | Navigation Menu |
 | Number Input |
 | OTP Input |

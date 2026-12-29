@@ -426,6 +426,16 @@ The Pagination moves people through a long list a page at a time, and tells them
 - [DX](/docs/components/pagination/dx)
 - [AX](/docs/components/pagination/ax)
 :::
+:::components-hub-card{preview="navbar"}
+[Navbar](/docs/components/navbar)
+
+The Navbar holds the brand, the main links, the search and the actions at the top of a site, and never covers what has focus.
+
+- [UI](/docs/components/navbar/ui)
+- [UX](/docs/components/navbar/ux)
+- [DX](/docs/components/navbar/dx)
+- [AX](/docs/components/navbar/ax)
+:::
 :::components-hub-card{preview="navigation-menu"}
 [Navigation Menu](/docs/components/navigation-menu)
 
