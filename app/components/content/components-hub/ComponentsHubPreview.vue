@@ -711,6 +711,18 @@ const tags = [
 			<path class="tint" d="M182 46 H202 V106 H182 A6 6 0 0 1 176 100 V52 A6 6 0 0 1 182 46 Z" />
 		</g>
 
+		<!-- Chat Message: a message with its avatar and its author, and the reader's own on the other side. -->
+		<g v-else-if="name === 'chat-message'">
+			<circle class="tint-accent" cx="50" cy="26" r="10" />
+			<rect class="text" x="68" y="17" width="40" height="6" rx="3" />
+			<rect class="paper" x="68" y="29" width="104" height="36" rx="8" />
+			<rect class="line" x="78" y="39" width="84" height="5" rx="2.5" />
+			<rect class="line" x="78" y="50" width="56" height="5" rx="2.5" />
+			<rect class="text" x="180" y="73" width="22" height="6" rx="3" />
+			<rect class="tint-accent" x="118" y="85" width="84" height="22" rx="8" />
+			<rect class="line" x="128" y="93.5" width="64" height="5" rx="2.5" />
+		</g>
+
 		<!-- Table: headers with a sort arrow, and three rows, one of them selected. -->
 		<g v-else-if="name === 'table'">
 			<rect class="paper" x="36" y="14" width="168" height="92" rx="8" />
