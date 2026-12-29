@@ -695,6 +695,20 @@ const tags = [
 			<rect class="line" x="80" y="92" width="64" height="5" rx="2.5" />
 		</g>
 
+		<!-- List: three rows, each with a picture and two lines, and a bar beside the current one. -->
+		<g v-else-if="name === 'list'">
+			<circle class="tint" cx="58" cy="26" r="9" />
+			<rect class="text" x="76" y="19" width="52" height="5" rx="2.5" />
+			<rect class="line" x="76" y="29" width="96" height="5" rx="2.5" />
+			<rect class="accent" x="36" y="47" width="3" height="26" rx="1.5" />
+			<circle class="tint-accent" cx="58" cy="60" r="9" />
+			<rect class="text" x="76" y="53" width="64" height="5" rx="2.5" />
+			<rect class="line" x="76" y="63" width="116" height="5" rx="2.5" />
+			<circle class="tint" cx="58" cy="94" r="9" />
+			<rect class="text" x="76" y="87" width="44" height="5" rx="2.5" />
+			<rect class="line" x="76" y="97" width="84" height="5" rx="2.5" />
+		</g>
+
 		<!-- Carousel: a heading and two buttons, over a slide and the edge of the next one. -->
 		<g v-else-if="name === 'carousel'">
 			<rect class="text" x="44" y="22" width="56" height="6" rx="3" />

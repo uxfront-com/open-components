@@ -190,6 +190,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Hamburger Menu |
 | Input |
 | Link |
+| List |
 | Navigation Menu |
 | Number Input |
 | OTP Input |

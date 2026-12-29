@@ -563,6 +563,16 @@ The Card groups related content, like a project or a product, in one container.
 - [DX](/docs/components/card/dx)
 - [AX](/docs/components/card/ax)
 :::
+:::components-hub-card{preview="list"}
+[List](/docs/components/list)
+
+The List shows things of one kind down the page, and opens a row wherever people press it.
+
+- [UI](/docs/components/list/ui)
+- [UX](/docs/components/list/ux)
+- [DX](/docs/components/list/dx)
+- [AX](/docs/components/list/ax)
+:::
 :::components-hub-card{preview="carousel"}
 [Carousel](/docs/components/carousel)
 
