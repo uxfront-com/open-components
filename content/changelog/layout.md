@@ -1,7 +1,7 @@
 ---
-title: Layout
+title: The Layout page
 description: A new Foundations page on how wide text gets, how many columns fit and why the order on the screen has to match the code, in plain CSS.
-date: 2026-12-29T07:40:00Z
+date: 2026-12-29T07:22:00Z
 category: Foundations
 link:
   label: Read the Layout page
