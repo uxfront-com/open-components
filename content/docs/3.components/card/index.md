@@ -488,4 +488,4 @@ describe("Card", () => {
 - [Bootstrap: Stretched link](https://getbootstrap.com/docs/5.3/helpers/stretched-link/), for the pseudo-element that covers the card
 - [WebAIM: Screen Reader User Survey](https://webaim.org/projects/screenreadersurvey10/), for how people find their way around a page by its headings
 - [Scott O'Hara: "Fixing" Lists](https://www.scottohara.me/blog/2019/01/12/lists-and-safari.html), for lists that lose their role in Safari
-- [WAI-ARIA Authoring Practices: Feed](https://www.w3.org/WAI/ARIA/apg/patterns/feed/), for lists of cards that load as people scroll
+- [WAI-ARIA Authoring Practices: Feed](https://www.w3.org/WAI/ARIA/apg/patterns/feed/), for a stream that loads as people scroll
