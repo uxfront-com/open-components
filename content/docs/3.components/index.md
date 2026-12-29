@@ -563,6 +563,16 @@ The Carousel lets people browse a few pictures or cards in one row, and never mo
 - [DX](/docs/components/carousel/dx)
 - [AX](/docs/components/carousel/ax)
 :::
+:::components-hub-card{preview="chat-message"}
+[Chat Message](/docs/components/chat-message)
+
+The Chat Message shows what one person or an assistant said, and says once when a reply has ended.
+
+- [UI](/docs/components/chat-message/ui)
+- [UX](/docs/components/chat-message/ux)
+- [DX](/docs/components/chat-message/dx)
+- [AX](/docs/components/chat-message/ax)
+:::
 :::components-hub-card{preview="table"}
 [Table](/docs/components/table)
 

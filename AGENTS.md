@@ -171,6 +171,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Calendar |
 | Card |
 | Carousel |
+| Chat Message |
 | Checkbox |
 | Checkbox Group |
 | Color Picker |
