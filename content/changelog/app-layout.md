@@ -1,7 +1,7 @@
 ---
 title: The App Layout
 description: A new component page, on the frame around every page of an app, with its landmarks, its skip link, what scrolls and what stays.
-date: 2026-12-30T08:10:00Z
+date: 2026-12-29T22:40:00Z
 category: Components
 link:
   label: Read the App Layout page
