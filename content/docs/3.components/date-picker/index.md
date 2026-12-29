@@ -41,7 +41,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 
 With Astro picked, the examples show the browser's own date field, with no calendar of ours and nothing in the line under it, since an Astro component runs no script. The playground shows React there.
 
-::inkline-example{example="date-picker/DatePickerPlayground" title="Date Picker playground" controls :height="420"}
+::inkline-example{example="date-picker/DatePickerPlayground" title="Date Picker playground" controls :height="513"}
 ::
 
 | Aspect | Date Picker |
