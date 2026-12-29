@@ -29,7 +29,7 @@ We build this list from the Field's checklists, so it always matches them. It le
 | [`field/error-message`](/docs/components/field/ux#ux-checklist) | Must | An error says what's wrong and how to fix it, in text | [3.3.1 Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) (A), [3.3.3 Error Suggestion](https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html) (AA) | WCAG 3.3.1 (A), 3.3.3 (AA) |
 | [`field/invalid-state`](/docs/components/field/ux#ux-checklist) | Must | The Field sets `aria-invalid="true"` on the control while it has an error, and never sets it otherwise | [4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html) (A) | WCAG 4.1.2 (A) |
 | [`field/required-in-words`](/docs/components/field/ux#ux-checklist) | Should | Required or optional fields are marked in words, on whichever there are fewer of, like "(optional)" in the label | [3.3.2 Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html) (A) | Open Components, beyond WCAG 3.3.2 (A) |
-| [`field/status-message`](/docs/components/field/ux#ux-checklist) | Should | A failed submit says what happened in a status message that screen readers announce | [4.1.3 Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) (AA) | WCAG 4.1.3 (AA) |
+| [`field/status-message`](/docs/components/field/ux#ux-checklist) | Should | When a submit fails and no summary says so, a status message says what happened | [4.1.3 Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) (AA) | WCAG 4.1.3 (AA) |
 
 ## AX rules
 
