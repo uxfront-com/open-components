@@ -426,6 +426,16 @@ The Navigation Menu takes people to a site's main sections from its header, and 
 - [DX](/docs/components/navigation-menu/dx)
 - [AX](/docs/components/navigation-menu/ax)
 :::
+:::components-hub-card{preview="hamburger-menu"}
+[Hamburger Menu](/docs/components/hamburger-menu)
+
+The Hamburger Menu is the button that opens a site's navigation, with one name open and closed and bars that turn into an X.
+
+- [UI](/docs/components/hamburger-menu/ui)
+- [UX](/docs/components/hamburger-menu/ux)
+- [DX](/docs/components/hamburger-menu/dx)
+- [AX](/docs/components/hamburger-menu/ax)
+:::
 :::components-hub-card{preview="stepper"}
 [Stepper](/docs/components/stepper)
 
