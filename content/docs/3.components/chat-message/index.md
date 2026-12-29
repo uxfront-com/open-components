@@ -33,11 +33,17 @@ How agents read, build and check a chat message, from the accessibility tree to 
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Chat Message with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/chat-message/ax#deterministic).
+It's one message. The conversation around it is yours, with the box people type in and any Markdown. These pages say what the message needs from them.
 
-It's one message. The conversation around it is yours, with the box people type in and any Markdown. These pages say what the message needs from them. Nobody has tried it with a screen reader yet.
+The examples on these pages run on the Chat Message from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can ask, stop a reply and try again as you read.
 
-::chat-message-playground
+Inkline's Chat Message has the standard's names for its props and slots, and adds two props for its look: `color` and `variant`. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Chat Message with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/chat-message/ax#deterministic).
+
+With Astro picked, the messages look the same and nothing is announced, since Inkline's Astro preview runs no client code. The playground shows React there.
+
+::inkline-example{example="chat-message/ChatMessagePlayground" title="Chat Message playground" controls :height="420"}
 ::
 
 | Aspect | Chat Message |
