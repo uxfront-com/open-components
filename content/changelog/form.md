@@ -1,7 +1,7 @@
 ---
 title: The Form
 description: A new component page, on a form that checks what people filled in, sums up what to fix and sends it once.
-date: 2026-12-29T09:40:00Z
+date: 2026-12-29T08:20:00Z
 category: Components
 link:
   label: Read the Form page

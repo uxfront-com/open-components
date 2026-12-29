@@ -15,7 +15,7 @@ This page walks you through building one the right way. We'll look at:
 
 ::card-group
 :::card{to="/docs/components/form/ui" icon="i-lucide-palette" title="User Interface (UI)"}
-How a form looks, from its parts and the space between its fields to the summary of what's wrong, on any screen.
+How a form looks, from its parts and the space between its fields to the summary of what's wrong, on any screen and in any color mode.
 :::
 
 :::card{to="/docs/components/form/ux" icon="i-lucide-user" title="User Experience (UX)"}
@@ -23,7 +23,7 @@ How a form behaves for every person and setting, from when to check a field to w
 :::
 
 :::card{to="/docs/components/form/dx" icon="i-lucide-code-xml" title="Developer Experience (DX)"}
-How developers use the Form, with one list of errors that comes from a function, a schema, a form library or a server.
+How developers use the Form, with one typed list of errors that comes from a function, a schema, a form library or a server.
 :::
 
 :::card{to="/docs/components/form/ax" icon="i-lucide-bot" title="Agentic Experience (AX)"}
@@ -1735,30 +1735,6 @@ describe("Form", () => {
   });
 });
 ```
-:::
-::
-
-## FAQ
-
-::accordion
-:::accordion-item{label="Do I need the Form, or is a plain form enough?"}
-A plain `<form>` is enough for one that can't fail, like a search box. As soon as people can get something wrong, or the server can say no, somebody has to list the errors, move focus and hold off a second submit. The Form does that part once.
-:::
-
-:::accordion-item{label="Why doesn't the Form hold the values and the rules?"}
-The page already holds the values, and your app, your schema or your form library already has the rules. A copy in the Form would be one more thing to keep in step, and it would tie your forms to our way of writing rules. So it takes the result, a list of errors, from whatever found them.
-:::
-
-:::accordion-item{label="Why isn't there a component for the submit and reset buttons?"}
-They're [Buttons](/docs/components/button), with `type="submit"` or `type="reset"`. The button already says it's busy and keeps its focus, so a second one would only repeat it.
-:::
-
-:::accordion-item{label="Can the Form make its fields from a schema?"}
-No. A schema knows that a value is text of up to 80 letters. It doesn't know the question, the hint, the order or which fields belong together, and those are what people read. You write the fields, and the schema [checks them](/docs/components/form/dx#check-with-a-schema).
-:::
-
-:::accordion-item{label="Why doesn't the Form warn people before they leave the page?"}
-It can't tell what's saved. A draft that saves itself has nothing to lose, and a warning there teaches people to ignore the next one. [Warn before work is lost](/docs/components/form/ux#warn-before-work-is-lost) says when to add your own.
 :::
 ::
 
