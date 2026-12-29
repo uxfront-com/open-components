@@ -176,6 +176,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Color Picker |
 | Combobox |
 | Command Palette |
+| Confirm Dialog |
 | Context Menu |
 | Date Picker |
 | Dialog |
