@@ -444,6 +444,15 @@ const tags = [
 			<rect class="line" x="54" y="80" width="68" height="6" rx="3" />
 		</g>
 
+		<!-- Hamburger menu: three bars and the word beside them, with the focus ring around both. -->
+		<g v-else-if="name === 'hamburger-menu'">
+			<rect class="stroke" x="62" y="36" width="116" height="48" rx="10" />
+			<rect class="accent" x="78" y="48" width="32" height="4" rx="2" />
+			<rect class="accent" x="78" y="58" width="32" height="4" rx="2" />
+			<rect class="accent" x="78" y="68" width="32" height="4" rx="2" />
+			<rect class="text" x="122" y="56" width="40" height="8" rx="4" />
+		</g>
+
 		<!-- Tabs: three tabs over their line, the first one open, and its panel. -->
 		<g v-else-if="name === 'tabs'">
 			<rect class="text" x="56" y="30" width="28" height="6" rx="3" />
