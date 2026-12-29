@@ -35,11 +35,19 @@ How agents read, answer and check a question, from its accessibility tree to its
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Confirm Dialog with the same API in each. Pick yours from the Framework select above the sidebar. With Astro picked, you'll see [the page that asks](/docs/components/confirm-dialog/ux#ask-with-a-page-when-no-script-runs), since that one works with no script.
+The examples on these pages run on the Confirm Dialog from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can ask, answer and press `Escape` as you read. Each question opens inside its example's frame, which stands for the screen.
+
+Inkline's Confirm Dialog has the standard's names for its options and props. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Confirm Dialog with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/confirm-dialog/ax#deterministic).
+
+With Astro picked, the examples show their buttons and a closed dialog. Pressing a button does nothing, since Inkline's Astro preview runs no client code, and `@inkline/astro` has no `confirmDialog()`. The code for Astro shows [the page that asks](/docs/components/confirm-dialog/ux#ask-with-a-page-when-no-script-runs) instead, and that example looks the same in every framework. The playground shows React there.
 
 The Confirm Dialog is built on the [Dialog](/docs/components/dialog). That page covers how a modal looks and behaves, and its rules hold here too. These pages cover asking from code: the answer, the queue, slow actions and lost focus.
 
-::confirm-dialog-playground
+The playground's question names its own no button and runs no action. Of the Confirm Dialog's props, `size` is the one you'll see change. On a narrow screen, its controls go under the example and the question opens further down, among them.
+
+::inkline-example{example="confirm-dialog/ConfirmDialogPlayground" title="Confirm Dialog playground" controls :height="448"}
 ::
 
 | Aspect    | Confirm Dialog |
