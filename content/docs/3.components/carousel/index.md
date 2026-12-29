@@ -181,8 +181,10 @@ const count = computed(() => {
 
 const indexOf = (value: string | undefined) => slides.findIndex((slide) => slide.value === value);
 
-/** The slide `model` last said comes first. */
+/** The slide that came first the last time the list was at rest. */
 let settled: string | undefined;
+/** What the app has as its value, as far as this knows. Any other value is the app's own move. */
+let known = model.value;
 /** Where a scroll that's on its way ends, so a second quick press counts from there. */
 let goal: number | undefined;
 /** The slide that scroll is for. Its place changes when slides come or go before it's there. */
@@ -221,8 +223,11 @@ function finish() {
   const moved = slide.value !== settled;
   settled = slide.value;
   // The app can ask for a slide that's in view already, and can't come first, so nothing moved.
-  if (model.value !== slide.value && (moved || indexOf(model.value) !== -1)) {
-    model.value = slide.value;
+  if (moved || indexOf(model.value) !== -1) {
+    known = slide.value;
+    if (model.value !== slide.value) {
+      model.value = slide.value;
+    }
   }
   if (moved && byPeople) {
     // With several in view, their place says it. One label out of three would mislead.
@@ -363,6 +368,8 @@ const values = computed<Array<string>>((before) => {
 watch(
   [model, values],
   ([value, now], [was, before]) => {
+    const theirs = value !== known;
+    known = value;
     if (now !== before) {
       observe();
       if (ending !== undefined && value === was) {
@@ -370,7 +377,8 @@ watch(
       } else {
         show(wanted(), false);
       }
-    } else if (value !== settled && indexOf(value) !== -1) {
+    } else if (theirs && indexOf(value) !== -1) {
+      // Even the slide it was on, since the list can be on its way from there.
       show(indexOf(value), true);
     }
   },
@@ -603,11 +611,12 @@ export function slideBefore(track: Track, at: number): number {
   }
 
   /* The header. It keeps the buttons' height and width before they're there, so nothing moves
-     as the script starts. */
+     as the script starts. The heading keeps some room too, or large text on a phone leaves it a
+     letter a line. */
   .carousel > [data-slot="header"] {
     display: grid;
     grid-template-columns:
-      minmax(0, 1fr)
+      minmax(min(40%, 2.75rem), 1fr)
       minmax(min(50%, 2 * var(--carousel--control--size) + var(--carousel--count--min-width) + 1rem), auto);
     align-items: center;
     column-gap: 1rem;
@@ -1416,6 +1425,50 @@ describe("Carousel", () => {
       value.value = "s7";
       await settle();
       expect(value.value).toBe("s6");
+    });
+
+    it("carousel/controllable: goes back when the app changes its mind before the list stops", async () => {
+      const { value, changes } = await mountBound("s4");
+      // Before the scroll has moved anything, on its way, and there but not yet still.
+      for (const wait of [0, 30, 100]) {
+        value.value = "s1";
+        await vi.advanceTimersByTimeAsync(wait);
+        value.value = "s4";
+        await settle();
+        expect([count(), value.value], `after ${wait}ms`).toEqual(["4 of 5", "s4"]);
+      }
+      expect(changes).toEqual([]);
+      expect(said()).toEqual([]);
+    });
+
+    it("carousel/controllable: goes on with a press when the app is late to take the value before it", async () => {
+      const value = ref("s1");
+      const late = (next: string) => setTimeout(() => (value.value = next), 200);
+      render({ render: () => photos({ modelValue: value.value, "onUpdate:modelValue": late }) });
+      await settle();
+      await press(next());
+      // The list has stopped and said so, and the app hasn't written it down yet.
+      await vi.advanceTimersByTimeAsync(300);
+      expect([count(), value.value]).toEqual(["2 of 5", "s1"]);
+      await press(next());
+      await settle();
+      expect([count(), value.value]).toEqual(["3 of 5", "s3"]);
+      expect(scrolls).toHaveLength(2);
+    });
+
+    it("carousel/controllable: goes where the app asks after it turned that slide down", async () => {
+      const value = ref("s1");
+      const refuse = vi.fn();
+      render({ render: () => photos({ modelValue: value.value, "onUpdate:modelValue": refuse }) });
+      await settle();
+      await press(next());
+      await settle();
+      expect(refuse).toHaveBeenCalledExactlyOnceWith("s2");
+      await press(previous());
+      await settle();
+      value.value = "s2";
+      await settle();
+      expect(count()).toBe("2 of 5");
     });
 
     it("carousel/keeps-place: opens on its slide when it was hidden at first, or later", async () => {

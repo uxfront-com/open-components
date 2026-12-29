@@ -51,11 +51,12 @@
   }
 
   /* The header. It keeps the buttons' height and width before they're there, so nothing moves
-     as the script starts. */
+     as the script starts. The heading keeps some room too, or large text on a phone leaves it a
+     letter a line. */
   .carousel > [data-slot="header"] {
     display: grid;
     grid-template-columns:
-      minmax(0, 1fr)
+      minmax(min(40%, 2.75rem), 1fr)
       minmax(min(50%, 2 * var(--carousel--control--size) + var(--carousel--count--min-width) + 1rem), auto);
     align-items: center;
     column-gap: 1rem;

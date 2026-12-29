@@ -90,8 +90,10 @@ const count = computed(() => {
 
 const indexOf = (value: string | undefined) => slides.findIndex((slide) => slide.value === value);
 
-/** The slide `model` last said comes first. */
+/** The slide that came first the last time the list was at rest. */
 let settled: string | undefined;
+/** What the app has as its value, as far as this knows. Any other value is the app's own move. */
+let known = model.value;
 /** Where a scroll that's on its way ends, so a second quick press counts from there. */
 let goal: number | undefined;
 /** The slide that scroll is for. Its place changes when slides come or go before it's there. */
@@ -130,8 +132,11 @@ function finish() {
   const moved = slide.value !== settled;
   settled = slide.value;
   // The app can ask for a slide that's in view already, and can't come first, so nothing moved.
-  if (model.value !== slide.value && (moved || indexOf(model.value) !== -1)) {
-    model.value = slide.value;
+  if (moved || indexOf(model.value) !== -1) {
+    known = slide.value;
+    if (model.value !== slide.value) {
+      model.value = slide.value;
+    }
   }
   if (moved && byPeople) {
     // With several in view, their place says it. One label out of three would mislead.
@@ -272,6 +277,8 @@ const values = computed<Array<string>>((before) => {
 watch(
   [model, values],
   ([value, now], [was, before]) => {
+    const theirs = value !== known;
+    known = value;
     if (now !== before) {
       observe();
       if (ending !== undefined && value === was) {
@@ -279,7 +286,8 @@ watch(
       } else {
         show(wanted(), false);
       }
-    } else if (value !== settled && indexOf(value) !== -1) {
+    } else if (theirs && indexOf(value) !== -1) {
+      // Even the slide it was on, since the list can be on its way from there.
       show(indexOf(value), true);
     }
   },

@@ -661,6 +661,50 @@ describe("Carousel", () => {
       expect(value.value).toBe("s6");
     });
 
+    it("carousel/controllable: goes back when the app changes its mind before the list stops", async () => {
+      const { value, changes } = await mountBound("s4");
+      // Before the scroll has moved anything, on its way, and there but not yet still.
+      for (const wait of [0, 30, 100]) {
+        value.value = "s1";
+        await vi.advanceTimersByTimeAsync(wait);
+        value.value = "s4";
+        await settle();
+        expect([count(), value.value], `after ${wait}ms`).toEqual(["4 of 5", "s4"]);
+      }
+      expect(changes).toEqual([]);
+      expect(said()).toEqual([]);
+    });
+
+    it("carousel/controllable: goes on with a press when the app is late to take the value before it", async () => {
+      const value = ref("s1");
+      const late = (next: string) => setTimeout(() => (value.value = next), 200);
+      render({ render: () => photos({ modelValue: value.value, "onUpdate:modelValue": late }) });
+      await settle();
+      await press(next());
+      // The list has stopped and said so, and the app hasn't written it down yet.
+      await vi.advanceTimersByTimeAsync(300);
+      expect([count(), value.value]).toEqual(["2 of 5", "s1"]);
+      await press(next());
+      await settle();
+      expect([count(), value.value]).toEqual(["3 of 5", "s3"]);
+      expect(scrolls).toHaveLength(2);
+    });
+
+    it("carousel/controllable: goes where the app asks after it turned that slide down", async () => {
+      const value = ref("s1");
+      const refuse = vi.fn();
+      render({ render: () => photos({ modelValue: value.value, "onUpdate:modelValue": refuse }) });
+      await settle();
+      await press(next());
+      await settle();
+      expect(refuse).toHaveBeenCalledExactlyOnceWith("s2");
+      await press(previous());
+      await settle();
+      value.value = "s2";
+      await settle();
+      expect(count()).toBe("2 of 5");
+    });
+
     it("carousel/keeps-place: opens on its slide when it was hidden at first, or later", async () => {
       layout.hidden = true;
       const { value } = await mountBound("s3");
