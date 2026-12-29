@@ -445,6 +445,20 @@ const tags = [
 			<rect class="text" x="166" y="56" width="38" height="8" rx="4" />
 		</g>
 
+		<!-- Navbar: a page with its bar at the top, which has the brand, two links, a search and an action. -->
+		<g v-else-if="name === 'navbar'">
+			<rect class="paper" x="28" y="16" width="184" height="88" rx="8" />
+			<circle class="accent" cx="42" cy="32" r="5" />
+			<rect class="text" x="56" y="29" width="22" height="6" rx="3" />
+			<rect class="line" x="84" y="29" width="22" height="6" rx="3" />
+			<rect class="line" x="116" y="25" width="50" height="14" rx="4" />
+			<rect class="accent" x="174" y="25" width="28" height="14" rx="4" />
+			<rect class="line" x="28" y="47" width="184" height="1.5" />
+			<rect class="text" x="44" y="62" width="64" height="6" rx="3" />
+			<rect class="line" x="44" y="76" width="152" height="5" rx="2.5" />
+			<rect class="line" x="44" y="88" width="112" height="5" rx="2.5" />
+		</g>
+
 		<!-- Navigation menu: a row of a section and two links, with the section open under it. -->
 		<g v-else-if="name === 'navigation-menu'">
 			<rect class="text" x="44" y="24" width="36" height="6" rx="3" />
