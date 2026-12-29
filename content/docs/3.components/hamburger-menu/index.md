@@ -463,7 +463,7 @@ describe("HamburgerMenu", () => {
   });
 
   it("hamburger-menu/controlled: follows open when it's only bound one way, as in a Navigation Menu", async () => {
-    const { rerender } = render(HamburgerMenu, { props: { open: false, popovertarget: "list" } });
+    const { rerender } = render(HamburgerMenu, { props: { open: false } });
     await userEvent.click(button());
     await rerender({ open: true });
     expect(button()).toHaveAttribute("aria-expanded", "true");
