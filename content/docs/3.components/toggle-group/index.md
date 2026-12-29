@@ -53,7 +53,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 | Pattern  | The APG's [Radio Group](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) | The APG's [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/), as a toggle |
 | WCAG 2.2 | 1.3.1, 1.4.1, 1.4.3, 1.4.10, 1.4.11, 2.1.1, 2.4.7, 2.5.8 and 4.1.2, among others | The same                            |
 
-A question in a form, a set of panels and a single setting each have a component that fits better. [Toggle Group or something else?](/docs/components/toggle-group/ux#toggle-group-or-something-else) says which.
+Several groups and buttons for one thing, like the text they format, go together in a [Toolbar](/docs/components/toolbar). A question in a form, a set of panels and a single setting each have a component that fits better. [Toggle Group or something else?](/docs/components/toggle-group/ux#toggle-group-or-something-else) says which.
 
 ## Checklist
 

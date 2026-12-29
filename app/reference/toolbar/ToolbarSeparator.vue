@@ -17,9 +17,6 @@ const orientation = inject(toolbarOrientationKey, () => "horizontal" as const);
 
 @layer components {
   .toolbar-separator {
-    --toolbar--separator--color: color-mix(in srgb, var(--color--neutral-text) 60%, transparent);
-    --toolbar--separator--thickness: 1px;
-
     align-self: stretch;
     flex-shrink: 0;
     /* A border, since forced colors mode keeps borders and drops backgrounds. */

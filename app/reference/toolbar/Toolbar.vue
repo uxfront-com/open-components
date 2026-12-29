@@ -79,6 +79,9 @@ onBeforeUnmount(() => disconnect?.());
   .toolbar {
     /* Wide enough for a tool's focus ring, so it never runs under the next tool. */
     --toolbar--gap: 0.5rem;
+    /* On the toolbar, so one class sets them for every separator in it. The color has 3:1 on the page. */
+    --toolbar--separator--color: color-mix(in srgb, var(--color--neutral-text) 60%, transparent);
+    --toolbar--separator--thickness: 1px;
 
     display: flex;
     flex-wrap: wrap;

@@ -213,6 +213,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Toast |
 | Toaster |
 | Toggle Group |
+| Toolbar |
 | Tooltip |
 | Tree View |
 | Escape |
