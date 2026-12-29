@@ -38,6 +38,8 @@ import "~/reference/button/tokens.css";
 	</div>
 </template>
 
+<style src="../site-header.css"></style>
+
 <style>
 /* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .navbar-example {
@@ -45,9 +47,5 @@ import "~/reference/button/tokens.css";
 }
 .dark .navbar-example {
 	color-scheme: dark;
-}
-/* A demo's bar stays at the top of its own box, and this page already leaves room for its header. */
-:root:has(.navbar-example) {
-	scroll-padding-top: auto;
 }
 </style>

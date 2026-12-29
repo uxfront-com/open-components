@@ -205,6 +205,8 @@ const code = computed(() => {
 	</div>
 </template>
 
+<style src="./site-header.css"></style>
+
 <style>
 /* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
 .navbar-playground {
@@ -212,10 +214,6 @@ const code = computed(() => {
 }
 .dark .navbar-playground {
 	color-scheme: dark;
-}
-/* The bar stays at the top of its own box, and this page already leaves room for its header. */
-:root:has(.navbar-playground) {
-	scroll-padding-top: auto;
 }
 </style>
 
