@@ -436,6 +436,16 @@ The Navbar holds the brand, the main links, the search and the actions at the to
 - [DX](/docs/components/navbar/dx)
 - [AX](/docs/components/navbar/ax)
 :::
+:::components-hub-card{preview="app-layout"}
+[App Layout](/docs/components/app-layout)
+
+The App Layout frames every page of an app, with the top bar, the sidebar, one main landmark and a skip link, and decides what scrolls.
+
+- [UI](/docs/components/app-layout/ui)
+- [UX](/docs/components/app-layout/ux)
+- [DX](/docs/components/app-layout/dx)
+- [AX](/docs/components/app-layout/ax)
+:::
 :::components-hub-card{preview="navigation-menu"}
 [Navigation Menu](/docs/components/navigation-menu)
 
