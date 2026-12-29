@@ -107,6 +107,8 @@ function onSubmit(event: SubmitEvent) {
     return;
   }
   hold();
+  // The submit checks every control, so people have to change this one again before it's checked.
+  restartVisit();
   // Once every listener has had its say.
   setTimeout(() => {
     if (event.defaultPrevented) {
@@ -131,6 +133,10 @@ async function settle() {
   locked = false;
   waiting.value = false;
   listed.value = namesOf(errors.value);
+  if (visit && !visit.changed) {
+    // The app may have emptied it, like a password that's refused.
+    restartVisit();
+  }
   if (errors.value.length) {
     // The errors have to be in the page before focus moves, so screen readers read them.
     await nextTick();
@@ -152,16 +158,19 @@ watch(
   (value) => (value ? hold() : settle()),
 );
 
+// While the Form moves focus itself, people haven't left the control they're in.
+let moving = false;
+
 function focusProblem() {
   const box = summaryBox();
+  const control = form.value && firstWrong(form.value, errors.value);
+  moving = true;
   if (box) {
     box.focus();
-    return;
-  }
-  const control = form.value && firstWrong(form.value, errors.value);
-  if (control) {
+  } else if (control) {
     reach(control);
   }
+  moving = false;
 }
 
 function onLink(event: MouseEvent, error: FormError) {
@@ -178,8 +187,10 @@ function onLink(event: MouseEvent, error: FormError) {
 interface Visit {
   name: string;
   value: string;
+  /** Whether people changed it since then. */
+  changed: boolean;
 }
-// The control people are in, and what it held as they reached it.
+// The control people are in, and what it held as they reached it or last sent the form.
 let visit: Visit | undefined;
 let pressed = false;
 let leftWhilePressed: Visit | undefined;
@@ -191,7 +202,14 @@ function onFocusin(event: FocusEvent) {
 function startVisit(target: EventTarget | null) {
   const name = form.value ? nameAt(form.value, target) : undefined;
   if (form.value && name !== visit?.name) {
-    visit = name === undefined ? undefined : { name, value: valueOf(form.value, name) };
+    visit = name === undefined ? undefined : { name, value: valueOf(form.value, name), changed: false };
+  }
+}
+
+function restartVisit() {
+  if (form.value && visit) {
+    visit.value = valueOf(form.value, visit.name);
+    visit.changed = false;
   }
 }
 
@@ -207,6 +225,9 @@ function onFocusout(event: FocusEvent) {
   }
   const left = visit;
   visit = undefined;
+  if (moving) {
+    return;
+  }
   if (pressed) {
     // An error that shows between a press and its release would move the button under the pointer.
     leftWhilePressed = left;
@@ -243,8 +264,17 @@ function leave({ name, value }: Visit) {
 }
 
 async function onChange(event: Event) {
+  // A browser fires `change` as focus moves, and here it's the Form that moved it.
+  if (moving) {
+    return;
+  }
   unread.value = false;
   const name = form.value ? nameAt(form.value, event.target) : undefined;
+  // Its `change` can be the last thing that happens in a visit, so this keeps hold of the visit.
+  const current = visit?.name === name ? visit : undefined;
+  if (current) {
+    current.changed = true;
+  }
   if (name === undefined || !namesOf(errors.value).includes(name)) {
     return;
   }
@@ -253,13 +283,13 @@ async function onChange(event: Event) {
   if (!form.value) {
     return;
   }
-  if (visit?.name === name) {
+  if (current) {
     const value = valueOf(form.value, name);
-    if (value === visit.value) {
+    if (value === current.value) {
       // Its `change`, right after an `input` that was checked already.
       return;
     }
-    visit.value = value;
+    current.value = value;
   }
   emit("check", name);
 }

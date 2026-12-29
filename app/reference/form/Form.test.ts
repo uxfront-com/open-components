@@ -539,6 +539,20 @@ describe("Form", () => {
       expect(checked).toHaveBeenCalledTimes(1);
     });
 
+    it("asks for nothing more as people leave a group that was checked at their last change", async () => {
+      const user = userEvent.setup();
+      // The answer is still wrong, so the error stays.
+      const onCheck = vi.fn();
+      invitation({ names: ["delivery"], start: [{ name: "delivery", message: WORDS.delivery }], props: { onCheck } });
+      await user.click(screen.getByRole("radio", { name: "Post" }));
+      await user.keyboard("{ArrowDown}");
+      await pause();
+      onCheck.mockClear();
+      await user.tab();
+      await pause();
+      expect(onCheck).not.toHaveBeenCalled();
+    });
+
     it("asks once a control that draws its own value has the new one", async () => {
       const user = userEvent.setup();
       const color = ref("");
@@ -641,6 +655,96 @@ describe("Form", () => {
       await user.type(emailInput(), "s");
       await waitFor(() => expect(noSummary()).toBeNull());
       expect(emailInput()).not.toHaveAttribute("aria-invalid");
+    });
+
+    // The app refuses the email it's sent, after `during` has had its turn.
+    const refused = (options: { summary?: boolean; during?: () => unknown } = {}) => {
+      const view = invitation({
+        names: ["name", "email"],
+        props: { summary: options.summary ?? true },
+        send: async () => {
+          view.props.loading = true;
+          await options.during?.();
+          await pause(10);
+          view.errors.value = [{ name: "email", message: "Ada is already invited" }];
+          view.props.loading = false;
+        },
+      });
+      return view;
+    };
+
+    it("stays when people sent the form with Enter in its field", async () => {
+      const user = userEvent.setup();
+      const { errors, checked } = refused();
+      await user.type(nameInput(), "Ada");
+      await user.type(emailInput(), "ada@example.com{Enter}");
+      await pause(60);
+      expect(errors.value).toHaveLength(1);
+      expect(summary()).toHaveFocus();
+      expect(links()).toEqual(["Ada is already invited"]);
+      expect(checked).not.toHaveBeenCalledWith("email");
+    });
+
+    it("stays when people leave its field with nothing changed since, with the summary off", async () => {
+      const user = userEvent.setup();
+      const { errors } = refused({ summary: false });
+      await user.type(nameInput(), "Ada");
+      await user.type(emailInput(), "ada@example.com{Enter}");
+      await pause(60);
+      expect(emailInput()).toHaveFocus();
+      await user.tab();
+      await pause();
+      expect(errors.value).toHaveLength(1);
+      expect(status()).toHaveTextContent("There's a problem");
+    });
+
+    it("stays when the app clears what it refused, like a password", async () => {
+      const user = userEvent.setup();
+      const password = () => screen.getByLabelText<HTMLInputElement>("Password");
+      const { errors, props, checked } = invitation({
+        names: ["email"],
+        props: { summary: false },
+        extra: () => h("input", { id: "password", name: "password", "aria-label": "Password" }),
+        send: async () => {
+          props.loading = true;
+          await pause(10);
+          password().value = "";
+          errors.value = [{ name: "password", message: "That password doesn't match" }];
+          props.loading = false;
+        },
+      });
+      await user.type(emailInput(), "ada@example.com");
+      await user.type(password(), "wrong{Enter}");
+      await pause(60);
+      expect(password()).toHaveValue("");
+      await user.tab();
+      await pause();
+      expect(checked).not.toHaveBeenCalledWith("password");
+      expect(errors.value).toHaveLength(1);
+    });
+
+    it("stays as focus moves to the summary, even when people typed on while it was sent", async () => {
+      const user = userEvent.setup();
+      const { errors } = refused({ during: () => user.type(emailInput(), "s") });
+      await user.type(nameInput(), "Ada");
+      await user.type(emailInput(), "ada@example.com{Enter}");
+      await pause(80);
+      expect(errors.value).toHaveLength(1);
+      expect(summary()).toHaveFocus();
+      // The browser fires `change` as focus moves, and that isn't people who have read it.
+      expect(alertIn()).not.toBeNull();
+    });
+
+    it("is checked as people leave its field, when they typed on while it was sent", async () => {
+      const user = userEvent.setup();
+      const { checked } = refused({ summary: false, during: () => user.type(emailInput(), "s") });
+      await user.type(nameInput(), "Ada");
+      await user.type(emailInput(), "ada@example.com{Enter}");
+      await pause(80);
+      checked.mockClear();
+      await user.tab();
+      await pause();
+      expect(checked).toHaveBeenCalledExactlyOnceWith("email");
     });
   });
 
