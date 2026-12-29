@@ -218,6 +218,16 @@ The Field Group joins separate controls that do one task together, like a curren
 - [DX](/docs/components/field-group/dx)
 - [AX](/docs/components/field-group/ax)
 :::
+:::components-hub-card{preview="toolbar"}
+[Toolbar](/docs/components/toolbar)
+
+The Toolbar keeps the tools for one thing in one tab stop, and the arrow keys move between them.
+
+- [UI](/docs/components/toolbar/ui)
+- [UX](/docs/components/toolbar/ux)
+- [DX](/docs/components/toolbar/dx)
+- [AX](/docs/components/toolbar/ax)
+:::
 :::components-hub-card{preview="file-upload"}
 [File Upload](/docs/components/file-upload)
 

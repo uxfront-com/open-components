@@ -288,6 +288,20 @@ const tags = [
 			<rect class="on-accent" x="168" y="57" width="32" height="6" rx="3" />
 		</g>
 
+		<!-- Toolbar: two tools and two toggles with a separator between them, and focus on the first. -->
+		<g v-else-if="name === 'toolbar'">
+			<rect class="paper" x="24" y="44" width="40" height="32" rx="8" />
+			<rect class="text" x="34" y="57" width="20" height="6" rx="3" />
+			<rect class="stroke" x="20" y="40" width="48" height="40" rx="11" />
+			<rect class="paper" x="72" y="44" width="40" height="32" rx="8" />
+			<rect class="text" x="82" y="57" width="20" height="6" rx="3" />
+			<path class="stroke" d="M120 44 v32" />
+			<rect class="accent" x="128" y="44" width="40" height="32" rx="8" />
+			<rect class="on-accent" x="138" y="57" width="20" height="6" rx="3" />
+			<rect class="paper" x="176" y="44" width="40" height="32" rx="8" />
+			<rect class="text" x="186" y="57" width="20" height="6" rx="3" />
+		</g>
+
 		<!-- Dialog: a modal over a dimmed page, with its title, text and actions. -->
 		<g v-else-if="name === 'dialog'">
 			<rect class="line" x="20" y="16" width="80" height="6" rx="3" />
