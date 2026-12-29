@@ -10,7 +10,7 @@ import Link from "~/reference/link/Link.vue";
 		<div class="grid gap-4">
 			<ChatMessage author="You" side="end" time="10:41">
 				<p>Can people read this at arm's length?</p>
-				<p class="mt-2"><Link href="#attachments">poster.pdf (240 KB)</Link></p>
+				<p class="mt-2"><Link href="#attachments-sources-and-reasoning">poster.pdf (240 KB)</Link></p>
 			</ChatMessage>
 			<ChatMessage author="Claude" time="10:42">
 				<details>

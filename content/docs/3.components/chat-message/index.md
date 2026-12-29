@@ -91,7 +91,7 @@ export type { ChatMessageLabels, ChatMessageStatus } from "./announcement";
 </script>
 
 <script setup lang="ts">
-import { onMounted, useId, useTemplateRef, watch } from "vue";
+import { Comment, Fragment, Text, isVNode, onMounted, useId, useTemplateRef, watch } from "vue";
 import { announce as say, announceOnMount } from "../button/announce";
 import { announcement, statusLabel } from "./announcement";
 import type { ChatMessageLabels, ChatMessageStatus } from "./announcement";
@@ -143,7 +143,7 @@ const {
   size = "md",
 } = defineProps<ChatMessageProps>();
 
-defineSlots<{
+const slots = defineSlots<{
   /** What the message says: text, code, pictures, attachments or sources. */
   default?: () => unknown;
   /** The author's picture. It's decoration, since the name is beside it, so it holds no control. */
@@ -155,6 +155,27 @@ defineSlots<{
 const id = useId();
 const root = useTemplateRef<HTMLElement>("root");
 const content = useTemplateRef<HTMLElement>("content");
+
+// Nothing to read or look at, like the space a template leaves around text that hasn't arrived, or
+// a paragraph still without its first word. CSS can't tell, since `:empty` doesn't match a space.
+function isBlank(content: unknown): boolean {
+  if (Array.isArray(content)) {
+    return content.every(isBlank);
+  }
+  if (!isVNode(content)) {
+    // Vue renders nothing for `false`, which `condition && …` leaves.
+    return typeof content === "boolean" || !String(content ?? "").trim();
+  }
+  if (content.type === "p") {
+    return !content.props?.innerHTML && !content.props?.textContent && isBlank(content.children);
+  }
+  if (content.type === Text || content.type === Fragment) {
+    return isBlank(content.children);
+  }
+  return content.type === Comment;
+}
+// A reply that's waiting, or that failed or stopped before its first word, has no empty bubble.
+const hasContent = () => status !== "waiting" && !isBlank(slots.default?.());
 
 // What the message has to say as it reaches a status, or an empty string.
 const spoken = (previous?: ChatMessageStatus) =>
@@ -206,7 +227,7 @@ watch(
         <time v-if="time" :id="`${id}-time`" data-slot="time" :datetime="datetime">{{ time }}</time>
         <span v-if="edited" data-slot="edited">{{ labels?.edited ?? "Edited" }}</span>
       </div>
-      <div v-if="status !== 'waiting' && $slots.default" ref="content" data-slot="content" :lang="lang" :dir="dir">
+      <div v-if="hasContent()" ref="content" data-slot="content" :lang="lang" :dir="dir">
         <slot />
       </div>
       <!-- No role here: the message says each change once, through the page's shared region. -->
@@ -337,10 +358,6 @@ watch(
     border: 1px solid var(--chat-message--content--border-color);
     border-radius: var(--chat-message--content--radius);
     background-color: var(--chat-message--content--background);
-  }
-  /* A reply that failed or stopped before its first word has no empty bubble. */
-  .chat-message > [data-slot="body"] > [data-slot="content"]:is(:empty, :has(> p:only-child:empty)) {
-    display: none;
   }
   .chat-message > [data-slot="body"] > [data-slot="content"] :deep(> :first-child) {
     margin-block-start: 0;
@@ -527,9 +544,10 @@ function sentences(root: HTMLElement): string {
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick, reactive, ref } from "vue";
+import { createCommentVNode, createSSRApp, h, nextTick, reactive, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
 import Avatar from "../avatar/Avatar.vue";
+import { prepareAnnouncer } from "../button/announce";
 import Button from "../button/Button.vue";
 import ChatMessage from "./ChatMessage.vue";
 import type { ChatMessageProps, ChatMessageStatus } from "./ChatMessage.vue";
@@ -659,6 +677,20 @@ describe("ChatMessage", () => {
     it("says that it's replying when it never waited", async () => {
       render(ChatMessage, { props: { author: "Claude", status: "streaming", announce: "status" } });
       expect(heard()).toEqual(["Claude: Replying"]);
+    });
+
+    it("says that it's replying again when a failed reply goes on without waiting", async () => {
+      const { to } = stream();
+      await to("failed");
+      await to("streaming");
+      expect(heard()).toEqual(["Claude: Waiting for a reply", "Claude: Failed", "Claude: Replying"]);
+    });
+
+    it("waits for a region that something else has just added, or NVDA and JAWS miss it", () => {
+      prepareAnnouncer();
+      render(ChatMessage, { props: { author: "Claude", status: "waiting", announce: "status" } });
+      expect(document.querySelectorAll('[role="status"] > *')).toHaveLength(0);
+      expect(heard()).toEqual(["Claude: Waiting for a reply"]);
     });
 
     it("reads the whole message out with `message`, the last chunk included", async () => {
@@ -1033,6 +1065,33 @@ describe("ChatMessage", () => {
       const text = render(ChatMessage, { props: { author: "Ada" }, slots: { default: () => "Hi" } });
       expect(slots(text.container)).toEqual(["body", "header", "author", "content"]);
       expect(root(text.container)).not.toHaveAttribute("data-continued");
+    });
+
+    // What a template leaves for `{{ text }}` with no text yet, like the space before the next tag.
+    it.each<[string, () => unknown]>([
+      ["nothing", () => []],
+      ["a space", () => " "],
+      ["a paragraph with a condition that's false", () => h("p", [false])],
+      ["a comment", () => createCommentVNode("v-if")],
+      ["a paragraph with no words", () => [h("p", " "), " "]],
+      ["a list of them", () => [[h("p"), h("p", [""])]]],
+    ])("has no bubble around %s", (_, content) => {
+      const { container } = render(ChatMessage, {
+        props: { author: "Claude", status: "failed" },
+        slots: { default: content },
+      });
+      expect(slots(container)).toEqual(["body", "header", "author", "status"]);
+    });
+
+    it.each<[string, () => unknown]>([
+      ["a picture", () => h("img", { alt: "", src: "/sales.png" })],
+      ["a paragraph with a picture", () => h("p", [h("img", { alt: "", src: "/sales.png" })])],
+      ["a paragraph set as HTML", () => h("p", { innerHTML: "Hi" })],
+      ["a paragraph set as text", () => h("p", { textContent: "Hi" })],
+      ["a number", () => h("p", [0])],
+    ])("keeps the bubble around %s", (_, content) => {
+      const { container } = render(ChatMessage, { props: { author: "Claude" }, slots: { default: content } });
+      expect(part(container, "content")).toBeInTheDocument();
     });
   });
 

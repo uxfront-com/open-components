@@ -3,7 +3,7 @@ export type { ChatMessageLabels, ChatMessageStatus } from "./announcement";
 </script>
 
 <script setup lang="ts">
-import { onMounted, useId, useTemplateRef, watch } from "vue";
+import { Comment, Fragment, Text, isVNode, onMounted, useId, useTemplateRef, watch } from "vue";
 import { announce as say, announceOnMount } from "../button/announce";
 import { announcement, statusLabel } from "./announcement";
 import type { ChatMessageLabels, ChatMessageStatus } from "./announcement";
@@ -55,7 +55,7 @@ const {
   size = "md",
 } = defineProps<ChatMessageProps>();
 
-defineSlots<{
+const slots = defineSlots<{
   /** What the message says: text, code, pictures, attachments or sources. */
   default?: () => unknown;
   /** The author's picture. It's decoration, since the name is beside it, so it holds no control. */
@@ -67,6 +67,27 @@ defineSlots<{
 const id = useId();
 const root = useTemplateRef<HTMLElement>("root");
 const content = useTemplateRef<HTMLElement>("content");
+
+// Nothing to read or look at, like the space a template leaves around text that hasn't arrived, or
+// a paragraph still without its first word. CSS can't tell, since `:empty` doesn't match a space.
+function isBlank(content: unknown): boolean {
+  if (Array.isArray(content)) {
+    return content.every(isBlank);
+  }
+  if (!isVNode(content)) {
+    // Vue renders nothing for `false`, which `condition && …` leaves.
+    return typeof content === "boolean" || !String(content ?? "").trim();
+  }
+  if (content.type === "p") {
+    return !content.props?.innerHTML && !content.props?.textContent && isBlank(content.children);
+  }
+  if (content.type === Text || content.type === Fragment) {
+    return isBlank(content.children);
+  }
+  return content.type === Comment;
+}
+// A reply that's waiting, or that failed or stopped before its first word, has no empty bubble.
+const hasContent = () => status !== "waiting" && !isBlank(slots.default?.());
 
 // What the message has to say as it reaches a status, or an empty string.
 const spoken = (previous?: ChatMessageStatus) =>
@@ -118,7 +139,7 @@ watch(
         <time v-if="time" :id="`${id}-time`" data-slot="time" :datetime="datetime">{{ time }}</time>
         <span v-if="edited" data-slot="edited">{{ labels?.edited ?? "Edited" }}</span>
       </div>
-      <div v-if="status !== 'waiting' && $slots.default" ref="content" data-slot="content" :lang="lang" :dir="dir">
+      <div v-if="hasContent()" ref="content" data-slot="content" :lang="lang" :dir="dir">
         <slot />
       </div>
       <!-- No role here: the message says each change once, through the page's shared region. -->
@@ -249,10 +270,6 @@ watch(
     border: 1px solid var(--chat-message--content--border-color);
     border-radius: var(--chat-message--content--radius);
     background-color: var(--chat-message--content--background);
-  }
-  /* A reply that failed or stopped before its first word has no empty bubble. */
-  .chat-message > [data-slot="body"] > [data-slot="content"]:is(:empty, :has(> p:only-child:empty)) {
-    display: none;
   }
   .chat-message > [data-slot="body"] > [data-slot="content"] :deep(> :first-child) {
     margin-block-start: 0;

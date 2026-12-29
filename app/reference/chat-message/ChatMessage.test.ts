@@ -1,9 +1,10 @@
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick, reactive, ref } from "vue";
+import { createCommentVNode, createSSRApp, h, nextTick, reactive, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
 import Avatar from "../avatar/Avatar.vue";
+import { prepareAnnouncer } from "../button/announce";
 import Button from "../button/Button.vue";
 import ChatMessage from "./ChatMessage.vue";
 import type { ChatMessageProps, ChatMessageStatus } from "./ChatMessage.vue";
@@ -133,6 +134,20 @@ describe("ChatMessage", () => {
     it("says that it's replying when it never waited", async () => {
       render(ChatMessage, { props: { author: "Claude", status: "streaming", announce: "status" } });
       expect(heard()).toEqual(["Claude: Replying"]);
+    });
+
+    it("says that it's replying again when a failed reply goes on without waiting", async () => {
+      const { to } = stream();
+      await to("failed");
+      await to("streaming");
+      expect(heard()).toEqual(["Claude: Waiting for a reply", "Claude: Failed", "Claude: Replying"]);
+    });
+
+    it("waits for a region that something else has just added, or NVDA and JAWS miss it", () => {
+      prepareAnnouncer();
+      render(ChatMessage, { props: { author: "Claude", status: "waiting", announce: "status" } });
+      expect(document.querySelectorAll('[role="status"] > *')).toHaveLength(0);
+      expect(heard()).toEqual(["Claude: Waiting for a reply"]);
     });
 
     it("reads the whole message out with `message`, the last chunk included", async () => {
@@ -507,6 +522,33 @@ describe("ChatMessage", () => {
       const text = render(ChatMessage, { props: { author: "Ada" }, slots: { default: () => "Hi" } });
       expect(slots(text.container)).toEqual(["body", "header", "author", "content"]);
       expect(root(text.container)).not.toHaveAttribute("data-continued");
+    });
+
+    // What a template leaves for `{{ text }}` with no text yet, like the space before the next tag.
+    it.each<[string, () => unknown]>([
+      ["nothing", () => []],
+      ["a space", () => " "],
+      ["a paragraph with a condition that's false", () => h("p", [false])],
+      ["a comment", () => createCommentVNode("v-if")],
+      ["a paragraph with no words", () => [h("p", " "), " "]],
+      ["a list of them", () => [[h("p"), h("p", [""])]]],
+    ])("has no bubble around %s", (_, content) => {
+      const { container } = render(ChatMessage, {
+        props: { author: "Claude", status: "failed" },
+        slots: { default: content },
+      });
+      expect(slots(container)).toEqual(["body", "header", "author", "status"]);
+    });
+
+    it.each<[string, () => unknown]>([
+      ["a picture", () => h("img", { alt: "", src: "/sales.png" })],
+      ["a paragraph with a picture", () => h("p", [h("img", { alt: "", src: "/sales.png" })])],
+      ["a paragraph set as HTML", () => h("p", { innerHTML: "Hi" })],
+      ["a paragraph set as text", () => h("p", { textContent: "Hi" })],
+      ["a number", () => h("p", [0])],
+    ])("keeps the bubble around %s", (_, content) => {
+      const { container } = render(ChatMessage, { props: { author: "Claude" }, slots: { default: content } });
+      expect(part(container, "content")).toBeInTheDocument();
     });
   });
 
