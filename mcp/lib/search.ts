@@ -53,14 +53,16 @@ export function terms(text: string): Array<string> {
 		);
 }
 
+// Whether a word is a term, or one the term starts.
+const matches = (word: string, term: string) =>
+	word === term || (term.length >= 3 && word.startsWith(term));
+
 // How often a document has a term, counting words it starts at less than an exact match.
 const frequency = (document: Document, term: string) => {
 	let total = 0;
 	for (const [word, count] of document.terms) {
-		if (word === term) {
-			total += count;
-		} else if (term.length >= 3 && word.startsWith(term)) {
-			total += count * 0.7;
+		if (matches(word, term)) {
+			total += word === term ? count : count * 0.7;
 		}
 	}
 	return total;
@@ -154,6 +156,34 @@ export function createSearch(standard: Standard) {
 	}
 	const average = documents.reduce((sum, document) => sum + document.length, 0) / documents.length;
 
+	// The documents each word is in, so a search only reads the ones a term matches.
+	const index = new Map<string, Array<Document>>();
+	for (const document of documents) {
+		for (const word of document.terms.keys()) {
+			const containing = index.get(word);
+			if (containing) {
+				containing.push(document);
+			} else {
+				index.set(word, [document]);
+			}
+		}
+	}
+	// How often each document that has a term has it.
+	const frequencies = (term: string) => {
+		const found = new Map<Document, number>();
+		for (const [word, containing] of index) {
+			if (!matches(word, term)) {
+				continue;
+			}
+			for (const document of containing) {
+				if (!found.has(document)) {
+					found.set(document, frequency(document, term));
+				}
+			}
+		}
+		return found;
+	};
+
 	return (
 		query: string,
 		options: { component?: string; type?: "section" | "rule"; limit: number },
@@ -165,26 +195,22 @@ export function createSearch(standard: Standard) {
 				(!options.type || document.result.type === options.type),
 		);
 
-		// How rare each term is across the standard, so a rare term counts for more.
-		const idf = new Map(
-			wanted.map((term) => {
-				const df = documents.filter((document) => frequency(document, term)).length;
-				return [term, Math.log(1 + (documents.length - df + 0.5) / (df + 0.5))];
-			}),
-		);
+		const found = wanted.map((term) => {
+			const counts = frequencies(term);
+			const df = counts.size;
+			// How rare the term is across the standard, so a rare term counts for more.
+			return { counts, idf: Math.log(1 + (documents.length - df + 0.5) / (df + 0.5)) };
+		});
 
 		const scored = pool.flatMap((document) => {
 			let score = 0;
 			let matched = 0;
-			for (const term of wanted) {
-				const tf = frequency(document, term);
+			for (const { counts, idf } of found) {
+				const tf = counts.get(document);
 				if (!tf) {
 					continue;
 				}
-				// Every wanted term has its idf, so the fallback never applies.
-				score +=
-					((idf.get(term) ?? 0) * tf * 2.2) /
-					(tf + 1.2 * (0.25 + (0.75 * document.length) / average));
+				score += (idf * tf * 2.2) / (tf + 1.2 * (0.25 + (0.75 * document.length) / average));
 				matched++;
 			}
 			return matched

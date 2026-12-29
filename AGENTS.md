@@ -245,7 +245,7 @@ The code reads these headings by their text, so they keep it, capitals included.
 | Prompts | `mcp/lib/prompts.test.ts:68` |
 | Reference implementation | `mcp/lib/standard.ts:258` and `scripts/check-mcp.mjs:472` |
 | FAQ | `server/lib/raw.ts:112` |
-| Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:128` |
+| Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:130` |
 | User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:472` |
 | User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:472` |
 | Developer Experience (DX) | `mcp/lib/pages.test.ts:96` and `plugins/open-components/skills/build-component/SKILL.md:27` |
