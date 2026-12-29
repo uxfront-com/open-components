@@ -98,7 +98,7 @@ export interface AppLayoutProps {
 </script>
 
 <script setup lang="ts">
-import { Comment, Fragment, nextTick, ref, useId, useTemplateRef } from "vue";
+import { Comment, Fragment, useId, useTemplateRef } from "vue";
 import type { Slot, VNode } from "vue";
 
 const { scroll = "page", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
@@ -126,23 +126,38 @@ const isFilled = (nodes: Array<VNode>): boolean =>
   nodes.some((node) => node.type !== Comment && (node.type !== Fragment || isFilled(node.children as Array<VNode>)));
 const has = (slot?: Slot) => !!slot && isFilled(slot());
 
-// The one thing the script does. A `<main>` that always took focus would take it on every click on
-// plain text, and the next Tab would start again at the top of the page's content. So it takes
-// focus only while people use the link, and gives that up as focus moves on.
-const skipped = ref(false);
-
-async function onSkip(event: MouseEvent) {
+// The script keeps one promise: the `<main>` takes focus from the skip link and from the keyboard,
+// and never from a click. A `<main>` that took focus on a click on plain text would send the next
+// Tab back to the top of the page's content.
+function onSkip(event: MouseEvent) {
   // A press with a modifier opens the link somewhere else, which is the browser's to do.
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return;
   }
   // The link's own jump would leave a `#` in the address, and Back would then step through it.
   event.preventDefault();
-  skipped.value = true;
-  await nextTick();
+  // A page's `<main>` takes focus only for this, and gives that up as focus moves on.
+  if (!main.value?.hasAttribute("tabindex")) {
+    main.value?.setAttribute("tabindex", "-1");
+    main.value?.addEventListener("blur", () => main.value?.removeAttribute("tabindex"), { once: true });
+  }
   main.value?.focus({ preventScroll: true });
   // The page's scroll padding keeps the start of the content below a header that stays.
   main.value?.scrollIntoView({ block: "start" });
+}
+
+// The browser gives focus to what takes it as the press starts. For that moment the `<main>` takes
+// none, so Tab goes on from where people pressed.
+function onPress() {
+  const tabindex = main.value?.getAttribute("tabindex");
+  if (!tabindex) {
+    return;
+  }
+  main.value?.removeAttribute("tabindex");
+  // A region that scrolls takes focus from the keyboard again once the press is over.
+  if (scroll === "content") {
+    setTimeout(() => main.value?.setAttribute("tabindex", tabindex));
+  }
 }
 </script>
 
@@ -158,8 +173,8 @@ async function onSkip(event: MouseEvent) {
       :id="mainId"
       ref="main"
       data-slot="main"
-      :tabindex="scroll === 'content' ? 0 : skipped ? -1 : undefined"
-      @blur="skipped = false"
+      :tabindex="scroll === 'content' ? 0 : undefined"
+      @mousedown="onPress"
     >
       <slot />
     </main>
@@ -224,7 +239,6 @@ async function onSkip(event: MouseEvent) {
   }
   .app-layout > [data-slot="aside"] {
     grid-area: aside;
-    box-sizing: border-box;
     width: var(--app-layout--aside--width);
     overflow-wrap: break-word;
     /* A border, since forced colors mode keeps borders and drops shadows. */
@@ -288,8 +302,19 @@ async function onSkip(event: MouseEvent) {
     }
     .app-layout[data-scroll="content"] > :is([data-slot="sidebar"], [data-slot="main"], [data-slot="aside"]) {
       align-self: stretch;
-      min-height: 0;
       overflow-y: auto;
+    }
+  }
+
+  /* Beside a page that scrolls, the footer is in the content's column, at the end of the page. A
+     side part that stays is as tall as the screen, so a footer across the bottom would end up
+     under both of them, with whatever has focus in it. */
+  @media (width >= 48rem) {
+    .app-layout[data-scroll="page"] {
+      grid-template-areas:
+        "header header header"
+        "sidebar main aside"
+        "sidebar footer aside";
     }
   }
 
@@ -577,6 +602,40 @@ describe("AppLayout", () => {
     });
   });
 
+  describe("a click in the page", () => {
+    it("app-layout/skip-target: takes focus off the main after a skip, so Tab goes on from the click", async () => {
+      const user = userEvent.setup();
+      mount();
+      const main = screen.getByRole("main");
+      await user.click(skipLink());
+      expect(main).toHaveFocus();
+
+      await user.click(screen.getByText("Three new messages."));
+      expect(main).not.toHaveFocus();
+      expect(main).not.toHaveAttribute("tabindex");
+    });
+
+    it("app-layout/skip-target: gives a main that scrolls no focus on a click, and keeps its place in the Tab order", async () => {
+      const user = userEvent.setup();
+      mount({ scroll: "content" });
+      const main = screen.getByRole("main");
+
+      await user.click(screen.getByText("Three new messages."));
+      expect(main).not.toHaveFocus();
+      await vi.waitFor(() => expect(main).toHaveAttribute("tabindex", "0"));
+
+      // It had focus from the keyboard, and the click takes it away.
+      main.focus();
+      await user.click(screen.getByText("Three new messages."));
+      expect(main).not.toHaveFocus();
+      await vi.waitFor(() => expect(main).toHaveAttribute("tabindex", "0"));
+
+      // A click on a control in it still gives that control focus.
+      await user.click(screen.getByRole("link", { name: "First message" }));
+      expect(screen.getByRole("link", { name: "First message" })).toHaveFocus();
+    });
+  });
+
   describe("what scrolls", () => {
     it("app-layout/page-scrolls: lets the page scroll unless the app asks for the content", () => {
       mount();
@@ -626,6 +685,35 @@ describe("AppLayout", () => {
       expect(screen.getByRole("main")).not.toContainElement(screen.getByRole("contentinfo"));
     });
 
+    it("app-layout/focus-not-covered: ends the page's footer between the side parts that stay", () => {
+      // A side part that stays is as tall as the screen at the end of the page too, so a footer
+      // across the bottom would be under it there.
+      const wide = inside("width >= 48rem").match(/\.app-layout\[data-scroll="page"\] \{\s*grid-template-areas:([^;]+);/)![1]!;
+      expect([...wide.matchAll(/"([a-z ]+)"/g)].map(([, row]) => row)).toEqual([
+        "header header header",
+        "sidebar main aside",
+        "sidebar footer aside",
+      ]);
+      // Across the bottom it stays where nothing is beside it: in one column, and under a region that scrolls.
+      expect(styles).toMatch(/"footer footer footer" auto\s*\/ auto minmax\(0, 1fr\) auto;/);
+      expect(styles).not.toMatch(/data-scroll="content"\] \{[^}]*grid-template-areas/);
+    });
+
+    it("app-layout/focus-not-covered: keeps the skip link over a header that stays", () => {
+      const link = styles.match(/\.app-layout > \[data-slot="skip-link"\] \{([^}]*)\}/)![1]!;
+      expect(link).toMatch(/z-index: calc\(var\(--app-layout--header--z-index\) \+ 1\);/);
+    });
+
+    it("app-layout/scroller-focusable: hides the ring only on a main that has focus from the skip link", () => {
+      const [, selector] = styles.match(/(\.app-layout[^{}]*)\{\s*outline: none;\s*\}/)!;
+      expect(selector!.trim()).toBe('.app-layout > [data-slot="main"][tabindex="-1"]');
+      expect(styles.match(/outline: none;/g)).toHaveLength(1);
+      // Forced colors mode draws both rings in the color it uses for focus.
+      expect(inside("forced-colors: active")).toMatch(
+        /\[data-slot="skip-link"\]:focus-visible,\s*\.app-layout > \[data-slot="main"\]:focus-visible \{\s*outline-color: Highlight;/,
+      );
+    });
+
     it("app-layout/panel-in-reach: makes a side part that stays as tall as the room under the header, and lets it scroll", () => {
       const stays = inside(TALL).match(/\[data-scroll="page"\] > :is\(\[data-slot="sidebar"\], \[data-slot="aside"\]\) \{([^}]*)\}/)![1]!;
       expect(stays).toMatch(/position: sticky;/);
@@ -654,6 +742,8 @@ describe("AppLayout", () => {
       expect(areas(template)).toEqual(["header", "sidebar", "main", "aside", "footer"]);
       // The end panel gives up its width, and the main can get narrower than what's in it.
       expect(inside(SMALL)).toMatch(/\[data-slot="aside"\] \{\s*width: auto;/);
+      // In a frame as tall as the screen, the end panel under the content takes 40% of it at most.
+      expect(inside(SMALL)).toMatch(/grid-template-rows: auto auto minmax\(0, 1fr\) fit-content\(40%\) auto;/);
       expect(styles).toMatch(/\[data-slot="main"\] \{[^}]*min-width: 0;\s*overflow-wrap: break-word;/);
     });
 

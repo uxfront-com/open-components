@@ -10,7 +10,7 @@ export interface AppLayoutProps {
 </script>
 
 <script setup lang="ts">
-import { Comment, Fragment, nextTick, ref, useId, useTemplateRef } from "vue";
+import { Comment, Fragment, useId, useTemplateRef } from "vue";
 import type { Slot, VNode } from "vue";
 
 const { scroll = "page", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
@@ -38,23 +38,38 @@ const isFilled = (nodes: Array<VNode>): boolean =>
   nodes.some((node) => node.type !== Comment && (node.type !== Fragment || isFilled(node.children as Array<VNode>)));
 const has = (slot?: Slot) => !!slot && isFilled(slot());
 
-// The one thing the script does. A `<main>` that always took focus would take it on every click on
-// plain text, and the next Tab would start again at the top of the page's content. So it takes
-// focus only while people use the link, and gives that up as focus moves on.
-const skipped = ref(false);
-
-async function onSkip(event: MouseEvent) {
+// The script keeps one promise: the `<main>` takes focus from the skip link and from the keyboard,
+// and never from a click. A `<main>` that took focus on a click on plain text would send the next
+// Tab back to the top of the page's content.
+function onSkip(event: MouseEvent) {
   // A press with a modifier opens the link somewhere else, which is the browser's to do.
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return;
   }
   // The link's own jump would leave a `#` in the address, and Back would then step through it.
   event.preventDefault();
-  skipped.value = true;
-  await nextTick();
+  // A page's `<main>` takes focus only for this, and gives that up as focus moves on.
+  if (!main.value?.hasAttribute("tabindex")) {
+    main.value?.setAttribute("tabindex", "-1");
+    main.value?.addEventListener("blur", () => main.value?.removeAttribute("tabindex"), { once: true });
+  }
   main.value?.focus({ preventScroll: true });
   // The page's scroll padding keeps the start of the content below a header that stays.
   main.value?.scrollIntoView({ block: "start" });
+}
+
+// The browser gives focus to what takes it as the press starts. For that moment the `<main>` takes
+// none, so Tab goes on from where people pressed.
+function onPress() {
+  const tabindex = main.value?.getAttribute("tabindex");
+  if (!tabindex) {
+    return;
+  }
+  main.value?.removeAttribute("tabindex");
+  // A region that scrolls takes focus from the keyboard again once the press is over.
+  if (scroll === "content") {
+    setTimeout(() => main.value?.setAttribute("tabindex", tabindex));
+  }
 }
 </script>
 
@@ -70,8 +85,8 @@ async function onSkip(event: MouseEvent) {
       :id="mainId"
       ref="main"
       data-slot="main"
-      :tabindex="scroll === 'content' ? 0 : skipped ? -1 : undefined"
-      @blur="skipped = false"
+      :tabindex="scroll === 'content' ? 0 : undefined"
+      @mousedown="onPress"
     >
       <slot />
     </main>
@@ -136,7 +151,6 @@ async function onSkip(event: MouseEvent) {
   }
   .app-layout > [data-slot="aside"] {
     grid-area: aside;
-    box-sizing: border-box;
     width: var(--app-layout--aside--width);
     overflow-wrap: break-word;
     /* A border, since forced colors mode keeps borders and drops shadows. */
@@ -200,8 +214,19 @@ async function onSkip(event: MouseEvent) {
     }
     .app-layout[data-scroll="content"] > :is([data-slot="sidebar"], [data-slot="main"], [data-slot="aside"]) {
       align-self: stretch;
-      min-height: 0;
       overflow-y: auto;
+    }
+  }
+
+  /* Beside a page that scrolls, the footer is in the content's column, at the end of the page. A
+     side part that stays is as tall as the screen, so a footer across the bottom would end up
+     under both of them, with whatever has focus in it. */
+  @media (width >= 48rem) {
+    .app-layout[data-scroll="page"] {
+      grid-template-areas:
+        "header header header"
+        "sidebar main aside"
+        "sidebar footer aside";
     }
   }
 
