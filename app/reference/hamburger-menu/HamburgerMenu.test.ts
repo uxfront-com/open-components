@@ -136,6 +136,20 @@ describe("HamburgerMenu", () => {
     await vi.waitFor(() => expect(button()).toHaveAttribute("aria-expanded", "false"));
   });
 
+  it("hamburger-menu/controlled: follows open when it's only bound one way, as in a Navigation Menu", async () => {
+    const { rerender } = render(HamburgerMenu, { props: { open: false, popovertarget: "list" } });
+    await userEvent.click(button());
+    await rerender({ open: true });
+    expect(button()).toHaveAttribute("aria-expanded", "true");
+
+    // Escape closes the list, and only the Navigation Menu hears about it.
+    await rerender({ open: false });
+    expect(button()).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button());
+    await rerender({ open: true });
+    expect(button()).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("hamburger-menu/attributes: passes everything else to the button", async () => {
     const onFocus = vi.fn();
     render(HamburgerMenu, {
