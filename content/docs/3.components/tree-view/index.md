@@ -53,7 +53,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 | Pattern  | The APG's [Tree View](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/) |
 | WCAG 2.2 | 1.3.1, 1.4.3, 1.4.10, 1.4.11, 2.1.1, 2.4.7, 2.5.8, 4.1.2 and 4.1.3, among others |
 
-A tree asks people to learn its keys, and some screen readers handle it badly. A site's navigation is better off as plain links. [Tree View or something else?](/docs/components/tree-view/ux#tree-view-or-something-else) says when to pick one.
+A tree asks people to learn its keys, and some screen readers handle it badly. A site's navigation is better off as plain links, and an app's pages go in a [Sidebar](/docs/components/sidebar). [Tree View or something else?](/docs/components/tree-view/ux#tree-view-or-something-else) says when to pick one.
 
 ## Checklist
 

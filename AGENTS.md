@@ -26,7 +26,7 @@ It's one pnpm package, not a monorepo, and it's private, so nothing here goes to
 
 ## Commands
 
-Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and takes about a minute and a half after `pnpm install`:
+Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and `pnpm test` alone takes 3 to 6 minutes, so if your shell has a time limit, run the steps one at a time:
 
 ```bash
 pnpm format:check && pnpm lint && pnpm check-types && pnpm check-reference && pnpm test && pnpm build && pnpm check-seo && pnpm build:mcp && pnpm check-mcp   # the gate
@@ -164,33 +164,44 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Accordion |
 | Alert |
 | Avatar |
+| Avatar Group |
 | Badge |
 | Breadcrumb |
 | Button |
 | Calendar |
 | Card |
+| Carousel |
 | Checkbox |
 | Checkbox Group |
+| Color Picker |
 | Combobox |
 | Command Palette |
+| Confirm Dialog |
 | Context Menu |
 | Date Picker |
 | Dialog |
 | Drawer |
 | Dropdown Menu |
+| Empty State |
 | Field |
 | Field Group |
+| File Upload |
 | Input |
 | Link |
+| Navigation Menu |
+| Number Input |
 | OTP Input |
 | Pagination |
 | Popover |
 | Progress |
 | Radio Group |
 | Select |
+| Sidebar |
 | Skeleton |
 | Slider |
 | Spinner |
+| Splitter |
+| Stepper |
 | Switch |
 | Table |
 | Tabs |
@@ -198,9 +209,11 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Tag Group |
 | Tags Input |
 | Textarea |
+| Time Picker |
 | Toast |
 | Toaster |
 | Toggle Group |
+| Toolbar |
 | Tooltip |
 | Tree View |
 | Escape |

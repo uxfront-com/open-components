@@ -35,7 +35,7 @@ The examples on this page run on the Dialog from [Inkline](https://inkline.io), 
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Dialog with the same API in each. Two names change in Angular, and [Type-safe](/docs/components/dialog/dx#type-safe) explains them. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/dialog/ax#deterministic).
 
-The Dialog is modal: while it's open, nothing else on the page can be used. Showing more next to what opened it, without blocking the page, is what a [Popover](/docs/components/popover) is for.
+The Dialog is modal: while it's open, nothing else on the page can be used. Showing more next to what opened it, without blocking the page, is what a [Popover](/docs/components/popover) is for. To ask a yes or no question from code, there's the [Confirm Dialog](/docs/components/confirm-dialog), built on this one.
 
 ::inkline-example{example="dialog/DialogPlayground" title="Dialog playground" controls :height="448"}
 ::

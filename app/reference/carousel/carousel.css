@@ -1,0 +1,202 @@
+/* What the Carousel draws, and how it scrolls. The root sets every variable, so one class on it
+   restyles the buttons, the count and the slides.
+
+   The same layer order as Tailwind CSS. These styles go in `components`, so they win over the
+   resets in `base`, and give way to utilities and to any style outside a layer, like a class of
+   yours that sets the variables. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .carousel {
+    /* Between the header and the slides. */
+    --carousel--gap: 0.75rem;
+    /* Narrower than the list, so the edge of the next slide shows that there's more. */
+    --carousel--slide--width: 85%;
+    --carousel--slide--gap: 1rem;
+    /* Room for the focus rings inside the slides, which the list would cut off. */
+    --carousel--list--padding: 0.25rem;
+    --carousel--list--radius: 0.5rem;
+
+    --carousel--control--size: 2.25rem;
+    --carousel--control--radius: 0.5rem;
+    /* The text color at 55%, which has 3:1 against the page. */
+    --carousel--control--border-color: color-mix(in srgb, var(--color--neutral-text) 55%, transparent);
+    --carousel--control--hover--background: color-mix(in srgb, currentColor 8%, transparent);
+    --carousel--control--disabled--opacity: 0.5;
+    --carousel--icon--size: 1rem;
+    /* The text color at 70%, which has 4.5:1 against the page. */
+    --carousel--count--color: color-mix(in srgb, var(--color--neutral-text) 70%, transparent);
+    --carousel--count--font-size: 0.875rem;
+    /* Room for a count like "1–3 of 8", so the heading doesn't wrap again as the script starts. */
+    --carousel--count--min-width: 4.5rem;
+
+    box-sizing: border-box;
+    /* No wider than its box, inside a grid or a flex row too. */
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--color--neutral-text);
+  }
+
+  /* Sizes */
+  .carousel[data-size="sm"] {
+    --carousel--control--size: 2rem;
+    --carousel--count--font-size: 0.8125rem;
+    --carousel--icon--size: 0.875rem;
+  }
+  .carousel[data-size="lg"] {
+    --carousel--control--size: 2.75rem;
+    --carousel--count--font-size: 1rem;
+    --carousel--count--min-width: 5rem;
+    --carousel--icon--size: 1.25rem;
+  }
+
+  /* The header. It keeps the buttons' height and width before they're there, so nothing moves
+     as the script starts. */
+  .carousel > [data-slot="header"] {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(min(50%, 2 * var(--carousel--control--size) + var(--carousel--count--min-width) + 1rem), auto);
+    align-items: center;
+    column-gap: 1rem;
+    min-block-size: var(--carousel--control--size);
+    margin-block-end: var(--carousel--gap);
+  }
+  .carousel > [data-slot="header"] > [data-slot="heading"] {
+    grid-column: 1;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+  .carousel > [data-slot="header"] > [data-slot="controls"] {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+  .carousel > [data-slot="header"] > [data-slot="controls"] > [data-slot="count"] {
+    color: var(--carousel--count--color);
+    font-size: var(--carousel--count--font-size);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  .carousel > [data-slot="header"] > [data-slot="controls"] > button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--carousel--control--size);
+    block-size: var(--carousel--control--size);
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--carousel--control--border-color);
+    border-radius: var(--carousel--control--radius);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    /* No delay or double-tap zoom on a tap. */
+    touch-action: manipulation;
+  }
+  .carousel > [data-slot="header"] > [data-slot="controls"] > button > svg {
+    flex: none;
+    inline-size: var(--carousel--icon--size);
+    block-size: var(--carousel--icon--size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .carousel > [data-slot="header"] > [data-slot="controls"] > button > svg:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  /* The slides. The browser scrolls the list and snaps to a slide, with no script. */
+  .carousel > [data-slot="list"] {
+    display: flex;
+    gap: var(--carousel--slide--gap);
+    margin: 0;
+    padding: var(--carousel--list--padding);
+    scroll-padding: var(--carousel--list--padding);
+    border-radius: var(--carousel--list--radius);
+    list-style: none;
+    overflow-x: auto;
+    /* A swipe past the end stays here, and never takes people back a page. */
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .carousel > [data-slot="list"] > [data-slot="slide"] {
+    flex: 0 0 var(--carousel--slide--width);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    /* Never wider than the list, so each slide fits a 320px screen. */
+    max-inline-size: 100%;
+    margin: 0;
+    overflow-wrap: break-word;
+    scroll-snap-align: start;
+  }
+  /* Before the script, and on a page with none. A link in a cut-off slide can have focus and stay
+     half hidden, so its slide becomes the only place to snap to. Once the buttons are there, the
+     script brings it in, and this has to stop, or a swipe would snap back to the slide with focus. */
+  .carousel:not(:has(> [data-slot="header"] > [data-slot="controls"])) > [data-slot="list"]:has(> li :focus-visible) > li:not(:has(:focus-visible)) {
+    scroll-snap-align: none;
+  }
+
+  /* States */
+  @media (hover: hover) {
+    .carousel > [data-slot="header"] > [data-slot="controls"] > button:not([aria-disabled="true"]):hover {
+      background-color: var(--carousel--control--hover--background);
+    }
+  }
+  /* Dashed too, so it never rests on the color alone. */
+  .carousel > [data-slot="header"] > [data-slot="controls"] > button[aria-disabled="true"] {
+    border-style: dashed;
+    opacity: var(--carousel--control--disabled--opacity);
+    cursor: default;
+  }
+  .carousel > [data-slot="header"] > [data-slot="controls"] > button:focus-visible {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 2px;
+    /* The ring keeps its contrast at an end, where the button is faded. */
+    opacity: 1;
+  }
+  .carousel > [data-slot="list"]:focus-visible {
+    outline: 2px solid var(--color--focus);
+    outline-offset: 0;
+  }
+
+  /* With a touch screen, or any other coarse pointer, the buttons are as large as a fingertip. */
+  @media (any-pointer: coarse) {
+    .carousel:is([data-size="sm"], [data-size="md"]) {
+      --carousel--control--size: 2.75rem;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .carousel {
+      --carousel--control--border-color: var(--color--neutral-text);
+      --carousel--count--color: var(--color--neutral-text);
+    }
+  }
+
+  /* Forced colors mode swaps in the system's colors, so the states that rest on one name theirs. */
+  @media (forced-colors: active) {
+    .carousel > [data-slot="header"] > [data-slot="controls"] > button {
+      border-color: ButtonBorder;
+      color: ButtonText;
+    }
+    .carousel > [data-slot="header"] > [data-slot="controls"] > button[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+    .carousel > [data-slot="header"] > [data-slot="controls"] > button:focus-visible,
+    .carousel > [data-slot="list"]:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

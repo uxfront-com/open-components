@@ -51,7 +51,7 @@ The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro a
 | Keyboard | None of its own. Each control is a tab stop and keeps its keys                                |
 | States   | None of its own. Whichever control has focus, an error or the pointer is on top               |
 | Layout   | A row that never wraps, a column, or a column that becomes a row on a wide screen             |
-| Pattern  | None in the APG. A [toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) is another pattern, with arrow keys |
+| Pattern  | None in the APG. A [Toolbar](/docs/components/toolbar) is another pattern, with arrow keys |
 | WCAG 2.2 | 1.3.1, 1.3.2, 1.4.10, 1.4.11, 2.4.7, 2.5.8, 3.3.1, 3.3.2 and 4.1.2                            |
 
 Toggles, a label for one control and an icon in an input each have a pattern that fits better. [Field Group or something else?](/docs/components/field-group/ux#field-group-or-something-else) says which.
