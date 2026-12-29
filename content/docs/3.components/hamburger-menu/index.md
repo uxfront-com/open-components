@@ -33,13 +33,17 @@ How agents read, build and check a hamburger menu, from its accessibility tree t
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Hamburger Menu with the same API in each. Pick yours from the Framework select above the sidebar.
+The examples on these pages run on the Hamburger Menu from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press each button and open its menu as you read.
 
-Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/hamburger-menu/ax#deterministic). The pages in the examples don't exist, so their links only close the menu.
+Inkline's Hamburger Menu has the standard's names for its props and its model, and the same defaults. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Hamburger Menu with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/hamburger-menu/ax#deterministic). Its examples show React, since Inkline doesn't have Vanilla.
+
+The pages in the examples don't exist, so their links only close the menu. With Astro picked, the examples run [with no script](/docs/components/hamburger-menu/ux#on-astro): the bars don't turn into an X, and only the list in place opens. The playground shows React there.
 
 For a site's main navigation, start with the [Navigation Menu](/docs/components/navigation-menu). It brings a button like this one, along with the list it opens. [Hamburger Menu or something else?](/docs/components/hamburger-menu/ux#hamburger-menu-or-something-else) compares them.
 
-::hamburger-menu-playground
+::inkline-example{example="hamburger-menu/HamburgerMenuPlayground" title="Hamburger Menu playground" controls :height="420"}
 ::
 
 | Aspect   | Hamburger Menu                                                                               |
