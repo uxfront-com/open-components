@@ -33,9 +33,17 @@ How agents read, build and check a toolbar, from its accessibility tree to its c
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can use the arrow keys as you read. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toolbar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toolbar/ax#deterministic).
+The examples on these pages run on the Toolbar from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can use the arrow keys as you read.
 
-::toolbar-playground
+Inkline's Toolbar has the standard's names for its props and its slot. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Toolbar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/toolbar/ax#deterministic).
+
+With Astro picked, the examples show the toolbar [before its script runs](/docs/components/toolbar/ux#before-the-script-runs), since Inkline's Astro preview runs no client code. `Tab` reaches every tool, and the arrow keys don't move between them. The playground shows React there.
+
+In the playground, change the text's style or its alignment, then step back with Undo. Set `orientation` to `vertical` to turn the bar into a column.
+
+::inkline-example{example="toolbar/ToolbarPlayground" title="Toolbar playground" controls :height="420"}
 ::
 
 | Aspect   | Toolbar                                                                                             |
