@@ -33,11 +33,19 @@ How agents read, build and check a list, from its role and its current row to it
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a List with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/list/ax#deterministic).
+The examples on these pages run on the List from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can press the rows, load more of them and remove them as you read.
+
+Inkline's List has the standard's names for its props and slots. Nobody has tried it with a screen reader yet.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a List with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/list/ax#deterministic).
+
+With Astro picked, the examples look the same and their links work. Their buttons do nothing, since Inkline's Astro preview runs no client code. The playground shows React there.
 
 Things that people compare belong in a [Table](/docs/components/table), and things that people pick in a [Checkbox Group](/docs/components/checkbox-group). [Which one to use](/docs/components/list/ux#which-one-to-use) says how to tell.
 
-::list-playground
+In the playground, type `alan` into `current` to mark a row as the current one. The panel has controls for the Avatars and the Buttons in the rows too. On a phone, it goes under the list.
+
+::inkline-example{example="list/ListPlayground" title="List playground" controls :height="420"}
 ::
 
 | Aspect   | List                                                                                          |
@@ -78,7 +86,7 @@ Our Vue 3 reference implementation does its part of every rule on this page. You
 
 It's one file, and it needs only the Button's [`tokens.css`](/docs/components/button#reference-implementation) in your theme.
 
-The tests are in `List.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. Three of them press the buttons of the live examples on [loading more](/docs/components/list/ux#load-more) and [removing a row](/docs/components/list/ux#remove-a-row). Point those three at a page of your own.
+The tests are in `List.test.ts`, each named after the rule it checks. To run them, you'll need [Vitest](https://vitest.dev), set to `environment: "jsdom"` and `globals: true`, along with `@testing-library/vue`, `@testing-library/user-event` and `@testing-library/jest-dom`. Three of them press the buttons of two small pages in the same file, for [loading more](/docs/components/list/ux#load-more) and [removing a row](/docs/components/list/ux#remove-a-row).
 
 :::code-collapse
 ::::code-group
@@ -348,10 +356,8 @@ defineSlots<{
 import { render, screen, within } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
-import ListMoreExample from "~/components/content/list/examples/ListMoreExample.vue";
-import ListRemovalExample from "~/components/content/list/examples/ListRemovalExample.vue";
 import List from "./List.vue";
 import type { ListItem } from "./List.vue";
 
@@ -385,6 +391,49 @@ const withButtons = (current?: string, onPress: (id: string) => void = () => {})
         item.label,
       ),
   },
+});
+
+// A page that loads its files three at a time, and moves focus to the first new row.
+const FILES = ["Budget.xlsx", "Contract.pdf", "Drawings.zip", "Engine.svg", "Invoice.pdf", "Minutes.docx", "Notes.md", "Offer.pdf"];
+const FilesPage = defineComponent(() => {
+  const section = ref<HTMLElement>();
+  const count = ref(3);
+  async function loadMore() {
+    const first = count.value;
+    count.value = Math.min(first + 3, FILES.length);
+    // The new rows have to be in the page before one of them can take focus.
+    await nextTick();
+    section.value?.querySelectorAll<HTMLElement>('[data-slot="link"]')[first]?.focus();
+  }
+  return () =>
+    h("section", { ref: section }, [
+      h(List, { items: FILES.slice(0, count.value).map((name) => ({ id: name, label: name, href: `#${name}` })), label: "Files" }),
+      h("p", { role: "status" }, `${count.value} of ${FILES.length} files`),
+      count.value < FILES.length ? h("button", { type: "button", onClick: loadMore }, "Load more") : null,
+    ]);
+});
+
+// A page whose rows can be removed, with a heading in the list's place once they're gone.
+const ReviewersPage = defineComponent(() => {
+  const section = ref<HTMLElement>();
+  const people = ref(LABELS);
+  async function remove(id: string) {
+    const index = people.value.findIndex((person) => person.id === id);
+    people.value = people.value.filter((person) => person.id !== id);
+    await nextTick();
+    const buttons = section.value!.querySelectorAll<HTMLElement>('[data-slot="actions"] button');
+    // The next row's button, the last one's, or the heading.
+    const next = buttons[Math.min(index, buttons.length - 1)];
+    (next ?? section.value!.querySelector("h2"))?.focus();
+  }
+  const actions = ({ item }: { item: ListItem }) =>
+    h("button", { type: "button", onClick: () => remove(item.id) }, `Remove ${item.label}`);
+  return () =>
+    h("section", { ref: section }, [
+      people.value.length
+        ? h(List, { items: people.value, label: "Reviewers" }, { actions })
+        : h("h2", { tabindex: -1 }, "No reviewers yet"),
+    ]);
 });
 
 const parts = (element: Element) =>
@@ -648,11 +697,11 @@ describe("List", () => {
     });
   });
 
-  // Moving focus and saying the count are the page's part, so these press the live examples' buttons.
+  // Moving focus and saying the count are the page's part, so these press the buttons of the two pages above.
   describe("the page around it", () => {
     it("list/load-more-focus: moves focus to the first new row's link, with the button there or gone", async () => {
       const user = userEvent.setup();
-      render(ListMoreExample);
+      render(FilesPage);
       await user.tab();
       while (document.activeElement?.tagName !== "BUTTON") {
         await user.tab();
@@ -668,7 +717,7 @@ describe("List", () => {
 
     it("list/load-more-announced: says how many rows there are, once for each load", async () => {
       const user = userEvent.setup();
-      render(ListMoreExample);
+      render(FilesPage);
       const status = screen.getByText("3 of 8 files");
       expect(status).toHaveAttribute("role", "status");
       const said: Array<string | null> = [];
@@ -682,9 +731,9 @@ describe("List", () => {
       expect(said).toEqual(["6 of 8 files", "8 of 8 files"]);
     });
 
-    it("list/focus-after-removal: moves focus to the next row, the previous one, then the Empty State", async () => {
+    it("list/focus-after-removal: moves focus to the next row, the previous one, then the heading in the list's place", async () => {
       const user = userEvent.setup();
-      render(ListRemovalExample);
+      render(ReviewersPage);
       screen.getByRole("button", { name: "Remove Alan Turing" }).focus();
       await user.keyboard("{Enter}");
       expect(screen.getByRole("button", { name: "Remove Grace Hopper" })).toHaveFocus();
