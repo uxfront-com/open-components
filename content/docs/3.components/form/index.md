@@ -33,11 +33,21 @@ How agents read, fill in and check a form, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, so you can send a form empty, follow its links and fix it as you read. Nothing you type leaves the page.
+The examples on these pages run on the Form from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. You can send a form empty, follow its links and fix it as you read.
+
+Inkline's Form has the standard's names for its props, its slot and its events. Nobody has tried it with a screen reader yet.
 
 The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Form with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML and JavaScript, so it writes out the markup from the [DOM contract](/docs/components/form/ax#deterministic).
 
-::form-playground
+With a script, nothing you type leaves the page. With Astro picked, the examples show the form [before its script runs](/docs/components/form/ux#before-the-script-runs), since Inkline's Astro preview runs no client code. The playground shows React there.
+
+Press a submit button with Astro picked, and the browser sends what you typed to Inkline's preview, in the address. A message from the preview then takes the example's place.
+
+With Solid picked, a field loses focus when its error goes. That's a gap in Inkline's Solid build, and no part of the standard.
+
+In the playground, send the form empty, then follow a link and fix the field. Set `summary` to `false`, and the next failed submit moves focus to the first wrong field.
+
+::inkline-example{example="form/FormPlayground" title="Form playground" controls :height="420"}
 ::
 
 | Aspect | Form |
