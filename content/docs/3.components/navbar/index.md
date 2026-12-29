@@ -144,6 +144,10 @@ function onTogglePress(event: MouseEvent) {
 // In Chrome and Firefox, Escape in a search field with text in it clears the text, and the search
 // stays open. One press closes it here, and the text is still there when people come back.
 function onSearchKeydown(event: KeyboardEvent) {
+  // This Escape cancels what people are composing, like a word in Japanese.
+  if (event.isComposing || event.keyCode === 229) {
+    return;
+  }
   if (event.key === "Escape" && !event.defaultPrevented && search.value?.matches(":popover-open")) {
     event.preventDefault();
     closeSearch();
@@ -444,14 +448,24 @@ onBeforeUnmount(() => {
       scroll-padding-top: calc(var(--navbar--height, 7rem) + 0.5rem);
     }
     /* The padding covers the bar too, so focus in it would scroll the page, in Chrome and Safari.
-       What's in the bar takes the padding back. An open list or menu scrolls on its own, so what's
-       in one keeps its place there. */
+       What can take focus in the bar takes the padding back, all but the fields below. An open list
+       or menu in one of the parts scrolls on its own, so it keeps its place, and so does what's in it. */
     .navbar[data-position="sticky"]
-      :deep(:is(a, button, input, textarea):not(:is([data-slot="navigation"], [data-slot="actions"]) :popover-open *)) {
+      :deep(
+        :is(a, button, select, summary, [tabindex]):not(
+            input,
+            textarea,
+            [contenteditable],
+            .navbar > * :popover-open,
+            .navbar > * :popover-open *
+          )
+      ) {
       scroll-margin-top: calc(-1 * var(--navbar--height, 7rem) - 0.5rem);
     }
-    /* Those browsers ignore that margin on a text field, for focus and for typing. */
-    :global(:root:has(.navbar[data-position="sticky"] :is(input, textarea):focus)) {
+    /* Those browsers ignore that margin on a text field, for focus and for typing, so the padding
+       goes while a field has focus. Safari scrolls for a checkbox or a date that has both rules, so
+       no field has the margin. On a date's own calendar button, only `:focus-within` matches. */
+    :global(:root:has(.navbar[data-position="sticky"] :is(input, textarea, [contenteditable]):focus-within)) {
       scroll-padding-top: 0;
     }
   }
@@ -569,7 +583,8 @@ beforeAll(() => {
     }
   });
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !event.defaultPrevented) {
+    // The browser closes nothing on an Escape that belongs to a composition.
+    if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229) {
       [...shown.keys()].at(-1)?.hidePopover();
     }
   });
@@ -797,6 +812,29 @@ describe("Navbar", () => {
       await userEvent.click(searchButton());
       await userEvent.keyboard("{Escape}");
       expect(isOpen()).toBe(true);
+    });
+
+    it("leaves an Escape that cancels a word people are composing, as in Japanese, alone", async () => {
+      page();
+
+      await userEvent.click(searchButton());
+      // Safari can end a composition with a key whose keyCode is 229 and isComposing false.
+      for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+        const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...composing });
+        field().dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+        expect(isOpen()).toBe(true);
+      }
+    });
+
+    it("closes on a second press of its button", async () => {
+      page();
+
+      await userEvent.click(searchButton());
+      expect(isOpen()).toBe(true);
+      await userEvent.click(searchButton());
+      expect(isOpen()).toBe(false);
+      expect(searchButton()).toHaveFocus();
     });
 
     it("focuses the button before the search opens, in a browser that doesn't focus one on a click", () => {

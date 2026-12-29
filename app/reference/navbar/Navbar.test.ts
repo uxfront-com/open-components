@@ -91,7 +91,8 @@ beforeAll(() => {
     }
   });
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !event.defaultPrevented) {
+    // The browser closes nothing on an Escape that belongs to a composition.
+    if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229) {
       [...shown.keys()].at(-1)?.hidePopover();
     }
   });
@@ -319,6 +320,29 @@ describe("Navbar", () => {
       await userEvent.click(searchButton());
       await userEvent.keyboard("{Escape}");
       expect(isOpen()).toBe(true);
+    });
+
+    it("leaves an Escape that cancels a word people are composing, as in Japanese, alone", async () => {
+      page();
+
+      await userEvent.click(searchButton());
+      // Safari can end a composition with a key whose keyCode is 229 and isComposing false.
+      for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+        const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...composing });
+        field().dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+        expect(isOpen()).toBe(true);
+      }
+    });
+
+    it("closes on a second press of its button", async () => {
+      page();
+
+      await userEvent.click(searchButton());
+      expect(isOpen()).toBe(true);
+      await userEvent.click(searchButton());
+      expect(isOpen()).toBe(false);
+      expect(searchButton()).toHaveFocus();
     });
 
     it("focuses the button before the search opens, in a browser that doesn't focus one on a click", () => {

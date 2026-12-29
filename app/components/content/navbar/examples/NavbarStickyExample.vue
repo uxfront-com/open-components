@@ -49,7 +49,7 @@ const items: Array<NavigationMenuItem> = sections.map(({ id, title }) => ({
 	border: 1px solid var(--ui-border);
 	scroll-padding-top: calc(var(--navbar--height, 7rem) + 0.5rem);
 }
-.navbar-page:has(input:focus) {
+.navbar-page:has(input:focus-within) {
 	scroll-padding-top: 0;
 }
 </style>
