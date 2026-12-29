@@ -44,6 +44,15 @@ describe("InklineExample", () => {
 		expect(src.searchParams.get("theme")).toBe("light");
 	});
 
+	it("lets the example write to the clipboard, and gives it no other permission", async () => {
+		render(InklineExample, {
+			props: { example: "chat-message/ChatMessageActions", title: "Chat Message actions" },
+		});
+
+		const frame = await screen.findByTitle("Chat Message actions, in Vue");
+		expect(frame).toHaveAttribute("allow", "clipboard-write");
+	});
+
 	it("shows the page's code under the frame", async () => {
 		render(InklineExample, {
 			props: { example: "button/ButtonVariants", title: "Button variants" },

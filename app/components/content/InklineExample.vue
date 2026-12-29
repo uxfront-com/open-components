@@ -131,11 +131,13 @@ const frameHeight = computed(() => `${reported.value ?? props.height}px`);
 			class="inkline-example not-prose overflow-hidden rounded-md border border-muted"
 			:class="{ 'rounded-b-none border-b-0': $slots.default }"
 		>
+			<!-- The example is on another origin, where browsers block a "Copy" button unless the frame allows it. -->
 			<iframe
 				v-if="src"
 				ref="frame"
 				:src="src"
 				:title="`${title}, in ${label}`"
+				allow="clipboard-write"
 				loading="lazy"
 				class="block w-full border-0"
 			/>
