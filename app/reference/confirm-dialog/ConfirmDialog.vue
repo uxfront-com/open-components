@@ -78,10 +78,11 @@ watch(next, showNext);
 function onMousedown(event: MouseEvent) {
   pressed ||= event.detail <= 1;
 }
-// `Enter` held down since the control that asked goes on pressing here. Each press would answer no, land
-// back on that control and ask again.
+// The key that asked, `Enter` on a button or `Escape` in a form, goes on repeating here as long as it's held
+// down. Each repeat would answer no, land back on what asked and ask again. This listens in the capture
+// phase, since the Dialog answers `Escape` on the same element and leaves one that's prevented alone.
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === "Enter" && event.repeat) {
+  if (event.repeat && (event.key === "Enter" || event.key === "Escape")) {
     event.preventDefault();
   }
 }
@@ -125,7 +126,7 @@ onBeforeUnmount(() => {
     :description="content.description"
     :data-destructive="content.destructive ? '' : undefined"
     @mousedown.capture="onMousedown"
-    @keydown="onKeydown"
+    @keydown.capture="onKeydown"
     @close="onClose"
   >
     <template v-if="error" #default>

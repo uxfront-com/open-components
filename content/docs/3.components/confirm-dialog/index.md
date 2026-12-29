@@ -171,10 +171,11 @@ watch(next, showNext);
 function onMousedown(event: MouseEvent) {
   pressed ||= event.detail <= 1;
 }
-// `Enter` held down since the control that asked goes on pressing here. Each press would answer no, land
-// back on that control and ask again.
+// The key that asked, `Enter` on a button or `Escape` in a form, goes on repeating here as long as it's held
+// down. Each repeat would answer no, land back on what asked and ask again. This listens in the capture
+// phase, since the Dialog answers `Escape` on the same element and leaves one that's prevented alone.
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === "Enter" && event.repeat) {
+  if (event.repeat && (event.key === "Enter" || event.key === "Escape")) {
     event.preventDefault();
   }
 }
@@ -218,7 +219,7 @@ onBeforeUnmount(() => {
     :description="content.description"
     :data-destructive="content.destructive ? '' : undefined"
     @mousedown.capture="onMousedown"
-    @keydown="onKeydown"
+    @keydown.capture="onKeydown"
     @close="onClose"
   >
     <template v-if="error" #default>
@@ -421,16 +422,19 @@ function messageFor(message: ConfirmDialogOptions["errorMessage"], error: unknow
   }
 }
 
+// Plain JavaScript doesn't check that they're there.
+const isBlank = (text: string | undefined) => !text?.trim();
+
 const VAGUE_LABEL = /^(yes|ok|okay)$/i;
 
 function warn({ title, confirmLabel }: ConfirmDialogOptions) {
-  if (!title.trim()) {
+  if (isBlank(title)) {
     console.warn("[ConfirmDialog] has no title: give it one that asks the question, like “Delete Atlas?”.");
   }
-  if (!confirmLabel.trim()) {
+  if (isBlank(confirmLabel)) {
     console.warn("[ConfirmDialog] has no confirmLabel: name the action, like “Delete project”.");
   }
-  if (VAGUE_LABEL.test(confirmLabel.trim())) {
+  if (VAGUE_LABEL.test(confirmLabel?.trim())) {
     console.warn(`[ConfirmDialog] “${confirmLabel}” doesn't say what happens: name the action, like “Delete project”.`);
   }
 }
@@ -791,16 +795,16 @@ describe("ConfirmDialog", () => {
       expect(await answer).toBe(true);
     });
 
-    it("ignores an Enter that's still held down from what asked, and takes the next one", async () => {
+    it.each(["Enter", "Escape"])("ignores %s when it's still held down from what asked, and takes the next one", async (key) => {
       const user = userEvent.setup();
       layout();
       const answer = ask();
       await asked();
-      const held = new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true });
+      const held = new KeyboardEvent("keydown", { key, repeat: true, bubbles: true, cancelable: true });
       no().dispatchEvent(held);
       expect(held.defaultPrevented).toBe(true);
       expect(await soFar(answer)).toBe("waiting");
-      await user.keyboard("{Enter}");
+      await user.keyboard(`{${key}}`);
       expect(await answer).toBe(false);
     });
 
@@ -1284,6 +1288,54 @@ describe("ConfirmDialog", () => {
       await waitFor(() => expect(fileButton("c.txt")).toHaveFocus());
     });
 
+    // What asked is right in the body, so nothing around it is left once it's gone.
+    it.each(["main", "h1"])("goes to the page's %s when nothing around what asked is left", async (place) => {
+      const user = userEvent.setup();
+      const page = document.createElement(place);
+      const button = document.createElement("button");
+      button.addEventListener("click", () => ask({ onConfirm: () => button.remove() }));
+      document.body.append(page, button);
+      onTestFinished(() => page.remove());
+      layout();
+      await user.click(button);
+      await asked();
+      await user.click(yes());
+      await waitFor(() => expect(page).toHaveFocus());
+    });
+
+    it("finds a place when the last Confirm Dialog leaves after what asked did", async () => {
+      const user = userEvent.setup();
+      const list = document.createElement("div");
+      const button = document.createElement("button");
+      let answer: Promise<boolean> | undefined;
+      button.addEventListener("click", () => (answer = ask()));
+      list.append(button);
+      document.body.append(list);
+      onTestFinished(() => list.remove());
+      const { unmount } = layout();
+      await user.click(button);
+      await asked();
+      button.remove();
+      unmount();
+      expect(await answer).toBe(false);
+      await waitFor(() => expect(list).toHaveFocus());
+    });
+
+    it("leaves no tabindex on a place that takes no focus", async () => {
+      const user = userEvent.setup();
+      const { names } = files((name, drop) => ask({ onConfirm: drop, returnFocus: () => refuses }));
+      const refuses = document.createElement("div");
+      refuses.focus = () => {};
+      document.body.append(refuses);
+      onTestFinished(() => refuses.remove());
+      await user.click(fileButton("a.txt"));
+      await asked();
+      await user.click(yes());
+      await waitFor(() => expect(screen.getByRole("list", { name: "Files" })).toHaveFocus());
+      expect(names).toHaveLength(2);
+      expect(refuses).not.toHaveAttribute("tabindex");
+    });
+
     it("goes back to the button people pressed when a click doesn't focus it, as in Safari", async () => {
       const user = userEvent.setup();
       const { drop } = files(() => ask());
@@ -1376,6 +1428,16 @@ describe("ConfirmDialog", () => {
       await screen.findByRole("alertdialog");
       await user.keyboard("{Escape}");
       await answer;
+    });
+
+    it("says what a question from plain JavaScript left out, and still asks it", async () => {
+      layout();
+      const answer = confirmDialog({} as ConfirmDialogOptions);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("has no title"));
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("has no confirmLabel"));
+      const dialog = await screen.findByRole("alertdialog");
+      await fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      expect(await answer).toBe(false);
     });
 
     it("says nothing about a good question", async () => {

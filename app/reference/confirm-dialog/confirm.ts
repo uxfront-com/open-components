@@ -161,16 +161,19 @@ function messageFor(message: ConfirmDialogOptions["errorMessage"], error: unknow
   }
 }
 
+// Plain JavaScript doesn't check that they're there.
+const isBlank = (text: string | undefined) => !text?.trim();
+
 const VAGUE_LABEL = /^(yes|ok|okay)$/i;
 
 function warn({ title, confirmLabel }: ConfirmDialogOptions) {
-  if (!title.trim()) {
+  if (isBlank(title)) {
     console.warn("[ConfirmDialog] has no title: give it one that asks the question, like “Delete Atlas?”.");
   }
-  if (!confirmLabel.trim()) {
+  if (isBlank(confirmLabel)) {
     console.warn("[ConfirmDialog] has no confirmLabel: name the action, like “Delete project”.");
   }
-  if (VAGUE_LABEL.test(confirmLabel.trim())) {
+  if (VAGUE_LABEL.test(confirmLabel?.trim())) {
     console.warn(`[ConfirmDialog] “${confirmLabel}” doesn't say what happens: name the action, like “Delete project”.`);
   }
 }

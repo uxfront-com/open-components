@@ -23,7 +23,7 @@ async function publish() {
 				throw new Error("503");
 			}
 		},
-		errorMessage: "Version 2.4 is still a draft, since the server didn't answer. Try again.",
+		errorMessage: "Version 2.4 is still a draft, since the server had a problem. Try again.",
 	});
 	answer.value = yes ? "Version 2.4 is out." : "Version 2.4 is still a draft.";
 }
