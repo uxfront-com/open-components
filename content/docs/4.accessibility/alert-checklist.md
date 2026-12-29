@@ -36,7 +36,7 @@ We build this list from the Alert's checklists, so it always matches them. It le
 | [`alert/close-button`](/docs/components/alert/ux#ux-checklist) | Must | A closable alert has a close button that's reached with `Tab`, after its actions, and works with `Enter` and `Space` | [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A) | WCAG 2.1.1 (A) |
 | [`alert/close-name`](/docs/components/alert/ux#ux-checklist) | Must | The close button's label says what it closes when a page shows several alerts | [2.4.6 Headings and Labels](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html) (AA) | WCAG 2.4.6 (AA) |
 | [`alert/focus-after-close`](/docs/components/alert/ux#ux-checklist) | Should | After a close, focus goes to what comes next on the page | [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html) (A) | Open Components, beyond WCAG 2.4.3 (A) |
-| [`alert/error-summary`](/docs/components/alert/ux#ux-checklist) | Should | A summary of a form's errors links to each field, takes focus after a failed submit, has a role and a name, and isn't announced as well | [3.3.1 Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) (A) | Open Components, beyond WCAG 3.3.1 (A) |
+| [`alert/error-summary`](/docs/components/alert/ux#ux-checklist) | Should | A summary of a form's errors links to each field, takes focus after a failed submit, has a role and a name, and has the alert inside it | [3.3.1 Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) (A) | Open Components, beyond WCAG 3.3.1 (A) |
 
 ## AX rules
 

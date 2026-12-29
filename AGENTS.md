@@ -186,6 +186,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Field |
 | Field Group |
 | File Upload |
+| Form |
 | Input |
 | Link |
 | Navigation Menu |

@@ -48,6 +48,18 @@ const tags = [
 			<rect class="line" x="60" y="80" width="88" height="5" rx="2.5" />
 		</g>
 
+		<!-- Form: a summary of two errors, a field and the button that sends it. -->
+		<g v-else-if="name === 'form'">
+			<rect class="paper" x="60" y="10" width="120" height="38" rx="6" />
+			<rect class="text" x="70" y="18" width="60" height="6" rx="3" />
+			<rect class="accent" x="70" y="30" width="48" height="4" rx="2" />
+			<rect class="accent" x="70" y="38" width="64" height="4" rx="2" />
+			<rect class="text" x="60" y="56" width="36" height="5" rx="2.5" />
+			<rect class="paper" x="60" y="65" width="120" height="20" rx="5" />
+			<rect class="accent" x="60" y="93" width="52" height="18" rx="5" />
+			<rect class="on-accent" x="71" y="99.5" width="30" height="5" rx="2.5" />
+		</g>
+
 		<!-- Input: a focused input with a caret after its text. -->
 		<g v-else-if="name === 'input'">
 			<rect class="ring" x="36" y="40" width="168" height="40" rx="9" />

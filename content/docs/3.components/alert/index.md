@@ -102,8 +102,8 @@ export interface AlertProps {
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /**
    * Tells screen readers about an alert that has just appeared: `polite` waits its turn, and
-   * `assertive` interrupts, so it's only for what can't wait. Leave it out of an alert that's
-   * there when the page loads, and of one you move focus to.
+   * `assertive` interrupts, so it's only for what can't wait, like a form's error summary that
+   * takes focus. Leave it out of an alert that's there when the page loads.
    */
   announce?: "polite" | "assertive";
   /** Adds a close button. The app removes the alert on `close`. */
