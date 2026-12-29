@@ -1,7 +1,7 @@
 ---
 title: The Chat Message
 description: A new component page, on a chat message that says who wrote it and announces a streamed reply when it starts and when it ends, never in pieces.
-date: 2026-12-29T08:20:00Z
+date: 2026-12-29T07:15:00Z
 category: Components
 link:
   label: Read the Chat Message page

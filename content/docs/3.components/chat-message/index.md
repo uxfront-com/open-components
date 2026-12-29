@@ -1096,7 +1096,7 @@ describe("ChatMessage", () => {
 - [azukiazusa: Accessible streaming chat UI](https://azukiazusa.dev/en/blog/accessible-streaming-chat-ui), for what ChatGPT and Claude announce, and for the author in a heading
 - [Eric Bailey: Making immersive LLM chat experiences more accessible](https://smashingmagazine.com/2026/11/making-immersive-llm-chat-experiences-more-accessible/), for the `<article>` with a heading, for reading a finished reply out, and against the Feed pattern
 - [Sara Soueidan: Accessible notifications with ARIA live regions](https://sarasoueidan.com/blog/accessible-notifications-with-aria-live-regions-part-2), for keeping what's announced short
-- [TetraLogical: Why are my live regions not working?](https://tetralogical.com/blog/2024/05/01/why-are-my-live-regions-not-working/), for the live regions that stay silent when they arrive with their text
+- [TetraLogical: Why are my live regions not working?](https://tetralogical.com/blog/2024/05/01/why-are-my-live-regions-not-working/), for why a live region has to be there before its text
 - [WebAIM: Screen Reader User Survey 10](https://webaim.org/projects/screenreadersurvey10/), for how many people look through headings first
 - [NVDA User Guide](https://download.nvaccess.org/releases/stable/documentation/en/userGuide.html), for the key for headings, and none by default for articles
 - [Chrome: Keyboard focusable scrollers](https://developer.chrome.com/blog/keyboard-focusable-scrollers), for boxes that scroll and take focus on their own

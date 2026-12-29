@@ -92,7 +92,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 				<template #avatar>
 					<Avatar size="sm" :initials="message.author.slice(0, 1)" />
 				</template>
-				<p v-for="(paragraph, index) in message.paragraphs" :key="index" class="mt-2">
+				<p v-for="(paragraph, index) in message.paragraphs" :key="index" class="not-first:mt-2">
 					{{ paragraph }}
 				</p>
 			</ChatMessage>
