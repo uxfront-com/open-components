@@ -38,6 +38,16 @@ The Field labels a form control, with a hint and an error message when it needs 
 - [DX](/docs/components/field/dx)
 - [AX](/docs/components/field/ax)
 :::
+:::components-hub-card{preview="form"}
+[Form](/docs/components/form)
+
+The Form checks what people filled in, sends it once, and sums up what to fix with a link to each field.
+
+- [UI](/docs/components/form/ui)
+- [UX](/docs/components/form/ux)
+- [DX](/docs/components/form/dx)
+- [AX](/docs/components/form/ax)
+:::
 :::components-hub-card{preview="input"}
 [Input](/docs/components/input)
 
