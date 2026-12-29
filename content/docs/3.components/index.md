@@ -436,6 +436,16 @@ The Navigation Menu takes people to a site's main sections from its header, and 
 - [DX](/docs/components/navigation-menu/dx)
 - [AX](/docs/components/navigation-menu/ax)
 :::
+:::components-hub-card{preview="hamburger-menu"}
+[Hamburger Menu](/docs/components/hamburger-menu)
+
+The Hamburger Menu is the button that opens a site's navigation, with one name open and closed and bars that turn into an X.
+
+- [UI](/docs/components/hamburger-menu/ui)
+- [UX](/docs/components/hamburger-menu/ux)
+- [DX](/docs/components/hamburger-menu/dx)
+- [AX](/docs/components/hamburger-menu/ax)
+:::
 :::components-hub-card{preview="stepper"}
 [Stepper](/docs/components/stepper)
 
@@ -572,6 +582,16 @@ The Carousel lets people browse a few pictures or cards in one row, and never mo
 - [UX](/docs/components/carousel/ux)
 - [DX](/docs/components/carousel/dx)
 - [AX](/docs/components/carousel/ax)
+:::
+:::components-hub-card{preview="chat-message"}
+[Chat Message](/docs/components/chat-message)
+
+The Chat Message shows what one person or an assistant said, and says once when a reply has ended.
+
+- [UI](/docs/components/chat-message/ui)
+- [UX](/docs/components/chat-message/ux)
+- [DX](/docs/components/chat-message/dx)
+- [AX](/docs/components/chat-message/ax)
 :::
 :::components-hub-card{preview="table"}
 [Table](/docs/components/table)

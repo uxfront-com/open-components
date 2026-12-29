@@ -2,16 +2,17 @@
 import "~/reference/button/tokens.css";
 
 /**
- * The frame around each live example on the Date Picker page, the same as ButtonExample on the Button
- * page: the example, drawn with the reference implementation, above the code that renders it,
- * which is the page's `::framework-switcher`. Nest it with as many colons as the example:
+ * The frame around each live example on the Hamburger Menu pages, the same as ButtonExample
+ * on the Button page: the example, drawn with the reference implementation, above
+ * the code that renders it, which is the page's `::framework-switcher`. Nest it with
+ * as many colons as the example:
  *
  * ```md
- * ::date-picker-sizes-example
+ * ::hamburger-menu-sizes-example
  * ::framework-switcher
  * #vue
  * ```vue
- * <DatePicker id="delivery" size="sm" />
+ * <HamburgerMenu size="sm" />
  * ```
  * ::
  * ::
@@ -22,7 +23,7 @@ import "~/reference/button/tokens.css";
 <template>
 	<div class="my-5">
 		<div
-			class="date-picker-example not-prose rounded-md border border-muted p-4 text-sm"
+			class="hamburger-menu-example not-prose rounded-md border border-muted p-4"
 			:class="{ 'rounded-b-none border-b-0': $slots.code }"
 		>
 			<slot />
@@ -39,10 +40,10 @@ import "~/reference/button/tokens.css";
 
 <style>
 /* The reference tokens use light-dark(), which follows color-scheme: follow the docs' color mode. */
-.date-picker-example {
+.hamburger-menu-example {
 	color-scheme: light;
 }
-.dark .date-picker-example {
+.dark .hamburger-menu-example {
 	color-scheme: dark;
 }
 </style>
