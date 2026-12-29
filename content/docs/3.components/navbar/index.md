@@ -33,9 +33,19 @@ How agents read, build and check a navbar, from its accessibility tree to its co
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, with our Navigation Menu, Input, Button, Link and Dropdown Menu inside. The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Navbar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/navbar/ax#deterministic).
+The examples on these pages run on the Navbar from [Inkline](https://inkline.io), in the framework you pick, with Inkline's Navigation Menu, Input, Button, Link and Dropdown Menu inside. Inkline is a UI library built to follow this standard. You can open the menus, scroll the page under a bar that stays and tab through it all as you read.
 
-::navbar-playground
+Inkline's Navbar has the standard's names for its props and slots, and the same defaults. Nobody has tried it with a screen reader yet.
+
+The links and the search fold under 640px, and it's the width of their frame that counts. On a small screen or in a narrow window, you'll see their two buttons in place of the links and the field.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Navbar with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/navbar/ax#deterministic). Its examples show React, since Inkline doesn't have Vanilla.
+
+The pages in the examples don't exist, so their links don't take you anywhere. If you send a search, the frame shows an error, and reloading this page brings the example back. With Astro picked, the bar works [with no script](/docs/components/navbar/ux#before-the-script-runs), so the items of the account menu do nothing. The playground shows React there.
+
+In the playground, set `position` to `sticky` and scroll the page under the bar. The links follow the bar's `color`. The search field doesn't, so give it the same one in its own controls.
+
+::inkline-example{example="navbar/NavbarPlayground" title="Navbar playground" controls :height="544"}
 ::
 
 | Aspect | Navbar |
