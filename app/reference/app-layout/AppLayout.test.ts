@@ -247,6 +247,11 @@ describe("AppLayout", () => {
       expect(main).toHaveFocus();
       await user.tab();
       expect(main).toHaveAttribute("tabindex", "0");
+
+      // It scrolls, and so do the panels beside it, in a frame as tall as the screen.
+      const region = inside(TALL).match(/\[data-scroll="content"\] > :is\(([^)]*)\) \{([^}]*)\}/)!;
+      expect(region[1]).toBe('[data-slot="sidebar"], [data-slot="main"], [data-slot="aside"]');
+      expect(region[2]).toMatch(/overflow-y: auto;/);
     });
 
     it("app-layout/focus-not-covered: keeps the side parts below a header that stays, and the header above a region that scrolls", () => {
@@ -271,6 +276,8 @@ describe("AppLayout", () => {
       expect(stays).toMatch(/height: calc\(var\(--app-layout--height\) - /);
       expect(stays).toMatch(/overflow-y: auto;/);
       expect(inside(TALL)).toMatch(/height: calc\(\s*var\(--app-layout--height\) - var\(--app-layout--header--height\) - /);
+      // A Sidebar is as tall as its part, and never as tall as the screen under a header.
+      expect(styles).toMatch(/\[data-slot="sidebar"\] > :deep\(\*\) \{\s*--sidebar--height: 100%;/);
     });
 
     it("app-layout/short-screen: lets nothing stay, and gives the frame no fixed height, on a short screen", () => {
@@ -364,7 +371,8 @@ describe("AppLayout", () => {
     });
 
     it("app-layout/first-paint: changes nothing in its own markup as the script loads", async () => {
-      const container = document.body.appendChild(document.createElement("div"));
+      const container = document.createElement("div");
+      document.body.append(container);
       container.innerHTML = await html({ scroll: "content" });
       const own = () => {
         const copy = container.querySelector(".app-layout")!.cloneNode(true) as HTMLElement;
