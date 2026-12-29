@@ -26,7 +26,7 @@ It's one pnpm package, not a monorepo, and it's private, so nothing here goes to
 
 ## Commands
 
-Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and `pnpm test` alone takes 3 to 6 minutes, so if your shell has a time limit, run the steps one at a time:
+Before you open a pull request, run the gate. It's everything CI runs on a pull request, in CI's order, and `pnpm test` alone takes 1 to 3 minutes, so if your shell has a time limit, run the steps one at a time:
 
 ```bash
 pnpm format:check && pnpm lint && pnpm check-types && pnpm check-reference && pnpm test && pnpm build && pnpm check-seo && pnpm build:mcp && pnpm check-mcp   # the gate
