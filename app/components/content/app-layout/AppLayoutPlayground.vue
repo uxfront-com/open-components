@@ -4,7 +4,7 @@ import type { AppLayoutProps } from "~/reference/app-layout/AppLayout.vue";
 import "~/reference/button/tokens.css";
 
 /**
- * Pick what scrolls and which parts the frame has, and see the reference App Layout and its code,
+ * Pick what scrolls, where the footer goes and which parts the frame has, and see the reference App Layout and its code,
  * in the framework picked in the Framework select. The frame is in a box that stands in for the
  * screen.
  *
@@ -15,10 +15,13 @@ import "~/reference/button/tokens.css";
  */
 const scrolls: Array<NonNullable<AppLayoutProps["scroll"]>> = ["page", "content"];
 
+const anchors: Array<NonNullable<AppLayoutProps["footerAnchor"]>> = ["content", "frame"];
+
 const scroll = ref<NonNullable<AppLayoutProps["scroll"]>>("page");
+const footerAnchor = ref<NonNullable<AppLayoutProps["footerAnchor"]>>("content");
 const stays = ref(true);
 const hasAside = ref(true);
-const hasFooter = ref(false);
+const hasFooter = ref(true);
 
 const { current } = useFramework();
 const framework = computed(() => current.value?.value ?? "react");
@@ -40,7 +43,7 @@ const LANGUAGES = new Map<string, string>(
 function markup() {
 	const position = stays.value ? "sticky" : "static";
 	return [
-		`<div class="app-layout" data-scroll="${scroll.value}">`,
+		`<div class="app-layout" data-scroll="${scroll.value}" data-footer="${footerAnchor.value}">`,
 		'  <a data-slot="skip-link" href="#app-main">Skip to content</a>',
 		`  <div data-slot="header"><header class="navbar" data-position="${position}" …>…</header></div>`,
 		'  <div data-slot="sidebar"><nav class="sidebar" aria-label="Workspace" …>…</nav></div>',
@@ -71,6 +74,8 @@ const code = computed(() => {
 	const side = `<Sidebar id="app" label="Workspace" ${list} />`;
 	const props = [
 		scroll.value !== "page" && `scroll="${scroll.value}"`,
+		footerAnchor.value !== "content" &&
+			(fw === "vue" ? 'footer-anchor="frame"' : 'footerAnchor="frame"'),
 		hasAside.value && (fw === "vue" ? 'aside-label="Details"' : 'asideLabel="Details"'),
 	].filter((prop) => prop !== false);
 
@@ -113,9 +118,12 @@ const code = computed(() => {
 
 <template>
 	<div class="app-layout-playground not-prose my-5 overflow-hidden rounded-md border border-muted">
-		<div class="grid grid-cols-2 items-end gap-3 border-b border-muted p-4 sm:grid-cols-4">
+		<div class="grid grid-cols-2 items-end gap-3 border-b border-muted p-4 sm:grid-cols-5">
 			<UFormField label="Scroll" size="sm">
 				<USelect v-model="scroll" :items="scrolls" class="w-full" />
+			</UFormField>
+			<UFormField label="Footer anchor" size="sm">
+				<USelect v-model="footerAnchor" :items="anchors" class="w-full" />
 			</UFormField>
 			<UFormField label="Header stays" size="sm">
 				<USwitch v-model="stays" />
@@ -131,6 +139,7 @@ const code = computed(() => {
 		<AppLayoutDemo
 			id="app-layout-playground"
 			:scroll="scroll"
+			:footer-anchor="footerAnchor"
 			:sticky="stays"
 			:aside="hasAside"
 			:footer="hasFooter"

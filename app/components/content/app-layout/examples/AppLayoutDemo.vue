@@ -53,6 +53,7 @@ import type { SidebarItem } from "~/reference/sidebar/Sidebar.vue";
 const {
 	id,
 	scroll = "page",
+	footerAnchor = "content",
 	sticky = true,
 	aside = false,
 	footer = false,
@@ -63,6 +64,7 @@ const {
 	/** Starts every ID in the demo, so two demos can share a page. */
 	id: string;
 	scroll?: AppLayoutProps["scroll"];
+	footerAnchor?: AppLayoutProps["footerAnchor"];
 	/** Whether the Navbar stays. */
 	sticky?: boolean;
 	aside?: boolean;
@@ -107,6 +109,7 @@ function follow(event: MouseEvent) {
 	>
 		<AppLayout
 			:scroll="scroll"
+			:footer-anchor="footerAnchor"
 			:skip-label="text.skip"
 			:aside-label="aside ? text.details : undefined"
 			@click="follow"

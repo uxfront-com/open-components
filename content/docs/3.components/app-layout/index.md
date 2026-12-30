@@ -90,6 +90,8 @@ The tests are in `AppLayout.test.ts`. They put our Navbar and our Sidebar in the
 export interface AppLayoutProps {
   /** What scrolls. `page` is the whole page, and `content` is the `<main>`, in a frame as tall as the screen, for a view that fills it, like a chat or a map. */
   scroll?: "page" | "content";
+  /** Where the footer goes beside a page that scrolls. `content` puts it under the content, between the side panels. `frame` puts it across the bottom, as wide as the frame, and asks for one element in each side slot. */
+  footerAnchor?: "content" | "frame";
   /** The skip link's text, which you translate. */
   skipLabel?: string;
   /** Names the end panel, like "Details", for when the page has another `<aside>`. Screen readers add the word "complementary" themselves. */
@@ -101,7 +103,7 @@ export interface AppLayoutProps {
 import { Comment, Fragment, useId, useTemplateRef } from "vue";
 import type { Slot, VNode } from "vue";
 
-const { scroll = "page", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
+const { scroll = "page", footerAnchor = "content", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
 
 defineSlots<{
   /** The Navbar, or a `<header>` of your own. One that stays says so with `data-position="sticky"`. */
@@ -162,7 +164,7 @@ function onPress() {
 </script>
 
 <template>
-  <div class="app-layout" :data-scroll="scroll">
+  <div class="app-layout" :data-scroll="scroll" :data-footer="footerAnchor">
     <!-- First in the page and outside every landmark, so the first Tab reaches it. -->
     <a data-slot="skip-link" :href="`#${mainId}`" @click="onSkip">{{ skipLabel }}</a>
     <!-- The Navbar is a <header> and the Sidebar a <nav>, so their parts add no landmark. -->
@@ -316,25 +318,67 @@ function onPress() {
         "sidebar main aside"
         "sidebar footer aside";
     }
+    /* Or across the bottom, as wide as the frame, when the app asks for it. */
+    .app-layout[data-scroll="page"][data-footer="frame"] {
+      grid-template-areas:
+        "header header header"
+        "sidebar main aside"
+        "footer footer footer";
+    }
   }
 
   /* The side parts stay beside a page that scrolls, each no taller than the room it has, so its
      last item is in reach. A header that scrolls away takes its room with it. */
   @media (width >= 48rem) and (height >= 30rem) {
-    .app-layout[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+    /* Under a footer across the bottom, the part can't be what stays: a `sticky` grid item stays
+       inside the whole grid, and the footer is in the grid. So the one element in the part stays,
+       inside a part that ends where its row does. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child),
+    .app-layout:not([data-footer="frame"])[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
       position: sticky;
       inset-block-start: env(safe-area-inset-top, 0px);
-      align-self: start;
       height: calc(var(--app-layout--height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow-y: auto;
     }
-    .app-layout[data-scroll="page"]:has(> [data-slot="header"] [data-position="sticky"])
+    .app-layout:not([data-footer="frame"])[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+      align-self: start;
+    }
+    .app-layout[data-scroll="page"][data-footer="frame"]:has(> [data-slot="header"] [data-position="sticky"])
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child),
+    .app-layout:not([data-footer="frame"])[data-scroll="page"]:has(> [data-slot="header"] [data-position="sticky"])
       > :is([data-slot="sidebar"], [data-slot="aside"]) {
       inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--app-layout--header--height));
       height: calc(
         var(--app-layout--height) - var(--app-layout--header--height) - env(safe-area-inset-top, 0px) -
           env(safe-area-inset-bottom, 0px)
       );
+    }
+
+    /* A side part under a footer across the bottom is as tall as its row, so it ends at the footer. */
+    .app-layout[data-scroll="page"][data-footer="frame"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+      align-self: stretch;
+    }
+    /* With one element in it, it adds nothing to the row's height, so a short page stays as tall as
+       the screen. It's a column, so text beside the element takes its room first. A part with two
+       elements, or none, is as tall as what's in it, and the page grows with it. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"]):has(> :only-child) {
+      display: flex;
+      flex-direction: column;
+      height: 0;
+      min-height: 100%;
+    }
+    /* The element shrinks to the room the part still has, so it never ends past the part. Its
+       padding is inside its height, so it's never taller than the room under the header. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child) {
+      box-sizing: border-box;
+      flex: 0 1 auto;
+      min-height: 0;
     }
   }
 
@@ -422,6 +466,12 @@ const outside = (condition: string) =>
   blocks(condition).reduceRight((rest, { from, to }) => rest.slice(0, from) + rest.slice(to), styles);
 const TALL = "height >= 30rem";
 const SMALL = "width < 48rem";
+/** A rule's selectors, without the comment above them. */
+const selectorsOf = (text: string) =>
+  text
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+    .split(/,(?![^(]*\))/)
+    .map((selector) => selector.replaceAll(/\s+/g, " ").trim());
 const areas = (template: string) => [...template.matchAll(/"([a-z ]+)"/g)].map(([, row]) => row!.split(" ")[0]);
 
 // The contrast of two of the theme's colors, which are written in OKLCH, in light and in dark.
@@ -699,6 +749,69 @@ describe("AppLayout", () => {
       expect(styles).not.toMatch(/data-scroll="content"\] \{[^}]*grid-template-areas/);
     });
 
+    it("app-layout/focus-not-covered: puts the footer across the bottom of the frame when the app asks", () => {
+      const frame = inside("width >= 48rem").match(
+        /\.app-layout\[data-scroll="page"\]\[data-footer="frame"\] \{\s*grid-template-areas:([^;]+);/,
+      )![1]!;
+      expect([...frame.matchAll(/"([a-z ]+)"/g)].map(([, row]) => row)).toEqual([
+        "header header header",
+        "sidebar main aside",
+        "footer footer footer",
+      ]);
+      // Only a page that scrolls, at 48rem and wider, has two places for it.
+      expect(outside("width >= 48rem")).not.toMatch(/data-footer/);
+      expect(styles).not.toMatch(/data-scroll="content"\]\[data-footer/);
+    });
+
+    it("app-layout/focus-not-covered: ends a side part above a footer across the bottom, where its row does", () => {
+      // A part that stays would stay over the footer, so with `frame` no part does.
+      for (const [selectors] of inside(TALL).matchAll(/[^{}]+(?=\{[^{}]*position: sticky;)/g)) {
+        for (const selector of selectorsOf(selectors).filter((one) => one.includes('data-footer="frame"'))) {
+          expect(selector).toMatch(/^\.app-layout:not\(\[data-footer="frame"\]\)|> :deep\(:only-child\)$/);
+        }
+      }
+      expect(inside(TALL)).toMatch(
+        /\[data-scroll="page"\]\[data-footer="frame"\] > :is\(\[data-slot="sidebar"\], \[data-slot="aside"\]\) \{\s*align-self: stretch;\s*\}/,
+      );
+      // The part with the default footer still stays, and starts at its row's start.
+      expect(inside(TALL)).toMatch(
+        /\.app-layout:not\(\[data-footer="frame"\]\)\[data-scroll="page"\] > :is\(\[data-slot="sidebar"\], \[data-slot="aside"\]\) \{\s*align-self: start;/,
+      );
+    });
+
+    it("app-layout/focus-not-covered: lets only a side part with one element add nothing to its row, under a footer across the bottom", () => {
+      // Its row is then as tall as the content, so a short page ends at the screen's end. A part
+      // with two elements, or none, is as tall as what's in it, and the footer comes after it.
+      const flat = [...styles.matchAll(/([^{}]+)\{[^{}]*[^-]height: 0;[^{}]*\}/g)].flatMap(([, selector]) => selectorsOf(selector!));
+      expect(flat).toEqual([
+        '.app-layout[data-scroll="page"][data-footer="frame"] > :is([data-slot="sidebar"], [data-slot="aside"]):has(> :only-child)',
+      ]);
+      const part = inside(TALL).match(/:has\(> :only-child\) \{([^}]*)\}/)![1]!;
+      expect(part).toMatch(/min-height: 100%;/);
+      // A column, so text beside the element takes its room first.
+      expect(part).toMatch(/display: flex;\s*flex-direction: column;/);
+    });
+
+    it("app-layout/panel-in-reach: keeps the one element in a side part in view above a footer across the bottom, no taller than its room", () => {
+      const one = String.raw`\[data-scroll="page"\]\[data-footer="frame"\]\s*> :is\(\[data-slot="sidebar"\], \[data-slot="aside"\]\)\s*> :deep\(:only-child\)`;
+      const part = String.raw`\.app-layout:not\(\[data-footer="frame"\]\)\[data-scroll="page"\] > :is\([^)]*\)`;
+      // It stays as the part does with the default footer: the two share their declarations.
+      const stays = inside(TALL).match(new RegExp(String.raw`${one},\s*${part} \{([^}]*)\}`))![1]!;
+      expect(stays).toMatch(/position: sticky;/);
+      expect(stays).toMatch(/height: calc\(var\(--app-layout--height\) - /);
+      expect(stays).toMatch(/overflow-y: auto;/);
+      // Under a header that stays, it starts below it.
+      expect(inside(TALL)).toMatch(
+        /\[data-footer="frame"\]:has\(> \[data-slot="header"\] \[data-position="sticky"\]\)\s*> :is\([^)]*\)\s*> :deep\(:only-child\),/,
+      );
+      // And it shrinks to the room its part has, so it ends where the part does, at the footer.
+      const shrinks = inside(TALL).match(new RegExp(String.raw`${one} \{([^}]*)\}`))![1]!;
+      expect(shrinks).toMatch(/flex: 0 1 auto;/);
+      expect(shrinks).toMatch(/min-height: 0;/);
+      // Its padding is inside its height, so a panel with padding is no taller than the room.
+      expect(shrinks).toMatch(/box-sizing: border-box;/);
+    });
+
     it("app-layout/focus-not-covered: keeps the skip link over a header that stays", () => {
       const link = styles.match(/\.app-layout > \[data-slot="skip-link"\] \{([^}]*)\}/)![1]!;
       expect(link).toMatch(/z-index: calc\(var\(--app-layout--header--z-index\) \+ 1\);/);
@@ -855,6 +968,18 @@ describe("AppLayout", () => {
       expect(root()).toHaveClass("app-layout", "docs-frame");
       expect(screen.getByTestId("frame")).toBe(root());
       expect(parts()).toEqual(["skip-link", "header", "sidebar", "main", "aside", "footer"]);
+    });
+
+    it("app-layout/attributes: says where the footer goes, under the content unless the app asks for the frame", () => {
+      const { unmount } = mount();
+      expect(root()).toHaveAttribute("data-footer", "content");
+      const markup = root().innerHTML;
+      unmount();
+      mount({ footerAnchor: "frame" });
+      expect(root()).toHaveAttribute("data-footer", "frame");
+      // The same parts in the same order, with no element added.
+      expect(parts()).toEqual(["skip-link", "header", "sidebar", "main", "aside", "footer"]);
+      expect(root().innerHTML.replaceAll(/v-\d+(-\d+)*|v:[a-z0-9]+|_r_\w+_/g, "")).toBe(markup.replaceAll(/v-\d+(-\d+)*|v:[a-z0-9]+|_r_\w+_/g, ""));
     });
 
     it("renders no part for a slot with nothing in it", async () => {

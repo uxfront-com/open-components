@@ -2,6 +2,8 @@
 export interface AppLayoutProps {
   /** What scrolls. `page` is the whole page, and `content` is the `<main>`, in a frame as tall as the screen, for a view that fills it, like a chat or a map. */
   scroll?: "page" | "content";
+  /** Where the footer goes beside a page that scrolls. `content` puts it under the content, between the side panels. `frame` puts it across the bottom, as wide as the frame, and asks for one element in each side slot. */
+  footerAnchor?: "content" | "frame";
   /** The skip link's text, which you translate. */
   skipLabel?: string;
   /** Names the end panel, like "Details", for when the page has another `<aside>`. Screen readers add the word "complementary" themselves. */
@@ -13,7 +15,7 @@ export interface AppLayoutProps {
 import { Comment, Fragment, useId, useTemplateRef } from "vue";
 import type { Slot, VNode } from "vue";
 
-const { scroll = "page", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
+const { scroll = "page", footerAnchor = "content", skipLabel = "Skip to content", asideLabel } = defineProps<AppLayoutProps>();
 
 defineSlots<{
   /** The Navbar, or a `<header>` of your own. One that stays says so with `data-position="sticky"`. */
@@ -74,7 +76,7 @@ function onPress() {
 </script>
 
 <template>
-  <div class="app-layout" :data-scroll="scroll">
+  <div class="app-layout" :data-scroll="scroll" :data-footer="footerAnchor">
     <!-- First in the page and outside every landmark, so the first Tab reaches it. -->
     <a data-slot="skip-link" :href="`#${mainId}`" @click="onSkip">{{ skipLabel }}</a>
     <!-- The Navbar is a <header> and the Sidebar a <nav>, so their parts add no landmark. -->
@@ -228,25 +230,67 @@ function onPress() {
         "sidebar main aside"
         "sidebar footer aside";
     }
+    /* Or across the bottom, as wide as the frame, when the app asks for it. */
+    .app-layout[data-scroll="page"][data-footer="frame"] {
+      grid-template-areas:
+        "header header header"
+        "sidebar main aside"
+        "footer footer footer";
+    }
   }
 
   /* The side parts stay beside a page that scrolls, each no taller than the room it has, so its
      last item is in reach. A header that scrolls away takes its room with it. */
   @media (width >= 48rem) and (height >= 30rem) {
-    .app-layout[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+    /* Under a footer across the bottom, the part can't be what stays: a `sticky` grid item stays
+       inside the whole grid, and the footer is in the grid. So the one element in the part stays,
+       inside a part that ends where its row does. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child),
+    .app-layout:not([data-footer="frame"])[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
       position: sticky;
       inset-block-start: env(safe-area-inset-top, 0px);
-      align-self: start;
       height: calc(var(--app-layout--height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow-y: auto;
     }
-    .app-layout[data-scroll="page"]:has(> [data-slot="header"] [data-position="sticky"])
+    .app-layout:not([data-footer="frame"])[data-scroll="page"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+      align-self: start;
+    }
+    .app-layout[data-scroll="page"][data-footer="frame"]:has(> [data-slot="header"] [data-position="sticky"])
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child),
+    .app-layout:not([data-footer="frame"])[data-scroll="page"]:has(> [data-slot="header"] [data-position="sticky"])
       > :is([data-slot="sidebar"], [data-slot="aside"]) {
       inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--app-layout--header--height));
       height: calc(
         var(--app-layout--height) - var(--app-layout--header--height) - env(safe-area-inset-top, 0px) -
           env(safe-area-inset-bottom, 0px)
       );
+    }
+
+    /* A side part under a footer across the bottom is as tall as its row, so it ends at the footer. */
+    .app-layout[data-scroll="page"][data-footer="frame"] > :is([data-slot="sidebar"], [data-slot="aside"]) {
+      align-self: stretch;
+    }
+    /* With one element in it, it adds nothing to the row's height, so a short page stays as tall as
+       the screen. It's a column, so text beside the element takes its room first. A part with two
+       elements, or none, is as tall as what's in it, and the page grows with it. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"]):has(> :only-child) {
+      display: flex;
+      flex-direction: column;
+      height: 0;
+      min-height: 100%;
+    }
+    /* The element shrinks to the room the part still has, so it never ends past the part. Its
+       padding is inside its height, so it's never taller than the room under the header. */
+    .app-layout[data-scroll="page"][data-footer="frame"]
+      > :is([data-slot="sidebar"], [data-slot="aside"])
+      > :deep(:only-child) {
+      box-sizing: border-box;
+      flex: 0 1 auto;
+      min-height: 0;
     }
   }
 
