@@ -1,0 +1,14 @@
+/* A page with these demos leaves room for this site's sticky header, over a link that has focus and
+   over a heading. The demos' own bars stay at the top of a box, so the padding the Navbar's
+   stylesheet puts on the page doesn't count here. It's in a layer, so this wins over it. */
+html:has(.app-layout-example, .app-layout-playground) {
+	scroll-padding-top: calc(var(--ui-header-height) + 1rem);
+
+	/* Nuxt UI gives each heading an offset that has the header's height in it, and the browser adds
+	   the two. This takes the page's padding out of it, as InklineExample.vue does. */
+	h2,
+	h3,
+	h4 {
+		--ui-header-height: -1rem;
+	}
+}
