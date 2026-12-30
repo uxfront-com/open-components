@@ -1128,15 +1128,18 @@ describe("Toolbar", () => {
 
   describe("a bar or a tool that people can't reach for a while", () => {
     // jsdom has no layout, so this reads the two styles that hide a tool, as a browser does.
+    function isDrawn(element: HTMLElement) {
+      for (let one: HTMLElement | null = element; one; one = one.parentElement) {
+        if (getComputedStyle(one).display === "none") {
+          return false;
+        }
+      }
+      return getComputedStyle(element).visibility === "visible";
+    }
     beforeEach(() => {
       Object.assign(HTMLElement.prototype, {
         checkVisibility(this: HTMLElement) {
-          for (let one: HTMLElement | null = this; one; one = one.parentElement) {
-            if (getComputedStyle(one).display === "none") {
-              return false;
-            }
-          }
-          return getComputedStyle(this).visibility === "visible";
+          return isDrawn(this);
         },
       });
     });
