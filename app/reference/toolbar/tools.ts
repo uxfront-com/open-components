@@ -26,6 +26,9 @@ const inGroup = (radio: HTMLInputElement, other: Element) =>
 // its focus away all the same. jsdom has no layout, so `hidden` is all it reads.
 const isVisible = (element: HTMLElement) => !element.closest("[hidden]") && (element.checkVisibility?.({ visibilityProperty: true }) ?? true);
 
+/** Whether people can get to the element now: it's on show, and nothing around it turned it off. */
+const isReachable = (element: HTMLElement) => !element.matches('[aria-hidden="true"], [aria-hidden="true"] *, [inert], [inert] *') && isVisible(element);
+
 // An open native <select> keeps focus too. Browsers without `:open` don't say.
 const hasOpenList = (tool: HTMLElement) => tool.matches(OPEN) || (tool.matches("select") && (globalThis.CSS?.supports?.("selector(:open)") ?? false) && tool.matches(":open"));
 
@@ -65,13 +68,13 @@ export function connectToolbar(root: HTMLElement): () => void {
   const ownTabindex = (element: HTMLElement) => (own.has(element) ? own.get(element) : element.getAttribute("tabindex"));
 
   function isTool(element: HTMLElement) {
-    if (element.matches(':disabled, [aria-hidden="true"], [aria-hidden="true"] *, [inert], [inert] *')) {
+    if (element.matches(":disabled")) {
       return false;
     }
     // A link with no `href` takes focus only when its own `tabindex` says so, and a button that
     // took itself out of the tab order belongs to another control.
     const tabindex = ownTabindex(element);
-    return tabindex !== "-1" && (tabindex === "0" || !element.matches("a:not([href])")) && isVisible(element);
+    return tabindex !== "-1" && (tabindex === "0" || !element.matches("a:not([href])"));
   }
 
   // The browser stops on the radio that's on, and on no other radio of its group. When that one
@@ -154,7 +157,11 @@ export function connectToolbar(root: HTMLElement): () => void {
     }
 
     const before = tools;
-    tools = candidates.filter(isTool);
+    const usable = candidates.filter(isTool);
+    const reachable = usable.filter(isReachable);
+    // While people can reach none of them, like in a closed panel or behind a dialog, the bar keeps
+    // its tools, and so the last one used.
+    tools = reachable.length > 0 ? reachable : usable;
     if (!current || !tools.includes(current)) {
       current = beside(current, before) ?? tools[0];
     }
@@ -306,6 +313,18 @@ export function connectToolbar(root: HTMLElement): () => void {
       refresh();
     },
     { signal },
+  );
+
+  // `visibility`, or a rule in a stylesheet, can hide the stop with no event, no new size and no new
+  // attribute, and `Tab` would then pass the bar by. So it looks again before the browser moves focus.
+  root.ownerDocument.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Tab") {
+        refresh();
+      }
+    },
+    { signal, capture: true },
   );
 
   mutations.observe(root, {
