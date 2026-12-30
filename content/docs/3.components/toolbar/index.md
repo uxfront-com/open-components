@@ -1166,6 +1166,25 @@ describe("Toolbar", () => {
       expect(await press("Shift>}{Tab}{/Shift")).toBe("Print");
     });
 
+    it("toolbar/one-tab-stop: hears Tab where the page stops the key from spreading", async () => {
+      const redo = await renderUsed();
+      screen.getByRole("button", { name: "Before" }).addEventListener("keydown", (event) => event.stopPropagation());
+      redo.style.visibility = "hidden";
+
+      expect(await press("Tab")).toBe("Print");
+    });
+
+    it("toolbar/plain-tools: writes no tabindex once the toolbar left the page, whatever Tab does", async () => {
+      const on = ref(true);
+      render({ render: () => (on.value ? h(Toolbar, { label: "Tools" }, () => [h("button", "Cut"), h("button", "Copy")]) : null) });
+      await nextTick();
+      const tools = ["Cut", "Copy"].map((name) => screen.getByText(name));
+
+      await changed(() => (on.value = false));
+      tabElsewhere();
+      expect(tools.map((element) => element.getAttribute("tabindex"))).toEqual([null, null]);
+    });
+
     it("toolbar/one-tab-stop: gives the stop to the one tool that's still drawn in a bar that isn't", async () => {
       await renderUsed();
       const print = tool("Print");
