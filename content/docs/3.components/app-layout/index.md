@@ -33,11 +33,19 @@ How agents read, build and check an app layout, from its landmarks in the access
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation, with our [Navbar](/docs/components/navbar) and our [Sidebar](/docs/components/sidebar) inside. Each one is in a box that stands in for the screen.
+The examples on these pages run on the App Layout from [Inkline](https://inkline.io), in the framework you pick, with Inkline's [Navbar](/docs/components/navbar) and [Sidebar](/docs/components/sidebar) inside. Inkline is a UI library built to follow this standard. Each example is in a box that stands in for the screen.
 
-The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an App Layout with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/app-layout/ax#deterministic).
+Inkline's App Layout has the standard's names for its props and slots, and the same defaults. Nobody has tried it with a screen reader yet.
 
-::app-layout-playground
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for an App Layout with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/app-layout/ax#deterministic). Its examples show React, since Inkline doesn't have Vanilla.
+
+Each example goes by the width of its own frame, and that's narrower than your window. Under 768px it's [one column](/docs/components/app-layout/ux#small-screens), and you'll see that on some laptops too. The Sidebar's links stay in the page there, since the examples set its `drawer` to `false`.
+
+Press `Tab` from the start of an example to see its skip link. The links in the Sidebar don't go anywhere. With Astro picked, the examples run [with no script](/docs/components/app-layout/ux#before-the-script-runs). The playground shows React there.
+
+In the playground, set `scroll` to `content` and scroll the page inside the frame. `footerAnchor` changes something only while the frame has its columns. On a wide screen, the controls leave the content so little room that its text runs into the end panel. The "Controls" button closes them.
+
+::inkline-example{example="app-layout/AppLayoutPlayground" title="App Layout playground" controls :height="923"}
 ::
 
 | Aspect | App Layout |
