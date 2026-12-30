@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/vue";
+import { fireEvent, render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, reactive, ref, watch } from "vue";
@@ -541,6 +541,95 @@ describe("Toolbar", () => {
       expect([send("keydown"), send("keyup")]).toEqual([false, false]);
       await user.keyboard(key === " " ? " " : "{Enter}");
       expect(onRedo).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("a bar or a tool that people can't reach for a while", () => {
+    // jsdom has no layout, so this reads the two styles that hide a tool, as a browser does.
+    beforeEach(() => {
+      Object.assign(HTMLElement.prototype, {
+        checkVisibility(this: HTMLElement) {
+          for (let one: HTMLElement | null = this; one; one = one.parentElement) {
+            if (getComputedStyle(one).display === "none") {
+              return false;
+            }
+          }
+          return getComputedStyle(this).visibility === "visible";
+        },
+      });
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "checkVisibility");
+    });
+
+    /** Three buttons, with Redo the last tool used and focus before the bar. */
+    async function renderUsed() {
+      await renderBar(() => [h(Button, { label: "Undo" }), h(Button, { label: "Redo" }), h(Button, { label: "Print" })]);
+      const redo = tool("Redo");
+      redo.focus();
+      screen.getByRole("button", { name: "Before" }).focus();
+      return redo;
+    }
+    // A style changes nothing the toolbar hears of. A new size tells it in a browser, and so does a `Tab` anywhere.
+    const tabElsewhere = () => fireEvent.keyDown(document.body, { key: "Tab" });
+
+    it("toolbar/one-tab-stop: Tab still goes in after a style hid the tool that had the stop", async () => {
+      const redo = await renderUsed();
+      redo.style.visibility = "hidden";
+
+      expect(await pressEach("Tab", 2)).toEqual(["Print", "After"]);
+      expect(await press("Shift>}{Tab}{/Shift")).toBe("Print");
+    });
+
+    it("toolbar/one-tab-stop: gives the stop to the one tool that's still drawn in a bar that isn't", async () => {
+      await renderUsed();
+      const print = tool("Print");
+      bar().style.visibility = "hidden";
+      print.style.visibility = "visible";
+
+      tabElsewhere();
+      expect(print).toHaveAttribute("tabindex", "0");
+    });
+
+    it.each<[string, (element: HTMLElement) => void]>([
+      ["inert", (element) => element.toggleAttribute("inert", true)],
+      ["hidden from assistive technology", (element) => element.setAttribute("aria-hidden", "true")],
+    ])("toolbar/one-tab-stop: hands the stop on when the part of the bar that had it is %s", async (_, turnOff) => {
+      await renderBar(() => [h(Button, { label: "Undo" }), h("div", { role: "group", "aria-label": "History" }, h(Button, { label: "Redo" })), h(Button, { label: "Print" })]);
+      const [redo, print] = [tool("Redo"), tool("Print")];
+      redo.focus();
+      screen.getByRole("button", { name: "Before" }).focus();
+
+      await changed(() => turnOff(screen.getByRole("group", { name: "History" })));
+      expect(print).toHaveAttribute("tabindex", "0");
+      expect(redo).not.toHaveAttribute("tabindex");
+    });
+
+    it.each<[string, (element: HTMLElement, off: boolean) => void]>([
+      ["hidden", (element, off) => (element.hidden = off)],
+      ["not displayed", (element, off) => (element.style.display = off ? "none" : "")],
+      ["invisible", (element, off) => (element.style.visibility = off ? "hidden" : "")],
+      ["inert", (element, off) => element.toggleAttribute("inert", off)],
+      ["hidden from assistive technology", (element, off) => element.setAttribute("aria-hidden", String(off))],
+    ])("toolbar/return-focus: comes back to the last tool used after the whole bar was %s", async (_, turn) => {
+      await renderUsed();
+      const root = bar();
+
+      await changed(() => turn(root, true));
+      tabElsewhere();
+      await changed(() => turn(root, false));
+      expect(await press("Tab")).toBe("Redo");
+    });
+
+    it("toolbar/return-focus: comes back to the tool beside it when a style hid the last tool used while the bar was hidden", async () => {
+      const redo = await renderUsed();
+      const root = bar();
+
+      await changed(() => (root.style.display = "none"));
+      redo.style.visibility = "hidden";
+      tabElsewhere();
+      await changed(() => (root.style.display = ""));
+      expect(await press("Tab")).toBe("Print");
     });
   });
 
