@@ -471,7 +471,7 @@ describe("PageHero", () => {
   // container, which is wider than the hero in a flex row. In one of its children, it's a part of the hero.
   it("keeps its content in the middle by the hero's own width, and not its container's", () => {
     const styles = source.slice(source.indexOf("<style"));
-    const own = [...styles.matchAll(/\n  \.page-hero(?:\[[^\]]+\])? \{([^}]*)\}/g)].map(([, rules]) => rules!);
+    const own = [...styles.matchAll(/\n {2}\.page-hero(?:\[[^\]]+\])? \{([^}]*)\}/g)].map(([, rules]) => rules!);
     expect(own.join("")).toContain("padding-inline: var(--page-hero--padding-inline);");
     expect(own.join("").replaceAll(/\/\*.*?\*\//gs, "")).not.toMatch(/\b(?:padding|margin|width)[\w-]*:[^;]*%/);
     expect(styles).toMatch(/\.page-hero > \* \{[^}]*margin-inline: max\(0px, \(100% - var\(--page-hero--width\)\) \/ 2\);/);
