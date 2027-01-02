@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -316,6 +317,28 @@ describe("layerRows", () => {
 		expect(() => layerRows(FILE, source)).toThrow(
 			"3.components/widget/2.ux.md: a row of the UX Checklist table has no Basis cell",
 		);
+	});
+});
+
+describe("readChecklists", () => {
+	it("builds a checklist from the layer pages, and never from the checklist beside them", () => {
+		const docs = mkdtempSync(join(tmpdir(), "checklists-"));
+		const folder = join(COMPONENTS, "widget");
+		const write = (file: string, source: string) => writeFileSync(join(docs, folder, file), source);
+		const row = (rule: string) => [[rule, "Must", "It has a name", "WCAG 4.1.2 (A)"]];
+		try {
+			mkdirSync(join(docs, folder), { recursive: true });
+			write("index.md", "---\ntitle: Widget\n---\n");
+			write("2.ux.md", layer("UX", row("widget/one")));
+			write(CHECKLIST_FILE, layer("AX", row("widget/stale")));
+			const pages = readChecklists(docs);
+			expect([...pages.keys()]).toEqual([join(folder, CHECKLIST_FILE)]);
+			const [page] = pages.values();
+			expect(page).toContain("widget/one");
+			expect(page).not.toContain("widget/stale");
+		} finally {
+			rmSync(docs, { recursive: true });
+		}
 	});
 });
 
