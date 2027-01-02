@@ -31,7 +31,7 @@ export function plural(title: string): string {
 	if (name.endsWith("s")) {
 		return name;
 	}
-	if (/(x|ch|sh)$/.test(name)) {
+	if (/(x|ch|sh|hero)$/.test(name)) {
 		return `${name}es`;
 	}
 	if (/[^aeiou]y$/.test(name)) {

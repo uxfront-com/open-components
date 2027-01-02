@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+  <rect width="960" height="600" fill="#e0e7ff"/>
+  <g fill="#c7d2fe">
+    <rect x="120" y="90" width="720" height="420" rx="24"/>
+  </g>
+  <g fill="#818cf8">
+    <rect x="180" y="150" width="60" height="300" rx="12"/>
+    <rect x="270" y="150" width="60" height="300" rx="12"/>
+    <rect x="360" y="150" width="60" height="300" rx="12"/>
+    <rect x="450" y="150" width="60" height="300" rx="12"/>
+  </g>
+  <g fill="#e0e7ff">
+    <rect x="180" y="200" width="60" height="16"/>
+    <rect x="180" y="330" width="60" height="16"/>
+    <rect x="270" y="260" width="60" height="16"/>
+    <rect x="270" y="390" width="60" height="16"/>
+    <rect x="360" y="180" width="60" height="16"/>
+    <rect x="360" y="300" width="60" height="16"/>
+    <rect x="450" y="240" width="60" height="16"/>
+    <rect x="450" y="360" width="60" height="16"/>
+  </g>
+  <g fill="none" stroke="#4f46e5" stroke-width="28">
+    <circle cx="680" cy="240" r="78"/>
+    <circle cx="680" cy="410" r="42"/>
+  </g>
+  <g fill="#4f46e5">
+    <circle cx="680" cy="240" r="20"/>
+    <circle cx="680" cy="410" r="12"/>
+  </g>
+</svg>
