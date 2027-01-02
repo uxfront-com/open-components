@@ -54,6 +54,18 @@ describe("findPage", () => {
 		// The contracts' names, and the prefix of the Design Tokens' rule IDs.
 		["token-paths", "design-tokens"],
 		["tokens", "design-tokens"],
+		// A checklist, by its name, its path and the path it had before.
+		["button-checklist", "button-checklist"],
+		["Accessible Button Checklist (WCAG)", "button-checklist"],
+		["/docs/components/button/accessibility", "button-checklist"],
+		["/raw/docs/components/button/accessibility.md", "button-checklist"],
+		["/docs/accessibility/button-checklist", "button-checklist"],
+		["accessibility/button-checklist", "button-checklist"],
+		["/raw/docs/accessibility/button-checklist.md", "button-checklist"],
+		[
+			"https://opencomponents.dev/docs/accessibility/button-checklist/#ui-rules",
+			"button-checklist",
+		],
 	])("finds %j", (name, key) => {
 		expect(findPage(standard, name)?.key).toBe(key);
 	});
@@ -77,6 +89,8 @@ describe("findPage", () => {
 		"rating",
 		"/docs/components/rating",
 		"/docs/components/button/nope",
+		"/docs/accessibility/button",
+		"/docs/accessibility/rating-checklist",
 		"butt",
 		"button/keep-focus",
 		"",

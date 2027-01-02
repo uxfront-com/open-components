@@ -7,9 +7,11 @@ import { parse } from "yaml";
 
 import { anchors as anchorsOf, heading, scan } from "../../mcp/lib/markdown";
 import {
+	CHECKLIST_FILE,
 	docsPath,
 	isPart,
 	joinPage,
+	pageName,
 	rawPage,
 	rawTitle,
 	readPage,
@@ -20,7 +22,6 @@ import {
 
 const DOCS = "content/docs";
 const COMPONENTS = "3.components";
-const CHECKLISTS = "4.accessibility";
 // Every component page split into parts, like the Button's: a folder with an index.md.
 const SPLIT = readdirSync(join(DOCS, COMPONENTS), { withFileTypes: true })
 	.filter(
@@ -69,6 +70,17 @@ describe("docsPath", () => {
 		["3.components/button/2.ux.md", "/docs/components/button/ux"],
 	])("serves %s at %s", (file, path) => {
 		expect(docsPath(file)).toBe(path);
+	});
+});
+
+describe("pageName", () => {
+	it.each([
+		["1.getting-started/2.roadmap.md", "roadmap"],
+		["3.components/index.md", "components"],
+		["3.components/button/index.md", "button"],
+		["3.components/button/5.accessibility.md", "button-checklist"],
+	])("names %s %s", (file, name) => {
+		expect(pageName(file)).toBe(name);
 	});
 });
 
@@ -384,25 +396,29 @@ describe("joinPage", () => {
 describe.each(SPLIT)("The %s page, split into parts,", (name) => {
 	const folder = `${COMPONENTS}/${name}`;
 	const parts = readdirSync(join(DOCS, folder)).filter(
-		(file) => file.endsWith(".md") && file !== "index.md",
+		(file) => file.endsWith(".md") && file !== "index.md" && file !== CHECKLIST_FILE,
 	);
 	const index = readFileSync(join(DOCS, folder, "index.md"), "utf8");
 	const read = (file: string) => readFileSync(join(DOCS, folder, file), "utf8");
 
-	it("is one page, with its parts joined back in", () => {
+	it("is one page, with its parts joined back in, and its checklist is another after it", () => {
 		expect(readPages(DOCS).filter(({ file }) => file.startsWith(`${folder}/`))).toEqual([
 			{
 				file: `${folder}/index.md`,
 				source: readPage(DOCS, `${folder}/index.md`),
 				parts: parts.map((file) => `${folder}/${file}`),
 			},
+			{
+				file: `${folder}/${CHECKLIST_FILE}`,
+				source: read(CHECKLIST_FILE),
+				parts: [],
+			},
 		]);
 		expect(parts.every((file) => isPart(DOCS, `${folder}/${file}`))).toBe(true);
 		expect(isPart(DOCS, `${folder}/index.md`)).toBe(false);
-		// A page in a folder without an index.md, like an accessibility checklist, is a
-		// page of its own. 3.components/ has one, the components hub, so a page there
-		// would be one of its parts (components-hub.test.ts keeps it empty).
-		expect(isPart(DOCS, `${CHECKLISTS}/${name}-checklist.md`)).toBe(false);
+		// The accessibility checklist is beside the parts, but it's a page of its own: its
+		// rules are the layer pages', so joining it in would say them twice.
+		expect(isPart(DOCS, `${folder}/${CHECKLIST_FILE}`)).toBe(false);
 	});
 
 	it("has the outline every component page has, in its order", () => {
