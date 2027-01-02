@@ -34,7 +34,9 @@ export function pageByKey(standard: Standard, key: string): Page {
  * Finds a page from what an agent might call it: its path (`/docs/components/button`),
  * its URL or `/raw` file, its name (`button`), its title (`Design Tokens`), or its
  * contract's name (`Button`, `token-paths`) or rule prefix (`tokens`). A part of a
- * split page, like `/docs/components/button/ux`, finds the whole page.
+ * split page, like `/docs/components/button/ux`, finds the whole page. A checklist's
+ * old path, `/docs/accessibility/button-checklist`, still finds it, since agents keep
+ * links from earlier answers.
  */
 export function findPage(standard: Standard, name: string): Page | undefined {
 	const path = name
@@ -44,7 +46,9 @@ export function findPage(standard: Standard, name: string): Page | undefined {
 		.replace(/[#?].*$/, "")
 		.replace(/\.(md|yaml)$/, "")
 		.replace(/\/$/, "")
-		.toLowerCase();
+		.toLowerCase()
+		// An old path ends in the checklist's name, so the name alone finds it.
+		.replace(/^(\/docs\/)?accessibility\/(?=[^/]+-checklist$)/, "");
 	return standard.pages.find(
 		(page) =>
 			page.path === path ||

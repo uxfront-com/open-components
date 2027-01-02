@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -10,14 +11,13 @@ import { buildStandard } from "../../mcp/lib/standard";
 import {
 	brokenLinks,
 	checklistPage,
-	CHECKLISTS,
 	citedCriteria,
 	COMPONENTS,
 	layerRows,
 	picked,
 	readChecklists,
 } from "./checklists";
-import { docsPath, rawPage, rawTitle } from "./raw";
+import { CHECKLIST_FILE, docsPath, rawPage, rawTitle } from "./raw";
 import { WCAG } from "./wcag";
 
 const DOCS = "content/docs";
@@ -50,10 +50,10 @@ const layer = (name: string, rows: Array<Array<string>>, ...before: Array<string
 		"",
 	].join("\n");
 
-// The content gate for the checklists: each page in content/docs/4.accessibility/
-// is what the generator builds from its component's tables, so the two can't
-// drift. After a rule changes, `pnpm test -u server/lib/checklists.test.ts`
-// writes the pages again. CI never writes them, so it fails on any difference.
+// The content gate for the checklists: each component's 5.accessibility.md is what
+// the generator builds from its component's tables, so the two can't drift. After a
+// rule changes, `pnpm test -u server/lib/checklists.test.ts` writes the pages again.
+// CI never writes them, so it fails on any difference.
 describe("The accessibility checklists", () => {
 	it.each([...checklists])(
 		"%s is built from its component's Checklist tables",
@@ -66,11 +66,17 @@ describe("The accessibility checklists", () => {
 		const components = readdirSync(join(DOCS, COMPONENTS), { withFileTypes: true }).filter(
 			(entry) => entry.isDirectory(),
 		);
-		const files = readdirSync(join(DOCS, CHECKLISTS)).filter((file) => file.endsWith(".md"));
-		expect(checklists.size).toBe(components.length);
-		expect(files.map((file) => join(CHECKLISTS, file)).sort()).toEqual(
-			[...checklists.keys()].sort(),
+		// Every checklist in the docs, wherever it is: a page named as they are, or as they
+		// were in the folder they had to themselves, like button-checklist.md.
+		const files = readdirSync(DOCS, { recursive: true, encoding: "utf8" }).filter(
+			(file) => basename(file) === CHECKLIST_FILE || file.endsWith("-checklist.md"),
 		);
+		expect(checklists.size).toBe(components.length);
+		expect(files.sort()).toEqual([...checklists.keys()].sort());
+	});
+
+	it.each([...checklists])("%s is called Accessibility Checklist in the sidebar", (_, page) => {
+		expect(frontmatter(page).navigation).toEqual({ title: "Accessibility Checklist" });
 	});
 
 	// Every docs page's own source, by its path, the parts of a split page each
@@ -109,12 +115,11 @@ describe("The accessibility checklists", () => {
 		site: "https://opencomponents.dev",
 		frameworks: FRAMEWORKS,
 	});
-	const served = standard.pages.filter((page) => page.path.startsWith(docsPath(`${CHECKLISTS}/`)));
+	const paths = new Set([...checklists.keys()].map(docsPath));
+	const served = standard.pages.filter((page) => paths.has(page.path));
 
 	it("serves every page on the MCP server as the same bytes as its /raw copy, and adds no rules", () => {
-		expect(served.map((page) => page.path).sort()).toEqual(
-			[...checklists.keys()].map(docsPath).sort(),
-		);
+		expect(served.map((page) => page.path).sort()).toEqual([...paths].sort());
 		for (const page of served) {
 			const file = [...checklists.keys()].find((key) => docsPath(key) === page.path)!;
 			const source = readFileSync(join(DOCS, file), "utf8");
@@ -130,9 +135,7 @@ describe("The accessibility checklists", () => {
 			);
 			expect(page.contract).toBeUndefined();
 		}
-		expect(standard.rules.filter((rule) => rule.url.includes(docsPath(`${CHECKLISTS}/`)))).toEqual(
-			[],
-		);
+		expect(standard.rules.filter((rule) => paths.has(new URL(rule.url).pathname))).toEqual([]);
 	});
 
 	it("holds every rule whose Basis names WCAG, WAI-ARIA or the APG, and no other", () => {
@@ -314,6 +317,28 @@ describe("layerRows", () => {
 		expect(() => layerRows(FILE, source)).toThrow(
 			"3.components/widget/2.ux.md: a row of the UX Checklist table has no Basis cell",
 		);
+	});
+});
+
+describe("readChecklists", () => {
+	it("builds a checklist from the layer pages, and never from the checklist beside them", () => {
+		const docs = mkdtempSync(join(tmpdir(), "checklists-"));
+		const folder = join(COMPONENTS, "widget");
+		const write = (file: string, source: string) => writeFileSync(join(docs, folder, file), source);
+		const row = (rule: string) => [[rule, "Must", "It has a name", "WCAG 4.1.2 (A)"]];
+		try {
+			mkdirSync(join(docs, folder), { recursive: true });
+			write("index.md", "---\ntitle: Widget\n---\n");
+			write("2.ux.md", layer("UX", row("widget/one")));
+			write(CHECKLIST_FILE, layer("AX", row("widget/stale")));
+			const pages = readChecklists(docs);
+			expect([...pages.keys()]).toEqual([join(folder, CHECKLIST_FILE)]);
+			const [page] = pages.values();
+			expect(page).toContain("widget/one");
+			expect(page).not.toContain("widget/stale");
+		} finally {
+			rmSync(docs, { recursive: true });
+		}
 	});
 });
 

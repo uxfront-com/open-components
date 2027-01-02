@@ -2,6 +2,9 @@
 // /docs, which only redirects there.
 export const DOCS_URL = "/docs/getting-started/introduction";
 
+// The MCP server's docs page, and not the server's own address.
+export const MCP_DOCS_URL = "/docs/getting-started/mcp-server";
+
 export const CHANGELOG_URL = "/changelog";
 
 export const BLOG_URL = "/blog";

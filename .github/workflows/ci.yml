@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The merge queue runs CI on the commit `main` receives.
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +14,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # Supersede outdated PR runs, but let every push to main finish.
+  # Supersede outdated PR runs, but let every push to main and every merge group finish. Each
+  # merge group has a ref of its own (gh-readonly-queue/main/…), so one never cancels another.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -131,3 +135,21 @@ jobs:
       # Serves the MCP server with wrangler dev, the way Cloudflare will, and checks
       # every tool, resource and prompt against the built site.
       - run: pnpm check-mcp
+
+  # One check for the whole workflow: it fails unless every other job passed or was skipped, and
+  # Changes itself has to pass. A new job goes in `needs`. always() because a skipped check counts
+  # as passed for the merge, so the gate has to run, and fail, when a job is cancelled.
+  gate:
+    name: Merge gate
+    needs: [changes, check-types, test, lint, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job's result
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e '.changes.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS" > /dev/null

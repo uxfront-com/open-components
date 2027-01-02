@@ -27,7 +27,7 @@ export interface Framework {
 }
 
 export interface Page {
-	/** The last part of its path, like `button`, which the tools take as its name. */
+	/** Its name, which the tools take: the last part of its path, like `button`, or `button-checklist`. */
 	key: string;
 	/** Its path on the site, like `/docs/components/button`. */
 	path: string;
