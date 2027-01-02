@@ -583,6 +583,16 @@ The Empty State stands where content would be, and says why there's none and wha
 - [DX](/docs/components/empty-state/dx)
 - [AX](/docs/components/empty-state/ax)
 :::
+:::components-hub-card{preview="placeholder"}
+[Placeholder](/docs/components/placeholder)
+
+The Placeholder marks where content will go on a page that isn't finished, and says what belongs there.
+
+- [UI](/docs/components/placeholder/ui)
+- [UX](/docs/components/placeholder/ux)
+- [DX](/docs/components/placeholder/dx)
+- [AX](/docs/components/placeholder/ax)
+:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
