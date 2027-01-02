@@ -199,6 +199,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Number Input |
 | OTP Input |
 | Pagination |
+| Placeholder |
 | Popover |
 | Progress |
 | Radio Group |

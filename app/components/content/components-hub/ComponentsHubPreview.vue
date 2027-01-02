@@ -708,6 +708,14 @@ const tags = [
 			<rect class="accent" x="98" y="82" width="44" height="16" rx="5" />
 		</g>
 
+		<!-- Placeholder: a dashed box with a label in the middle, above two lines of real text. -->
+		<g v-else-if="name === 'placeholder'">
+			<rect class="stroke" x="52" y="18" width="136" height="58" rx="6" stroke-dasharray="5 5" />
+			<rect class="accent" x="94" y="44" width="52" height="6" rx="3" />
+			<rect class="text" x="52" y="87" width="88" height="6" rx="3" />
+			<rect class="line" x="52" y="99" width="136" height="5" rx="2.5" />
+		</g>
+
 		<!-- Toast: two short messages stacked in the corner, each with an icon and a close button. -->
 		<g v-else-if="name === 'toast'">
 			<rect class="line" x="20" y="18" width="92" height="5" rx="2.5" />
