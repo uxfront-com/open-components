@@ -240,6 +240,7 @@ describe("plural", () => {
 		["Box", "boxes"],
 		["Checkbox", "checkboxes"],
 		["Switch", "switches"],
+		["Page Hero", "page heroes"],
 		["Category", "categories"],
 		["Day", "days"],
 		["OTP Input", "OTP inputs"],
