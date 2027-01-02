@@ -5,7 +5,7 @@ import { parse, parseDocument } from "yaml";
 
 import { CATEGORIES } from "../../app/data/categories";
 import { buildContract } from "../../server/lib/contract";
-import { docsPath, rawContract, rawPage, readPages } from "../../server/lib/raw";
+import { docsPath, pageName, rawContract, rawPage, readPages } from "../../server/lib/raw";
 import { agentMarkdown } from "./agent-markdown";
 import { renderFrameworks } from "./frameworks";
 import { anchors, cells, heading, scan, tokens } from "./markdown";
@@ -79,7 +79,7 @@ export function buildStandard(options: {
 		}
 
 		const page: Page = {
-			key: path.split("/").at(-1) ?? path,
+			key: pageName(file),
 			path,
 			title,
 			description,
