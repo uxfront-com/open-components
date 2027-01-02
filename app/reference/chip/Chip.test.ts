@@ -243,6 +243,7 @@ describe("chip/warns-in-development", () => {
     ["the name leaves it out", "5", button("Notifications")],
     ["it's only part of another number", "5", button("Notifications, 15 unread")],
     ["it's only part of a decimal", "5", button("Version 1.5")],
+    ["it's only the start of a decimal", "5", button("Rated 5.5")],
     ["the name drops its plus", "99+", button("Notifications, 99 unread")],
     ["the name adds a plus", "99", button("Notifications, 99+ unread")],
     ["an aria-label replaces the text that says it", "5", () => h("button", { "aria-label": "Notifications" }, "5 unread")],
@@ -256,6 +257,9 @@ describe("chip/warns-in-development", () => {
   it("reads the name of the button around it, and not its neighbor's", () => {
     render({
       render: () => h("button", { type: "button", "aria-label": "Inbox, 5 unread" }, [h(Chip, { label: "5" }, { default: bell })]),
+    });
+    render({
+      render: () => h("button", { type: "button", "aria-labelledby": "elsewhere" }, [h(Chip, { label: "5" }, { default: bell })]),
     });
     expect(warn).not.toHaveBeenCalled();
 
