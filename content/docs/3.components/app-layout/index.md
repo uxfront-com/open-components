@@ -5,6 +5,7 @@ seo:
   title: "Accessible App Layout - Guidelines"
 navigation:
   title: Overview
+  category: Layout
 ---
 
 An app layout is the frame around every page of an app. It holds the top bar, the sidebar, the page and a panel beside it, and it decides what scrolls and what stays in view.

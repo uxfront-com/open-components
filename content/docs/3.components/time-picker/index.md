@@ -5,6 +5,7 @@ seo:
   title: "Accessible Time Picker - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A time picker is a field for a time of day. People type the time the way they'd write it, or pick one from a list of suggested times.

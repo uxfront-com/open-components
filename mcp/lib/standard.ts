@@ -3,6 +3,7 @@ import { extname, join } from "node:path";
 
 import { parse, parseDocument } from "yaml";
 
+import { CATEGORIES } from "../../app/data/categories";
 import { buildContract } from "../../server/lib/contract";
 import { docsPath, rawContract, rawPage, readPages } from "../../server/lib/raw";
 import { agentMarkdown } from "./agent-markdown";
@@ -41,6 +42,8 @@ export function buildStandard(options: {
 
 	const sources = new Map<string, string>();
 	const contracts = new Map<string, { rules?: unknown }>();
+	// The `navigation.category` in each page's frontmatter, as it's written.
+	const categories = new Map<string, unknown>();
 	// A page split into parts, like the Button's, is one page here (see readPages).
 	const pages = readPages(docs).map(({ file, source, parts }): Page => {
 		const path = docsPath(file);
@@ -49,7 +52,11 @@ export function buildStandard(options: {
 		for (const error of frontmatter.errors) {
 			problems.push(`${path}: its frontmatter isn't valid YAML. ${error.message}`);
 		}
-		const front = (frontmatter.toJSON() ?? {}) as { title?: unknown; description?: unknown };
+		const front = (frontmatter.toJSON() ?? {}) as {
+			title?: unknown;
+			description?: unknown;
+			navigation?: { category?: unknown } | null;
+		};
 		const title = typeof front.title === "string" ? front.title : (path.split("/").at(-1) ?? path);
 		const description = typeof front.description === "string" ? front.description : "";
 		if (title !== front.title || description !== front.description) {
@@ -58,6 +65,7 @@ export function buildStandard(options: {
 			);
 		}
 		sources.set(path, source);
+		categories.set(path, front.navigation?.category);
 
 		let markdown = "";
 		try {
@@ -140,7 +148,7 @@ export function buildStandard(options: {
 		site,
 		frameworks: frameworks.map(({ value, label }) => ({ value, label })),
 		pages,
-		components: components(pages, rules, references, sources, site, problems),
+		components: components(pages, rules, references, sources, categories, site, problems),
 		rules,
 		references,
 		schema: readFileSync(join(root, "public/schemas/contract.json"), "utf8"),
@@ -298,6 +306,7 @@ function components(
 	rules: Array<Rule>,
 	references: Array<Reference>,
 	sources: Map<string, string>,
+	categories: Map<string, unknown>,
 	site: string,
 	problems: Array<string>,
 ): Array<Component> {
@@ -307,12 +316,23 @@ function components(
 		}
 		const own = rules.filter((rule) => rule.component === page.key);
 		const reference = references.find((candidate) => candidate.component === page.key);
+		const isComponent = page.path.startsWith("/docs/components/");
+		const declared = categories.get(page.path);
+		const category = isComponent && CATEGORIES.find((candidate) => candidate === declared);
+		if (isComponent && !category) {
+			problems.push(
+				declared
+					? `${page.path}: its navigation.category, ${String(declared)}, isn't one of ${CATEGORIES.join(", ")}`
+					: `${page.path}: its frontmatter needs a navigation.category, one of ${CATEGORIES.join(", ")}`,
+			);
+		}
 		return [
 			{
 				key: page.key,
 				title: page.title,
-				kind: page.path.startsWith("/docs/components/") ? "component" : "foundation",
+				kind: isComponent ? "component" : "foundation",
 				status: "shipped",
+				...(category && { category }),
 				summary: page.contract.summary ?? page.description,
 				url: `${site}${page.path}`,
 				contractUrl: page.contract.url,

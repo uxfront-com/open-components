@@ -5,6 +5,7 @@ seo:
   title: "Accessible Select - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Selects let people pick one option, or several, out of a list that's too long to show on the page, like a country, a time zone or the labels on an issue.

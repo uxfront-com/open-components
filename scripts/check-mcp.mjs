@@ -325,6 +325,18 @@ async function checkServer() {
 		shipped.some((component) => component.key === "button"),
 		"list-components doesn't list the Button",
 	);
+	// A component's category is its Overview's, and nothing else has one.
+	for (const { key, kind, status, category } of catalog.components) {
+		const overview = `content/docs/3.components/${key}/index.md`;
+		const declared =
+			kind === "component" && status === "shipped"
+				? parse(readFileSync(overview, "utf8").split(/^---$/m)[1]).navigation?.category
+				: undefined;
+		check(
+			category === declared,
+			`list-components gives ${key} the category ${category}, and its Overview ${declared}`,
+		);
+	}
 	// The planned ones are the Roadmap's rows without a check, of which there may be none.
 	const roadmap = readFileSync("content/docs/1.getting-started/2.roadmap.md", "utf8");
 	const unchecked = [...roadmap.matchAll(/^\|\s*:roadmap-check\s+([^|]+?)\s*\|/gm)].map(

@@ -6,6 +6,7 @@ seo:
   description: "How to build a field that labels, describes and explains the errors of any form control, works for everyone and can be checked by your agents."
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A field is what turns a form control into a question people can answer. Its label says what to fill in, its hint how, and its error message what went wrong and how to fix it.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Slider - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Sliders let people pick a value that can be rough, like a volume, or a range, like the prices they'd pay. They drag a thumb and see where they are between the two ends. It looks like a line and a dot, and most of what it needs to do doesn't show.

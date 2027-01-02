@@ -5,6 +5,7 @@ seo:
   title: "Accessible Textarea - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Textareas are where people write more than a line, like a comment, a message, a description or a delivery note. They look like an input that's a few lines taller. That's why they're so often built as one and inherit all of its problems, along with a few of their own. Think of a box too small to see what you've written, a limit that silently cuts off the end of what you pasted, or an `Enter` key that sends a message you were still writing.

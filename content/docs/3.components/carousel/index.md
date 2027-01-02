@@ -5,6 +5,7 @@ seo:
   title: "Accessible Carousel - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Carousels let people go through a few pictures or cards in one row, one or a few at a time. They show up as the photos of a flat, as a row of related products and at the top of many home pages, where they're rarely the right choice.

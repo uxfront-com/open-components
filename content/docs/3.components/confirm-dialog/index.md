@@ -5,6 +5,7 @@ seo:
   title: "Accessible Confirm Dialog - Guidelines"
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Confirm dialogs ask people a yes or no question before something they can't undo, like deleting a project or sending an invoice. Until they say yes, nothing happens.

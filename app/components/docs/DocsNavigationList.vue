@@ -5,12 +5,16 @@ import type theme from "#build/ui/content/content-navigation";
 
 /**
  * One level of DocsNavigation.vue, with the markup and classes of Nuxt UI's
- * UContentNavigation, so it looks the same. Its groups come in two kinds:
+ * UContentNavigation, so it looks the same. Its groups come in three kinds:
  *
  * - A top-level section, like Getting started, has a label and stays open. So
  *   does the Components section, though it has a page of its own, the components
  *   hub (content/docs/3.components/index.md), since closing it would hide every
  *   component on any page outside it. Its hub is a link, the first in the group.
+ * - A category of components, like Actions, is a group below a section with no page
+ *   of its own (app/lib/navigation.ts), so it's only a heading and stays open. Its
+ *   components line up with it, with no second indent or line, since the indent
+ *   would cut more of their names short.
  * - A group below a section with a page of its own, like the Button's folder,
  *   whose index.md is its Overview, has a label that opens and closes the group
  *   without navigating. You reach its pages from the group, which lists its
@@ -28,6 +32,8 @@ const props = withDefaults(
 			(variants?: { active?: boolean; level?: boolean; disabled?: boolean }) => string
 		>;
 		level?: number;
+		// Whether this is a category's list, which lines up with its heading.
+		flat?: boolean;
 	}>(),
 	{ level: 0 },
 );
@@ -40,6 +46,9 @@ const id = useId();
 // of its own, a child at the group's own path.
 const toggles = (item: ContentNavigationItem) =>
 	props.level > 0 && !!item.children?.some((child) => child.path === item.path);
+const isCategory = (item: ContentNavigationItem) => props.level > 0 && !toggles(item);
+// Takes back what the theme's itemWithChildren adds around the list, `ps-1.5 -ms-px`.
+const FLAT = "-ms-1.25";
 const inside = (item: ContentNavigationItem, path: string): boolean =>
 	item.path === path || !!item.children?.some((child) => inside(child, path));
 
@@ -58,7 +67,7 @@ watch(
 </script>
 
 <template>
-	<ul :class="level ? ui.listWithChildren() : ui.list()">
+	<ul :class="flat ? FLAT : level ? ui.listWithChildren() : ui.list()">
 		<template v-for="(item, index) in navigation" :key="`${index}-${item.path}`">
 			<li
 				v-if="item.children?.length"
@@ -106,7 +115,12 @@ watch(
 					data-slot="content"
 					:class="ui.content()"
 				>
-					<DocsNavigationList :navigation="item.children" :ui :level="level + 1" />
+					<DocsNavigationList
+						:navigation="item.children"
+						:ui
+						:level="level + 1"
+						:flat="isCategory(item)"
+					/>
 				</div>
 			</li>
 

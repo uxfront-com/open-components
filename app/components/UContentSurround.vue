@@ -2,7 +2,7 @@
 /**
  * Replaces Nuxt UI's UContentSurround, the links to the previous and next pages
  * at the foot of Docus's docs page (docus/app/pages/[[lang]]/[...slug].vue), to
- * find those pages in the sidebar's order, with the component pages by name
+ * find those pages in the sidebar's order, with the components by category
  * (app/lib/navigation.ts), rather than in the order of the `surround` Docus passes
  * it, which Nuxt Content's queryCollectionItemSurroundings() finds by file path.
  * It renders Nuxt UI's own with them: keep it in step with how Docus uses it.

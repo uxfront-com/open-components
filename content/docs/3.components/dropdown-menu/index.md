@@ -6,6 +6,7 @@ seo:
   description: "How to build a dropdown menu of actions that opens from a button, works with every keyboard and screen reader and can be checked by your agents."
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Dropdown menus put a short list of actions behind one button, like "More actions" with Edit, Duplicate and Delete. They keep a [toolbar](/docs/components/toolbar) or a [table](/docs/components/table) row tidy, and the actions are one press away.

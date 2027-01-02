@@ -5,6 +5,7 @@ seo:
   title: "Accessible Number Input - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A number input is a field for an exact amount, like a quantity, a price or a weight. People type the number the way they'd write it, or change it a step at a time with a key or a button.

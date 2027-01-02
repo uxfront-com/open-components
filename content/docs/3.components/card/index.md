@@ -5,6 +5,7 @@ seo:
   title: "Accessible Card - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Cards group what people need to know about one thing, like a project, a product or a person, so they can scan a page of them and pick one. They look like a box with a picture in it. That's why they're so often built with only a mouse in mind.

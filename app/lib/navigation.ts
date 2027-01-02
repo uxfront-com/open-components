@@ -1,20 +1,23 @@
 import type { ContentNavigationItem } from "@nuxt/content";
 
-// The section whose pages carry no number, so they're listed by name
+import { CATEGORIES } from "../data/categories";
+
+// The section whose pages carry no number, so they're listed by category and name
 // (content/AGENTS.md, "Markdown conventions").
 const COMPONENTS = "/docs/components";
 
 /**
- * The docs' navigation with the component pages in name order, which the sidebar,
- * the header's menu (DocsNavigation.vue) and the links to the previous and next
- * pages (UContentSurround.vue) all read, so they list the pages the same way.
+ * The docs' navigation with the components grouped by category, and by name in each,
+ * which the sidebar, the header's menu (DocsNavigation.vue) and the links to the
+ * previous and next pages (UContentSurround.vue) all read, so they list the pages the
+ * same way.
  * Nuxt Content orders pages by file path, which puts a page split into a folder,
  * like `checkbox/`, after a page whose name starts with the folder's, like
  * `checkbox-group.md`, since `-` comes before `/`. The other sections, and the
  * parts of a split page, are numbered, so they keep Nuxt Content's order. The
  * section's own page, the components hub (content/docs/3.components/index.md),
  * comes first whatever its title, so renaming it in the sidebar can't move it in
- * among the components. It returns a new tree, since the one it's given is Docus's.
+ * among the categories. It returns a new tree, since the one it's given is Docus's.
  */
 export function sortNavigation(
 	navigation: Array<ContentNavigationItem>,
@@ -23,14 +26,32 @@ export function sortNavigation(
 		if (!item.children) {
 			return item;
 		}
-		const hubFirst = (a: ContentNavigationItem, b: ContentNavigationItem) =>
-			Number(b.path === COMPONENTS) - Number(a.path === COMPONENTS);
 		const children =
-			item.path === COMPONENTS
-				? [...item.children].sort((a, b) => hubFirst(a, b) || a.title.localeCompare(b.title, "en"))
-				: sortNavigation(item.children);
+			item.path === COMPONENTS ? groupByCategory(item.children) : sortNavigation(item.children);
 		return { ...item, children };
 	});
+}
+
+const hubFirst = (a: ContentNavigationItem, b: ContentNavigationItem) =>
+	Number(b.path === COMPONENTS) - Number(a.path === COMPONENTS);
+
+// The hub, then a group per category, in the categories' order. A component whose
+// category is missing or unknown, which `pnpm test` fails on (mcp/lib/standard.ts),
+// comes between the two, so it's never lost.
+function groupByCategory(components: Array<ContentNavigationItem>): Array<ContentNavigationItem> {
+	const sorted = [...components].sort(
+		(a, b) => hubFirst(a, b) || a.title.localeCompare(b.title, "en"),
+	);
+	const groups = CATEGORIES.map((category) => ({
+		title: category,
+		// A category has no page, so no URL: its path only tells it apart from the others.
+		path: `${COMPONENTS}#${category}`,
+		stem: category,
+		page: false as const,
+		children: sorted.filter((component) => component.category === category),
+	})).filter((group) => group.children.length);
+	const grouped = new Set(groups.flatMap((group) => group.children));
+	return [...sorted.filter((component) => !grouped.has(component)), ...groups];
 }
 
 /**

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Spinner - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Spinners tell people that something is busy, whether that's saving a form, loading search results or checking for updates, when there's no telling how long it'll take. They're one of the simplest components in any interface, and still easy to get wrong. Think of a spinner that screen readers read out as "image", one that keeps turning for people who asked for less motion, or one that pushes the page down as it appears.

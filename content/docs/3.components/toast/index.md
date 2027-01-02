@@ -5,6 +5,7 @@ seo:
   title: "Accessible Toast - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Toasts confirm something briefly, like "Changes saved", in a corner of the screen, without getting in the way. Screen readers announce them, they never take focus, and they often go away on their own.

@@ -6,6 +6,7 @@ seo:
   description: "How to build a combobox that filters suggestions as people type, picks one or several, keeps text you allow and works with every form, keyboard and phone."
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Comboboxes let people type into a text field to narrow a long list of suggestions and pick one, like a country, a city or the people to share a file with. They're also where a text field, a popover and a list most often fall out of step.

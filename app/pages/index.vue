@@ -181,7 +181,6 @@ const ax = [
 		<template #header>
 			<UxHeader brand="Open Components" :nav="nav" nav-label="The standard">
 				<template #mark />
-				<template #brand><strong>Open</strong>Components</template>
 				<template #byline>
 					by
 					<a href="https://uxfront.com">
@@ -226,8 +225,8 @@ const ax = [
 				<UxHeroLine>components</UxHeroLine>
 			</template>
 			<template #lead>
-				Guidelines for building UI components with a perfect user experience, developer experience
-				and agentic experience, whether humans or AI agents write them.
+				Guidelines for building UI components with an excellent user experience, developer
+				experience and agentic experience, whether humans or AI agents write them.
 				<br />
 				<UxPillLink class="mt-8" :href="DOCS_URL" label="Read the documentation" />
 			</template>

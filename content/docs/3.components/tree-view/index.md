@@ -5,6 +5,7 @@ seo:
   title: "Accessible Tree View - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Tree views let people browse nested items, like the folders in a file explorer, and open only the branches they need. HTML has no element for one, so every tree is built by hand, and most of what people rely on has to be written.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Form - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A form is where people hand you something: an order, a sign-up, a question. When it doesn't go through, it has to say what's wrong, take them there and keep everything they typed.

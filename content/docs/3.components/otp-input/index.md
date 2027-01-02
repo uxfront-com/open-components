@@ -5,6 +5,7 @@ seo:
   title: "Accessible OTP Input - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 OTP inputs let people enter a one-time code, like the six digits a bank sends to their phone. Each character gets a cell, so people see how many to expect. Most of them are built from a separate input for each cell, and that's where they go wrong.

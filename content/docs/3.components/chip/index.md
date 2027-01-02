@@ -5,6 +5,7 @@ seo:
   title: "Accessible Chip - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Chips put a count or a dot on the corner of something else, like the number of unread messages on a bell. People notice it without opening anything. Some design systems give this name to a small label that people remove or select. Ours does neither: removing is the [Tag](/docs/components/tag)'s job, and selecting is the [Toggle Group](/docs/components/toggle-group)'s.

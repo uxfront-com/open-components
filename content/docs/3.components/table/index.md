@@ -6,6 +6,7 @@ seo:
   description: "How to build a table that screen readers can navigate, that scrolls on a phone, and that says so when it's sorted, empty or failed."
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Tables let people compare things by the same details, like the members of a team, last month's invoices or the parts in stock. They read down a column to find the highest number and along a row to learn about one thing.

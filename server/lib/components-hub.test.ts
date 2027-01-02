@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
+import { CATEGORIES } from "../../app/data/categories";
 import { FRAMEWORKS } from "../../app/data/frameworks";
 import { agentMarkdown } from "../../mcp/lib/agent-markdown";
 import { brokenLinks, COMPONENTS } from "./checklists";
@@ -14,7 +16,8 @@ import { docsPath, readPages } from "./raw";
 // /raw/docs/components.md, llms-full.txt and the MCP server. Its cards keep every
 // link in their content, since agents only get a component's content, not its
 // props. These tests fail when a component ships without its card on the hub, when
-// a card's links don't reach agents, or when the hub links to a page that isn't there.
+// a card's links don't reach agents, when a card isn't under its component's category,
+// or when the hub links to a page that isn't there.
 const DOCS = "content/docs";
 const HUB = join(COMPONENTS, "index.md");
 const hub = readFileSync(join(DOCS, HUB), "utf8");
@@ -91,6 +94,33 @@ describe("the components hub", () => {
 			expect(markdown).toMatch(card);
 		},
 	);
+
+	// A component's category is in its Overview's frontmatter, which the sidebar and the
+	// MCP server read. The hub says it again by hand, so this holds the two together.
+	it("has a section per category, in order, with the category's components by name", () => {
+		const overviews = components.map(([name]) => {
+			const source = readFileSync(join(DOCS, COMPONENTS, name, "index.md"), "utf8");
+			const { title, navigation } = parse(source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)![1]!);
+			return { title: title as string, category: navigation.category as unknown };
+		});
+		const sections = markdown
+			.split(/^## /m)
+			.slice(1)
+			.map((section) => [
+				section.split("\n")[0],
+				[...section.matchAll(/^\[([^\]]+)\]\(/gm)].map(([, title]) => title),
+			]);
+
+		expect(sections).toEqual(
+			CATEGORIES.map((category) => [
+				category,
+				overviews
+					.filter((overview) => overview.category === category)
+					.map((overview) => overview.title)
+					.sort((a, b) => a.localeCompare(b, "en")),
+			]),
+		);
+	});
 
 	it("links only to docs pages, and sections, that exist", () => {
 		expect(brokenLinks(hub, docsPages())).toEqual([]);
