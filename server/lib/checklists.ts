@@ -1,10 +1,10 @@
 /**
- * The accessibility checklists, content/docs/4.accessibility/<component>-checklist.md,
- * one per component, served at /docs/accessibility/<component>-checklist. Each is
+ * The accessibility checklists, content/docs/3.components/<component>/5.accessibility.md,
+ * one per component, served at /docs/components/<component>/accessibility. Each is
  * built from its component's Checklist tables, the `## UI Checklist` to
  * `## AX Checklist` on its layer pages, so it can't say anything they don't.
- * checklists.test.ts fails when a page in content/docs/4.accessibility/ isn't what
- * this builds, and `pnpm test -u server/lib/checklists.test.ts` writes them again.
+ * checklists.test.ts fails when one of those pages isn't what this builds, and
+ * `pnpm test -u server/lib/checklists.test.ts` writes them again.
  *
  * A checklist holds every rule whose Basis names WCAG, WAI-ARIA or the APG, on all
  * four layers, and names each WCAG 2.2 criterion the Basis cites, from wcag.ts. The
@@ -20,12 +20,11 @@ import { join } from "node:path";
 import { parse } from "yaml";
 
 import { anchors, cells, heading, scan } from "../../mcp/lib/markdown";
-import { docsPath } from "./raw";
+import { CHECKLIST_FILE, docsPath } from "./raw";
 import { understandingUrl, WCAG } from "./wcag";
 import type { Criterion, WcagLevel } from "./wcag";
 
-/** Where the checklists live in content/docs/, and where the components do. */
-export const CHECKLISTS = "4.accessibility";
+/** Where the components live in content/docs/, each with its checklist in its folder. */
 export const COMPONENTS = "3.components";
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
@@ -237,7 +236,7 @@ export function checklistPage(
 		`title: ${pageTitle(title)}`,
 		`description: Every ${title} rule that WCAG 2.2, WAI-ARIA or the APG backs, in one checklist, with the success criteria behind each rule and their level.`,
 		"navigation:",
-		`  title: ${title}`,
+		"  title: Accessibility Checklist",
 		"---",
 		"",
 		`Here's every rule for the [${title}](${path}) that WCAG 2.2, WAI-ARIA or the APG backs, in one list you can work through when you build or review one. Each row names the WCAG 2.2 success criteria behind its rule, with their level, and links to the rule's table on its layer's page, where we explain why it's there. A rule that rests on WAI-ARIA or the APG alone says "None".`,
@@ -280,8 +279,8 @@ export function checklistPage(
 
 /**
  * Every component's checklist, by its file in content/docs/ (`docs`), like
- * 4.accessibility/button-checklist.md, built from the component's folder in
- * 3.components/: its Overview's title and its layer pages, 1.ui.md to 4.ax.md.
+ * 3.components/button/5.accessibility.md, built from the rest of the component's
+ * folder: its Overview's title and its layer pages, 1.ui.md to 4.ax.md.
  */
 export function readChecklists(docs: string): Map<string, string> {
 	const pages = new Map<string, string>();
@@ -297,13 +296,13 @@ export function readChecklists(docs: string): Map<string, string> {
 			throw new Error(`${dir}/index.md has no title`);
 		}
 		const layers = readdirSync(join(docs, dir))
-			.filter((name) => /^\d+\..+\.md$/.test(name))
+			.filter((name) => /^\d+\..+\.md$/.test(name) && name !== CHECKLIST_FILE)
 			.sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
 			.flatMap(
 				(name) => layerRows(join(dir, name), readFileSync(join(docs, dir, name), "utf8")) ?? [],
 			);
 		pages.set(
-			join(CHECKLISTS, `${folder}-checklist.md`),
+			join(dir, CHECKLIST_FILE),
 			checklistPage({ title, path: docsPath(join(dir, "index.md")) }, layers),
 		);
 	}

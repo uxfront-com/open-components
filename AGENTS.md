@@ -11,7 +11,7 @@ Before you plan, build or write docs here, read the [UXFront vision](https://raw
 | Path | What it holds |
 | --- | --- |
 | `content/docs/` | The standard. Numbered files and folders set the sidebar order |
-| `content/docs/4.accessibility/` | The accessibility checklists, generated from the components' Checklist tables |
+| `content/docs/3.components/<component>/5.accessibility.md` | The component's accessibility checklist, generated from its Checklist tables |
 | `content/changelog/` | One entry per release of something readers will notice |
 | `content/blog/` | The blog's posts, which aren't part of the standard or the MCP server |
 | `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
@@ -77,7 +77,7 @@ A few things catch people out:
 - Examples never use inline styles: they set variables from a class.
 - The MCP server's logic lives in `mcp/lib/` as pure functions, so Vitest can test it. Tools are read-only and report bad input with `createError()`, and the server stays stateless.
 - The homepage scores 100 in every Lighthouse category. Don't add render-blocking resources, and load heavy code with dynamic `import()`.
-- Never edit the accessibility checklists in `content/docs/4.accessibility/` by hand: `pnpm test server/lib/checklists.test.ts -u` writes them from the components' Checklist tables.
+- Never edit an accessibility checklist, `5.accessibility.md` in a component's folder, by hand: `pnpm test server/lib/checklists.test.ts -u` writes them all from the components' Checklist tables.
 - Never edit `plugins/schemas/` by hand: it's the Agent Plugins schemas, copied from agent-plugins.org.
 - `plugins/open-components/LICENSE` is `content/LICENSE` under a header of its own, since clients copy the plugin's folder alone. `pnpm test` fails when they differ.
 
@@ -152,8 +152,8 @@ Each page's type comes from the first row whose path matches it. The structure c
 | `content/docs/1.getting-started/*.md` | Reference | The Roadmap, the MCP server and the agent plugin |
 | `content/docs/2.foundations/*.md` | Concept | |
 | `content/docs/3.components/index.md` | Index | |
+| `content/docs/3.components/*/5.accessibility.md` | generated | Written by `server/lib/checklists.ts` from the components' checklists |
 | `content/docs/3.components/**` | product:Component | [Component pages](#component-pages) |
-| `content/docs/4.accessibility/**` | generated | Written by `server/lib/checklists.ts` from the components' checklists |
 | `content/changelog/*.md` | Changelog entry | |
 | `content/blog/**` | skip | Posts signed by their author |
 | `README.md` | skip | Opens with a centered HTML logo and title, which the structure check can't read yet |
@@ -240,20 +240,20 @@ The code reads these headings by their text, so they keep it, capitals included.
 
 | Kept heading | Read by |
 | --- | --- |
-| UI Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
-| UX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
-| DX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
-| AX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
+| UI Checklist | `server/lib/checklists.ts:32` and `server/lib/raw.ts:132` |
+| UX Checklist | `server/lib/checklists.ts:32` and `server/lib/raw.ts:132` |
+| DX Checklist | `server/lib/checklists.ts:32` and `server/lib/raw.ts:132` |
+| AX Checklist | `server/lib/checklists.ts:32` and `server/lib/raw.ts:132` |
 | Checklist | `server/lib/contract.ts:55` and `mcp/lib/standard.ts:228` |
 | Described | `server/lib/contract.ts:12` |
 | Prompts | `mcp/lib/prompts.test.ts:68` |
-| Reference implementation | `mcp/lib/standard.ts:266` and `scripts/check-mcp.mjs:492` |
-| FAQ | `server/lib/raw.ts:112` |
-| Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:130` |
-| User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:492` |
-| User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:492` |
-| Developer Experience (DX) | `mcp/lib/pages.test.ts:96` and `plugins/open-components/skills/build-component/SKILL.md:27` |
-| Agentic Experience (AX) | `mcp/lib/pages.test.ts:97` |
+| Reference implementation | `mcp/lib/standard.ts:266` and `scripts/check-mcp.mjs:494` |
+| FAQ | `server/lib/raw.ts:132` |
+| Sources | `server/lib/raw.ts:169` and `mcp/lib/search.ts:130` |
+| User Interface (UI) | `mcp/lib/pages.test.ts:108` and `scripts/check-mcp.mjs:494` |
+| User Experience (UX) | `mcp/lib/pages.test.ts:109` and `scripts/check-mcp.mjs:494` |
+| Developer Experience (DX) | `mcp/lib/pages.test.ts:110` and `plugins/open-components/skills/build-component/SKILL.md:27` |
+| Agentic Experience (AX) | `mcp/lib/pages.test.ts:111` |
 
 ### Wording the standard
 
@@ -267,7 +267,7 @@ A few words carry a distinction the standard makes on purpose, so keep them the 
 
 Some parts of a page are read by code, so a change to their wording is a change to the standard or to a check, never a voice edit:
 
-- The checklist tables are the standard. The contract at `/raw/<path>.yaml` and the pages in `content/docs/4.accessibility/` are built from them.
+- The checklist tables are the standard. The contract at `/raw/<path>.yaml` and each component's `5.accessibility.md` are built from them.
 - Code blocks show `app/reference/<component>/` exactly, and `pnpm check-reference` compares them. The YAML under `### Described` is the contract, and the prompts under `### Prompts` are mirrored in `mcp/lib/prompts.ts` and the plugin's skills.
 - Component lines, like `::framework-switcher`, `:::card{...}` and `:::accordion-item{label="..."}`, are read by the site and the MCP server. An accordion item's `label` is an FAQ question.
 - The `**Part** — description` items in an Anatomy list keep their dash. It's the one em dash the docs allow.
