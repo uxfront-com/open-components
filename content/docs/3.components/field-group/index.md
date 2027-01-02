@@ -5,6 +5,7 @@ seo:
   title: "Accessible Field Group - Guidelines"
 navigation:
   title: Overview
+  category: Actions
 ---
 
 A field group joins separate controls that do one task together into one bar, like a currency, an amount and Convert, or Save with a menu of more ways to save. A [Field](/docs/components/field) is something else: it gives one control its label, hint and error, and it can go around a field group.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Hamburger Menu - Guidelines"
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 A hamburger menu is the button with three bars that opens a site's navigation. On a phone it's often the only way to every other page, so when it goes wrong for someone, the whole site does.

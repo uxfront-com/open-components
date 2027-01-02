@@ -5,6 +5,7 @@ seo:
   title: "Accessible Skeleton - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Skeletons show people the shape of what's coming, like the lines of an article or the photo on a card, so the page holds still while its content loads. They're a few gray boxes, and most of the work is in what happens around them.

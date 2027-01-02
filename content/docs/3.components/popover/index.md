@@ -6,6 +6,7 @@ seo:
   description: "How to build a popover that shows more next to what opened it, leaves the rest of the page working and can be checked by your agents."
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Popovers show more next to the button that opened them, like a set of filters, a short form or a hint with a link. The rest of the page keeps working.

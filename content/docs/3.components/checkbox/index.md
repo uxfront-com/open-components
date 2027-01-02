@@ -6,6 +6,7 @@ seo:
   description: "How to build a checkbox that people can check with a click on its label, that says when it's mixed, that forms send as expected and that agents can check."
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Checkboxes let people say yes or no to one thing, like agreeing to the terms, or asking for a newsletter. The browser has had one built in for as long as there have been forms. Its box is hard to style, so many teams rebuild it, and that's where it goes wrong. Think of a box so small you keep missing it, a label that does nothing when you click it, or a "Select all" that screen readers announce as unchecked when half its options are checked.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Chat Message - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Chat messages hold what one person or one assistant said in a conversation. They're in support chats, in team threads and in every product with an AI assistant.

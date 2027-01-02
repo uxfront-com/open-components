@@ -5,6 +5,7 @@ seo:
   title: "Accessible Toolbar - Guidelines"
 navigation:
   title: Overview
+  category: Actions
 ---
 
 Toolbars keep the tools for one thing close together, like the ones that format your text or work on a drawing. Keyboard users get in with one press of `Tab`, move between the tools with the arrow keys and leave with the next `Tab`.

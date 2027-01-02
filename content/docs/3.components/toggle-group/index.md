@@ -5,6 +5,7 @@ seo:
   title: "Accessible Toggle Group - Guidelines"
 navigation:
   title: Overview
+  category: Actions
 ---
 
 Toggle groups put a few short choices side by side and act as soon as people press one, like Bold and Italic in an editor, or List and Board above a page of projects. Some let several be on and some only one, and the two look the same.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Splitter - Guidelines"
 navigation:
   title: Overview
+  category: Layout
 ---
 
 Splitters let people give more room to the panel they're working in, like the text of a file beside a list of files. They show up in code editors, mail apps and other tools where two panels are open at once.

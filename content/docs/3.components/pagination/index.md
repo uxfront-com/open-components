@@ -5,6 +5,7 @@ seo:
   title: "Accessible Pagination - Guidelines"
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 Paginations take people through a long list of results a page at a time, like orders, invoices or search results, and tell them which page they're on. They look like a row of small buttons, and most of what goes wrong happens after the first press.

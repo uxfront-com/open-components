@@ -5,6 +5,7 @@ seo:
   title: "Accessible Dialog - Guidelines"
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Dialogs ask for someone's full attention, like confirming a delete, editing a profile or signing in, and the page waits behind them. So much of what a dialog does happens out of sight, in focus and in the accessibility tree. That's why it's so easy to get wrong. Think of a dialog that keyboard users can tab straight out of into the page behind it, one that a screen reader announces as nothing at all, or one that closes and throws focus back to the top of the page.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Navigation Menu - Guidelines"
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 A navigation menu takes people to the main parts of a site, from its header. It's on every page, and it's often the first thing people press. It looks like a row of words, and a lot of it goes wrong for people who don't use it the way you do.

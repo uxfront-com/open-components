@@ -5,6 +5,7 @@ seo:
   title: "Accessible Calendar - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A calendar shows a month and lets people pick a day from it, or a range of days. They see the weekday, what's around it and what's already taken, before they decide.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Placeholder - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Placeholders mark where content will go on a page that isn't finished, so everyone can see what belongs there and how much room it takes. They're for wireframes and prototypes. Content that's loading is the [Skeleton](/docs/components/skeleton)'s job, and some libraries, like Bootstrap, call theirs a placeholder.

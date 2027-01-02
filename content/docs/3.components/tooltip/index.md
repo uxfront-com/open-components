@@ -5,6 +5,7 @@ seo:
   title: "Accessible Tooltip - Guidelines"
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Tooltips show a short hint next to the element it's about, like the name of an icon-only button or what an action will do, when people hover or focus it. They're small, and they're everywhere. That's why they so often get in the way. Think of a tooltip that only opens for a mouse, so keyboard users never see it, one that vanishes as you move the pointer towards it to read it, or one with a link inside that nobody can ever click.

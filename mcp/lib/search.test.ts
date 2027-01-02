@@ -161,11 +161,17 @@ describe("createSearch on checklists", () => {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		writeFileSync(join(root, file), content);
 	};
-	const page = (title: string, contract: string, checklist: string) =>
+	const page = (
+		title: string,
+		contract: string,
+		checklist: string,
+		navigation: Array<string> = [],
+	) =>
 		[
 			"---",
 			`title: ${title}`,
 			`description: The ${title.toLowerCase()} page.`,
+			...navigation,
 			"---",
 			"",
 			"## Agentic Experience (AX)",
@@ -198,6 +204,7 @@ describe("createSearch on checklists", () => {
 			"Widget",
 			"component: Widget",
 			"### UI rules\n\n| Rule | Level | Scope | Requirement | Check |\n| --- | --- | --- | --- | --- |\n| `widget/okapi` | Must | Component | It's as shy as an okapi | Review |",
+			["navigation:", "  category: Actions"],
 		),
 	);
 	const { standard, problems } = buildStandard({

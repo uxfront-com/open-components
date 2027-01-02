@@ -5,6 +5,7 @@ seo:
   title: "Accessible Color Picker - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A color picker is a field for one color. People type or paste it, or open a panel beside the field and pick it by eye.

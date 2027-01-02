@@ -5,6 +5,7 @@ seo:
   title: "Accessible Tabs - Guidelines"
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 Tabs split one page into panels and show one at a time, like an account's Profile, Billing and Security. People get a shorter page. The part they came for is one press away.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Badge - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Badges mark a status or a count, like "New" on a feature or "3" beside an inbox, so people can take it in at a glance. They look like the simplest component there is: a word in a colored pill. The color and the size say a lot to people who can see them. That's why it's easy to miss what everyone else gets.

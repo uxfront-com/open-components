@@ -5,6 +5,7 @@ seo:
   title: "Accessible Input - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Inputs are where people tell you things, like their name, their email address or what they're looking for. They look like the simplest component there is, a box with a border. That's why they're so often built in a hurry. Think of a placeholder that stands in for a label and disappears as soon as you type, a phone keyboard without an `@` on it, a password field that won't let you paste, or a red border that doesn't say what's wrong.
