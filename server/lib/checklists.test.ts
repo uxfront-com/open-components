@@ -49,9 +49,10 @@ const layer = (name: string, rows: Array<Array<string>>, ...before: Array<string
 		"",
 	].join("\n");
 
-// The content gate for the checklists: each component's 5.accessibility.md is what the generator builds from its component's tables, so the two can't
-// drift. After a rule changes, `pnpm test -u server/lib/checklists.test.ts`
-// writes the pages again. CI never writes them, so it fails on any difference.
+// The content gate for the checklists: each component's 5.accessibility.md is what
+// the generator builds from its component's tables, so the two can't drift. After a
+// rule changes, `pnpm test -u server/lib/checklists.test.ts` writes the pages again.
+// CI never writes them, so it fails on any difference.
 describe("The accessibility checklists", () => {
 	it.each([...checklists])(
 		"%s is built from its component's Checklist tables",
