@@ -38,6 +38,16 @@ The Navbar holds the brand, the main links, the search and the actions at the to
 - [DX](/docs/components/navbar/dx)
 - [AX](/docs/components/navbar/ax)
 :::
+:::components-hub-card{preview="page-hero"}
+[Page Hero](/docs/components/page-hero)
+
+The Page Hero says what a page is about and what to do first, with a heading, a sentence, actions and an image.
+
+- [UI](/docs/components/page-hero/ui)
+- [UX](/docs/components/page-hero/ux)
+- [DX](/docs/components/page-hero/dx)
+- [AX](/docs/components/page-hero/ax)
+:::
 :::components-hub-card{preview="sidebar"}
 [Sidebar](/docs/components/sidebar)
 

@@ -198,6 +198,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Navigation Menu |
 | Number Input |
 | OTP Input |
+| Page Hero |
 | Pagination |
 | Placeholder |
 | Popover |
