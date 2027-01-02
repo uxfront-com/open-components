@@ -6,6 +6,7 @@ seo:
   description: "How to build a radio group that asks one clear question, that lets people pick one answer with a pointer or the arrow keys and that agents can check."
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Radio groups let people pick one option out of a few, like a delivery speed or a plan, and every option stays in view. They look like a list of circles with words beside them. That's why they're so often built from scratch. Think of radios that each have their own `name`, so people can check all of them at once, a question in a heading instead of a legend, so screen readers never read it, or a group that turns red when people skip it and tells screen reader users nothing.

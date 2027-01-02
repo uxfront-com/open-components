@@ -6,6 +6,7 @@ seo:
   description: "How to build a group of tags that screen readers name and count, and that keeps keyboard users in place as tags are removed."
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Tag groups hold the tags that belong together, like an issue's labels, a post's topics or the filters on a search. They lay them out in rows that people can scan, follow and clear one by one.

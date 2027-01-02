@@ -6,6 +6,7 @@ seo:
   description: "How to build a link that people can tell from the text around it, that says where it goes, and that they can follow with any input."
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 Links take people somewhere: another page, a section further down or a file. They're the oldest part of the web, and browsers do most of the work. That's why it's easy to break one without noticing.

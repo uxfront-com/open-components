@@ -6,6 +6,7 @@ seo:
   description: "How to build a group of checkboxes that's named by its question, that people can pick any number of options from and that agents can check."
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Checkbox groups let people pick any number of options from a short list, like the emails they'd like to get, or the days they're free. Each box is a [Checkbox](/docs/components/checkbox). What goes wrong is usually what holds them together. Think of boxes that a screen reader announces one by one, without the question they answer, a "Select all" box that stays unchecked when every option is checked, or a form that says "This field is required" until you've checked every single box.

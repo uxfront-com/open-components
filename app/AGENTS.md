@@ -10,7 +10,7 @@ This guide covers `app/`: the reference implementations in `reference/`, the liv
 
 ## Things that change together
 
-- **Replaced theme components.** `app/components/app/AppHeaderBody.vue`, `app/components/docs/DocsPageHeaderLinks.vue` and `app/components/docs/DocsAsideLeftBody.vue` replace the layer's and Docus's own, `app/components/docs/DocsNavigation.vue` renders the sidebar's and the menu's navigation in place of Nuxt UI's `UContentNavigation`, and `app/components/UContentSurround.vue` replaces Nuxt UI's links to the previous and next pages, so both list the component pages by name (`app/lib/navigation.ts`). Keep them in step with the originals. `@uxfront/layer-docs` replaces Docus's mobile menu toggle and sets the code themes, so the site keeps no copy of either.
+- **Replaced theme components.** `app/components/app/AppHeaderBody.vue`, `app/components/docs/DocsPageHeaderLinks.vue` and `app/components/docs/DocsAsideLeftBody.vue` replace the layer's and Docus's own, `app/components/docs/DocsNavigation.vue` renders the sidebar's and the menu's navigation in place of Nuxt UI's `UContentNavigation`, and `app/components/UContentSurround.vue` replaces Nuxt UI's links to the previous and next pages, so both list the components by category, then by name (`app/lib/navigation.ts`, with the categories in `app/data/categories.ts`). Keep them in step with the originals. `@uxfront/layer-docs` replaces Docus's mobile menu toggle and sets the code themes, so the site keeps no copy of either.
 
 ## Probes
 

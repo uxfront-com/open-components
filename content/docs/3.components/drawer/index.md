@@ -5,6 +5,7 @@ seo:
   title: "Accessible Drawer - Guidelines"
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Drawers slide in from an edge of the screen with a longer task, like filtering a list or editing an address, and give the page back when people are done. The edge is the easy part. What goes wrong is everything around it.

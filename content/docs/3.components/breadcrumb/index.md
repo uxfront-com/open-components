@@ -6,6 +6,7 @@ seo:
   description: "How to build a breadcrumb that shows where a page sits in the site, says which step is the current page and never cuts a name off."
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 Breadcrumbs show where a page sits in a site, and take people back up a level. They matter most to someone who arrived from a search, on a page deep in the site, with no idea what's around it. A row of links with slashes looks simple, and a lot of it goes wrong for people who don't see it the way you do.

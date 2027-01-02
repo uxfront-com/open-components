@@ -5,6 +5,7 @@ seo:
   title: "Accessible Accordion - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Accordions let people open the sections of a page they need and skip the rest, like the questions in an FAQ. The browser has had one built in for years, with `<details>`. Most accordions are still built by hand, and that's where they go wrong.

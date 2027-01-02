@@ -5,6 +5,7 @@ seo:
   title: "Accessible Empty State - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Empty states stand where content would be, and tell people why there's none and what they can do next. They show up in a new account with no projects, in a search that finds nothing, and in a list that failed to load.

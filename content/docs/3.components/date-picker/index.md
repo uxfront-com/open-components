@@ -5,6 +5,7 @@ seo:
   title: "Accessible Date Picker - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A date picker is a field for a date or a range. People type the date the way they'd write it, or open a calendar beside the field and pick it there.

@@ -17,6 +17,7 @@ Before you plan, build or write docs here, read the [UXFront vision](https://raw
 | `app/reference/<component>/` | The tested Vue 3 reference implementations, which every page shows as code |
 | `app/components/content/<component>/` | The live examples, anatomy and playground, which render the reference. A page that shows Inkline's version embeds it with `::inkline-example` instead |
 | `app/data/frameworks.ts` | The frameworks, their order and their `::framework-switcher` slot names |
+| `app/data/categories.ts` | The components' seven categories and their order, which the sidebar, the components hub and the MCP server follow |
 | `server/lib/contract.ts`, `public/schemas/contract.json` | How a page's contract is built, and the JSON Schema it follows |
 | `mcp/` | The MCP server, a Nuxt app and Cloudflare Worker of its own |
 | `plugins/open-components/` | The agent plugin: its manifest, `mcp.json` and one skill per MCP prompt |
@@ -103,7 +104,7 @@ Two changes collide on the files above, and on these, so keep them in one pull r
 Every new component also adds a line or two to the same shared files. These don't hold up a start, so two components can be built at once:
 
 - The check on its row in the Roadmap, `content/docs/1.getting-started/2.roadmap.md`.
-- Its card on the components hub, `content/docs/3.components/index.md`.
+- Its card on the components hub, `content/docs/3.components/index.md`, in its category's section.
 - Any proper nouns it needs, in the table under [Writing the docs](#writing-the-docs).
 - Its entry in `content/changelog/`, with a time no other entry that day has.
 
@@ -241,14 +242,14 @@ The code reads these headings by their text, so they keep it, capitals included.
 | UX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
 | DX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
 | AX Checklist | `server/lib/checklists.ts:33` and `server/lib/raw.ts:112` |
-| Checklist | `server/lib/contract.ts:55` and `mcp/lib/standard.ts:220` |
+| Checklist | `server/lib/contract.ts:55` and `mcp/lib/standard.ts:228` |
 | Described | `server/lib/contract.ts:12` |
 | Prompts | `mcp/lib/prompts.test.ts:68` |
-| Reference implementation | `mcp/lib/standard.ts:258` and `scripts/check-mcp.mjs:472` |
+| Reference implementation | `mcp/lib/standard.ts:266` and `scripts/check-mcp.mjs:492` |
 | FAQ | `server/lib/raw.ts:112` |
 | Sources | `server/lib/raw.ts:149` and `mcp/lib/search.ts:130` |
-| User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:472` |
-| User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:472` |
+| User Interface (UI) | `mcp/lib/pages.test.ts:94` and `scripts/check-mcp.mjs:492` |
+| User Experience (UX) | `mcp/lib/pages.test.ts:95` and `scripts/check-mcp.mjs:492` |
 | Developer Experience (DX) | `mcp/lib/pages.test.ts:96` and `plugins/open-components/skills/build-component/SKILL.md:27` |
 | Agentic Experience (AX) | `mcp/lib/pages.test.ts:97` |
 
@@ -293,6 +294,7 @@ title: Button
 description: How to build a button that looks right, works for everyone, feels familiar to every developer and can be checked by your agents.
 navigation:
   icon: i-lucide-mouse-pointer-click
+  category: Actions
 ---
 
 What it lets people do. Why it's often wrong. Think of <three concrete failures>.

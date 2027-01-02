@@ -1,3 +1,4 @@
+import type { Category } from "../../app/data/categories";
 import type { LAYERS, LEVELS, SCOPES } from "./rules";
 
 /**
@@ -119,6 +120,8 @@ export interface Component {
 	/** `foundation` for the rules every component follows, like Design Tokens. */
 	kind: "component" | "foundation";
 	status: "shipped" | "planned";
+	/** What a shipped component is for, like `Actions`, as the docs' sidebar groups it. */
+	category?: Category;
 	/** Its group on the Roadmap, like `Actions and forms`. */
 	group?: string;
 	summary: string;

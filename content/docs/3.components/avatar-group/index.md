@@ -5,6 +5,7 @@ seo:
   title: "Accessible Avatar Group - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Avatar groups show who's on a project, in a conversation or behind a review, in the space of a few faces. When there are more people than room, a count like "+3" stands for the rest.

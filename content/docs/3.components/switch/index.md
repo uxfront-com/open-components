@@ -5,6 +5,7 @@ seo:
   title: "Accessible Switch - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 Switches turn a setting on or off, like Wi-Fi, dark mode or email notifications, and the change happens as soon as you flip one. They're small and familiar. That's why they're so easy to get wrong. Think of a switch whose only difference between on and off is its color, a label that flips between "On" and "Off" so you can't tell what the setting is, or a switch in a form that does nothing until you find the Save button at the bottom.

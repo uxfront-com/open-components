@@ -5,6 +5,7 @@ seo:
   title: "Accessible Progress - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Progress bars tell people how far along a task is, like an upload, an export or an install, so they can decide whether to wait or come back later. They're two boxes, one inside the other, and what they mean is easy to leave out.

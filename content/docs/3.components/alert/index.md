@@ -5,6 +5,7 @@ seo:
   title: "Accessible Alert - Guidelines"
 navigation:
   title: Overview
+  category: Feedback
 ---
 
 Alerts tell people something important, right on the page, from a payment that went through to one that failed. They stay until what they say is resolved, so people can read them in their own time and act on them.

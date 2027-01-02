@@ -5,6 +5,7 @@ seo:
   title: "Accessible File Upload - Guidelines"
 navigation:
   title: Overview
+  category: Forms
 ---
 
 A file upload is a field for files. People choose them, drop them or paste them, see how each one is going, and fix the ones that fail.

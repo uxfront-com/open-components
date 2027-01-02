@@ -5,6 +5,7 @@ seo:
   title: "Accessible Navbar - Guidelines"
 navigation:
   title: Overview
+  category: Layout
 ---
 
 A navbar is the bar at the top of a site. It takes people home, to the main pages, to what they're searching for and to their account, from the same place on every page.

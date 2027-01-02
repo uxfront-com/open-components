@@ -5,6 +5,7 @@ seo:
   title: "Accessible Stepper - Guidelines"
 navigation:
   title: Overview
+  category: Navigation
 ---
 
 Steppers show people the steps of a longer task, like a checkout: which one they're on, what's done and what's left. They also take people back to a step they've reached.

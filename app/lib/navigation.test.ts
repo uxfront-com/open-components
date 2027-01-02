@@ -7,6 +7,12 @@ import { findSurround, sortNavigation } from "./navigation";
 // A page, and a folder split into an Overview and its parts, as Nuxt Content's
 // navigation lists them.
 const page = (path: string, title: string): ContentNavigationItem => ({ path, title, stem: path });
+// A component's entry with the category its Overview declares, which Nuxt Content
+// copies from the page's `navigation`.
+const component = (category: string, item: ContentNavigationItem): ContentNavigationItem => ({
+	...item,
+	category,
+});
 const folder = (
 	path: string,
 	title: string,
@@ -29,11 +35,14 @@ const section = (
 	children,
 });
 
-const checkbox = folder(
-	"/docs/components/checkbox",
-	"Checkbox",
-	page("/docs/components/checkbox/ui", "User Interface"),
-	page("/docs/components/checkbox/ax", "Agentic Experience"),
+const checkbox = component(
+	"Forms",
+	folder(
+		"/docs/components/checkbox",
+		"Checkbox",
+		page("/docs/components/checkbox/ui", "User Interface"),
+		page("/docs/components/checkbox/ax", "Agentic Experience"),
+	),
 );
 
 // The docs in Nuxt Content's order, by file path, which puts `checkbox-group`
@@ -56,15 +65,20 @@ const docs = (checkboxGroup: ContentNavigationItem) => [
 		section(
 			"/docs/components",
 			"Components",
-			folder(
-				"/docs/components/button",
-				"Button",
-				page("/docs/components/button/ui", "User Interface"),
+			component("Layout", page("/docs/components/app-layout", "App Layout")),
+			component(
+				"Actions",
+				folder(
+					"/docs/components/button",
+					"Button",
+					page("/docs/components/button/ui", "User Interface"),
+				),
 			),
-			page("/docs/components/card", "Card"),
-			checkboxGroup,
+			component("Data display", page("/docs/components/card", "Card")),
+			component("Forms", checkboxGroup),
 			checkbox,
-			page("/docs/components/dialog", "Dialog"),
+			component("Overlays", page("/docs/components/dialog", "Dialog")),
+			component("Layout", page("/docs/components/splitter", "Splitter")),
 		),
 	),
 ];
@@ -87,6 +101,12 @@ const withHub = (title: string) =>
 	}));
 
 const titles = (items: Array<ContentNavigationItem> = []) => items.map(({ title }) => title);
+// The Components section as it reads in the sidebar: a category as its name and its
+// components' titles, and a link as its title.
+const components = (navigation: Array<ContentNavigationItem>) =>
+	at(navigation, "/docs/components")?.children?.map((item) =>
+		item.page === false ? [item.title, titles(item.children)] : item.title,
+	);
 const at = (
 	navigation: Array<ContentNavigationItem>,
 	path: string,
@@ -97,22 +117,52 @@ const at = (
 		undefined,
 	);
 
+const CATEGORIES = [
+	["Layout", ["App Layout", "Splitter"]],
+	["Actions", ["Button"]],
+	["Forms", ["Checkbox", "Checkbox Group"]],
+	["Data display", ["Card"]],
+	["Overlays", ["Dialog"]],
+];
+
 describe("sortNavigation", () => {
 	it.each([
 		["a page", page("/docs/components/checkbox-group", "Checkbox Group")],
 		["a folder", folder("/docs/components/checkbox-group", "Checkbox Group")],
 	])(
-		"lists the Checkbox before the Checkbox Group when the Checkbox is a folder and the group %s",
+		"groups the components by category, in order, each by name, when the Checkbox Group is %s",
 		(_, group) => {
-			const navigation = sortNavigation(docs(group));
+			expect(components(sortNavigation(docs(group)))).toEqual(CATEGORIES);
+		},
+	);
 
-			expect(titles(at(navigation, "/docs/components")?.children)).toEqual([
-				"Button",
-				"Card",
-				"Checkbox",
-				"Checkbox Group",
-				"Dialog",
-			]);
+	// A category has no page, so the sidebar must not link it.
+	it("gives a category no page of its own", () => {
+		const navigation = sortNavigation(withHub("Overview"));
+		const groups = at(navigation, "/docs/components")?.children?.slice(1) ?? [];
+
+		expect(groups).toHaveLength(CATEGORIES.length);
+		for (const group of groups) {
+			expect(group.page).toBe(false);
+			expect(group.children?.some((child) => child.path === group.path)).toBe(false);
+		}
+	});
+
+	// standard.test.ts fails on both, so this is only how the site reads until then.
+	it.each([["none"], ["one that isn't in the list", "Nope"], ["an empty one", ""]])(
+		"lists a component with %s under the hub, above the categories, so it's never lost",
+		(_, category?: string) => {
+			const chip = { ...page("/docs/components/chip", "Chip"), category };
+			const navigation = withHub("Overview").map((root) => ({
+				...root,
+				children: root.children?.map((child) =>
+					child.path === "/docs/components"
+						? { ...child, children: [...(child.children ?? []), chip] }
+						: child,
+				),
+			}));
+
+			expect(components(sortNavigation(navigation))).toEqual(["Overview", "Chip", ...CATEGORIES]);
 		},
 	);
 
@@ -138,18 +188,9 @@ describe("sortNavigation", () => {
 	});
 
 	it.each(["All components", "Zebra"])(
-		"lists the components hub first, titled %s, then the components by name",
+		"lists the components hub first, titled %s, then the categories",
 		(title) => {
-			const navigation = sortNavigation(withHub(title));
-
-			expect(titles(at(navigation, "/docs/components")?.children)).toEqual([
-				title,
-				"Button",
-				"Card",
-				"Checkbox",
-				"Checkbox Group",
-				"Dialog",
-			]);
+			expect(components(sortNavigation(withHub(title)))).toEqual([title, ...CATEGORIES]);
 		},
 	);
 
@@ -157,12 +198,14 @@ describe("sortNavigation", () => {
 		const navigation = docs(page("/docs/components/checkbox-group", "Checkbox Group"));
 		sortNavigation(navigation);
 
-		expect(titles(at(navigation, "/docs/components")?.children)).toEqual([
+		expect(components(navigation)).toEqual([
+			"App Layout",
 			"Button",
 			"Card",
 			"Checkbox Group",
 			"Checkbox",
 			"Dialog",
+			"Splitter",
 		]);
 	});
 });
@@ -173,10 +216,14 @@ describe("findSurround", () => {
 	);
 	const paths = (path: string) => findSurround(navigation, path).map((item) => item?.path ?? null);
 
-	it("goes from the Card to the Checkbox's Overview, and from its last part to the Checkbox Group", () => {
-		expect(paths("/docs/components/card")).toEqual([
-			"/docs/components/button/ui",
+	it("goes from one category's last page to the next one's first, and by name inside one", () => {
+		expect(paths("/docs/components/button/ui")).toEqual([
+			"/docs/components/button",
 			"/docs/components/checkbox",
+		]);
+		expect(paths("/docs/components/card")).toEqual([
+			"/docs/components/checkbox-group",
+			"/docs/components/dialog",
 		]);
 		expect(paths("/docs/components/checkbox/ax")).toEqual([
 			"/docs/components/checkbox/ui",
@@ -191,26 +238,26 @@ describe("findSurround", () => {
 		]);
 		expect(paths("/docs/foundations/design-tokens")).toEqual([
 			"/docs/getting-started/roadmap",
-			"/docs/components/button",
+			"/docs/components/app-layout",
 		]);
-		expect(paths("/docs/components/dialog")).toEqual(["/docs/components/checkbox-group", null]);
+		expect(paths("/docs/components/dialog")).toEqual(["/docs/components/card", null]);
 	});
 
-	it("goes from the Design Tokens to the components hub, and from the hub to the Button's Overview", () => {
+	it("goes from the Design Tokens to the components hub, and from the hub to the first category's first component", () => {
 		const hub = sortNavigation(withHub("All components"));
 		const around = (path: string) => findSurround(hub, path).map((item) => item?.path ?? null);
 
 		expect(around("/docs/components")).toEqual([
 			"/docs/foundations/design-tokens",
-			"/docs/components/button",
+			"/docs/components/app-layout",
 		]);
 		expect(around("/docs/foundations/design-tokens")).toEqual([
 			"/docs/getting-started/roadmap",
 			"/docs/components",
 		]);
-		expect(around("/docs/components/button")).toEqual([
+		expect(around("/docs/components/app-layout")).toEqual([
 			"/docs/components",
-			"/docs/components/button/ui",
+			"/docs/components/splitter",
 		]);
 	});
 });

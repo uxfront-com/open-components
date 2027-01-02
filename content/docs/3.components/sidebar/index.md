@@ -5,6 +5,7 @@ seo:
   title: "Accessible Sidebar - Guidelines"
 navigation:
   title: Overview
+  category: Layout
 ---
 
 Sidebars let people move between an app's many pages, from a list down one side that stays in place. Some people spend their whole working day in one, so a small mistake in it is one they meet hundreds of times. Most of those mistakes show up when it folds, when it moves to a phone and when a screen reader reads it.

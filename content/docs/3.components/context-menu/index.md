@@ -6,6 +6,7 @@ seo:
   description: "How to build a context menu that works by right-click, keyboard and touch, and leaves the browser's own menu where people need it."
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Context menus open on the thing people right-click, like a file, a table row or a shape on a canvas. They hold the actions for that thing, and save people who work through a long list a trip to a button on every row.

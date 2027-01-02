@@ -6,6 +6,7 @@ seo:
   description: "How to build a tag that labels what something is about and that people can remove or follow as a link, with a keyboard and a screen reader."
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Tags label what something is about, like the topics of a post, the labels on an issue or the filters on a search, so people can scan a page of them and see what goes together. They look like a word in a box. That's why the parts people act on are so often an afterthought.

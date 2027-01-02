@@ -5,6 +5,7 @@ seo:
   title: "Accessible Avatar - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Avatars help people recognize who's behind a comment, a message or an account, from a photo, their initials or an icon. They're small and they're everywhere, so what goes wrong in one goes wrong down the whole page.

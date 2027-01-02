@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
+import { CATEGORIES } from "../../app/data/categories";
 import { FRAMEWORKS } from "../../app/data/frameworks";
 import { buildContract } from "../../server/lib/contract";
 import { docsPath, isPart, rawContract, rawPage, readPages } from "../../server/lib/raw";
@@ -217,6 +218,13 @@ describe("The standard", () => {
 		).toEqual(shipped.sort());
 	});
 
+	it("gives every shipped component a category, and no foundation or planned component one", () => {
+		for (const { key, kind, status, category } of standard.components) {
+			const shipped = kind === "component" && status === "shipped";
+			expect([key, CATEGORIES.includes(category!)]).toEqual([key, shipped]);
+		}
+	});
+
 	it("lists every component on the Roadmap, in its group", () => {
 		const roadmap = sources.get("/docs/getting-started/roadmap")!;
 		const rows = roadmap.match(/^\| :roadmap-check/gm) ?? [];
@@ -256,18 +264,26 @@ describe("buildStandard's problems", () => {
 	const RULE = "| `widget/name` | Must | Component | It has a name | Review |";
 	const component = (
 		name: string,
-		options: { rows?: Array<string>; table?: string; contract?: string; reference?: boolean } = {},
+		options: {
+			rows?: Array<string>;
+			table?: string;
+			contract?: string;
+			reference?: boolean;
+			navigation?: Array<string>;
+		} = {},
 	) => {
 		const {
 			rows = [RULE],
 			table = "### UI rules",
 			contract = `component: ${name}`,
 			reference = true,
+			navigation = ["navigation:", "  category: Actions"],
 		} = options;
 		return [
 			"---",
 			`title: ${name}`,
 			`description: Does things.`,
+			...navigation,
 			"---",
 			"",
 			`${name}s do things.`,
@@ -316,7 +332,7 @@ describe("buildStandard's problems", () => {
 			"",
 			"## Components",
 			"",
-			"### Actions",
+			"### Doing",
 			"",
 			"| Component | What it's for |",
 			"| --- | --- |",
@@ -355,9 +371,11 @@ describe("buildStandard's problems", () => {
 			["roadmap", "Roadmap"],
 			["widget", "Widget"],
 		]);
-		expect(standard.components.map(({ key, status, group }) => [key, status, group])).toEqual([
-			["widget", "shipped", "Actions"],
-			["gizmo", "planned", "Actions"],
+		expect(
+			standard.components.map(({ key, status, category, group }) => [key, status, category, group]),
+		).toEqual([
+			["widget", "shipped", "Actions", "Doing"],
+			["gizmo", "planned", undefined, "Doing"],
 		]);
 		expect(standard.rules).toEqual([
 			{
@@ -476,6 +494,24 @@ describe("buildStandard's problems", () => {
 				}),
 			},
 			["Gadget has shipped, but it isn't on the Roadmap"],
+		],
+		[
+			"a component with no category",
+			{ "content/docs/2.components/1.widget.md": component("Widget", { navigation: [] }) },
+			[
+				"/docs/components/widget: its frontmatter needs a navigation.category, one of Layout, Actions, Forms, Data display, Feedback, Navigation, Overlays",
+			],
+		],
+		[
+			"a component whose category isn't in the list",
+			{
+				"content/docs/2.components/1.widget.md": component("Widget", {
+					navigation: ["navigation:", "  category: actions"],
+				}),
+			},
+			[
+				"/docs/components/widget: its navigation.category, actions, isn't one of Layout, Actions, Forms, Data display, Feedback, Navigation, Overlays",
+			],
 		],
 		[
 			"a reference implementation without a page",

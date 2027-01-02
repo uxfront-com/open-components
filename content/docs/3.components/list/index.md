@@ -5,6 +5,7 @@ seo:
   title: "Accessible List - Guidelines"
 navigation:
   title: Overview
+  category: Data display
 ---
 
 Lists hold things of one kind, like messages, members or files. People read down the rows, find the one they want, and open it or act on it.

@@ -5,6 +5,7 @@ seo:
   title: "Accessible Command Palette - Guidelines"
 navigation:
   title: Overview
+  category: Overlays
 ---
 
 Command palettes let people run any command in an app by typing a few letters of its name. They press `⌘K`, type "arch", press `Enter` and the project is archived. They're quick once you know them, and most of them are built for the people who already do.
