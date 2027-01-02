@@ -1,7 +1,7 @@
 ---
 title: The Chip
 description: A new component page, on putting a count or a dot on the corner of a button, an icon or an avatar, with the same news for screen reader users.
-date: 2027-01-02T13:20:00Z
+date: 2027-01-02T12:50:00Z
 category: Components
 link:
   label: Read the Chip page
