@@ -741,6 +741,19 @@ const tags = [
 			<rect class="accent" x="132" y="77.5" width="30" height="5" rx="2.5" />
 		</g>
 
+		<!-- Chip: a count on the corner of a square button, and a dot on the edge of a round one. -->
+		<g v-else-if="name === 'chip'">
+			<rect class="paper" x="56" y="36" width="48" height="48" rx="8" />
+			<rect class="line" x="71" y="51" width="18" height="18" rx="4" />
+			<circle class="cover" cx="101" cy="39" r="15" />
+			<circle class="accent" cx="101" cy="39" r="12" />
+			<rect class="on-accent" x="96" y="36.5" width="10" height="5" rx="2.5" />
+			<circle class="paper" cx="162" cy="60" r="24" />
+			<circle class="line" cx="162" cy="60" r="9" />
+			<circle class="cover" cx="179" cy="43" r="10" />
+			<circle class="accent" cx="179" cy="43" r="7" />
+		</g>
+
 		<!-- Card: a container with media, a title and text. -->
 		<g v-else-if="name === 'card'">
 			<rect class="paper" x="72" y="14" width="96" height="92" rx="8" />

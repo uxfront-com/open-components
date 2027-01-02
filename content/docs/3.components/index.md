@@ -369,6 +369,16 @@ The Chat Message shows what one person or an assistant said, and says once when 
 - [DX](/docs/components/chat-message/dx)
 - [AX](/docs/components/chat-message/ax)
 :::
+:::components-hub-card{preview="chip"}
+[Chip](/docs/components/chip)
+
+The Chip puts a count or a dot on the corner of a button, an icon or an avatar, like the number of unread messages on a bell.
+
+- [UI](/docs/components/chip/ui)
+- [UX](/docs/components/chip/ux)
+- [DX](/docs/components/chip/dx)
+- [AX](/docs/components/chip/ax)
+:::
 :::components-hub-card{preview="list"}
 [List](/docs/components/list)
 
