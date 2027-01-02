@@ -1,0 +1,4 @@
+/docs/accessibility/:component-checklist /docs/components/:component/accessibility 301
+/docs/accessibility/:component-checklist/ /docs/components/:component/accessibility 301
+/docs/accessibility/:component-checklist.html /docs/components/:component/accessibility 301
+/raw/docs/accessibility/:component-checklist.md /raw/docs/components/:component/accessibility.md 301

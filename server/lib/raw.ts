@@ -18,6 +18,14 @@ import { anchors, heading, scan } from "../../mcp/lib/markdown";
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 
 /**
+ * The file of a component's accessibility checklist, beside its parts (see
+ * checklists.ts). Its number lists it after them in the sidebar. It's a page of its
+ * own and never a part, since its rules are already on the layer pages, and joining
+ * it in would say them twice.
+ */
+export const CHECKLIST_FILE = "5.accessibility.md";
+
+/**
  * The path a docs page is served at, from its file in content/docs/, without the
  * numbers that order the sidebar: 1.getting-started/2.roadmap.md is served at
  * /docs/getting-started/roadmap.
@@ -27,6 +35,17 @@ export function docsPath(file: string): string {
 		.replace(/\.md$/, "")
 		.replaceAll(/(^|\/)\d+\./g, "$1")
 		.replace(/\/index$/, "")}`;
+}
+
+/**
+ * The name the MCP server gives a docs page, from its file in content/docs/: the
+ * last piece of its path, like `button`. A checklist is named after its component,
+ * like `button-checklist`, since every component's has the same file name.
+ */
+export function pageName(file: string): string {
+	return basename(file) === CHECKLIST_FILE
+		? `${basename(dirname(file))}-checklist`
+		: basename(docsPath(file));
 }
 
 /**
@@ -77,8 +96,9 @@ export function rawContract(
 
 /**
  * A page split into parts, like the Button's, is a folder: its index.md is the
- * Overview, and every other page in it is a part, with a page of its own on the
- * site (content/docs/3.components/button/2.ux.md is /docs/components/button/ux).
+ * Overview, and every other page in it but the accessibility checklist is a part,
+ * with a page of its own on the site (content/docs/3.components/button/2.ux.md is
+ * /docs/components/button/ux).
  * Agents still read it as one page: joinPage() puts the parts back where they came
  * from, for /raw, the contract and the MCP server.
  *
@@ -260,7 +280,7 @@ export function readPages(
 ): Array<{ file: string; source: string; parts: Array<string> }> {
 	return readdirSync(dir, { recursive: true, encoding: "utf8" })
 		.filter((file) => file.endsWith(".md") && !isPart(dir, file))
-		.sort(byNumber)
+		.sort((a, b) => byNumber(overviewFirst(a), overviewFirst(b)))
 		.map((file) => ({ file, source: readPage(dir, file), parts: partsOf(dir, file) }));
 }
 
@@ -287,7 +307,12 @@ export function readSplitAnchors(dir: string): Record<string, Record<string, str
 
 /** Whether a file in `dir` is a part of a split page, next to its index.md. */
 export function isPart(dir: string, file: string): boolean {
-	return basename(file) !== "index.md" && existsSync(join(dir, dirname(file), "index.md"));
+	return canBePart(basename(file)) && existsSync(join(dir, dirname(file), "index.md"));
+}
+
+// Whether a file with this name is a part when it's next to an index.md.
+function canBePart(name: string): boolean {
+	return name.endsWith(".md") && name !== "index.md" && name !== CHECKLIST_FILE;
 }
 
 // The files of an index.md's parts, in file order, or none for any other page.
@@ -297,9 +322,14 @@ function partsOf(dir: string, file: string): Array<string> {
 	}
 	const folder = dirname(file);
 	return readdirSync(join(dir, folder))
-		.filter((name) => name.endsWith(".md") && name !== "index.md")
+		.filter(canBePart)
 		.sort(byNumber)
 		.map((name) => join(folder, name));
+}
+
+// A file's place among the others: an index.md sorts as its folder, before the pages in it.
+function overviewFirst(file: string): string {
+	return file.replace(/(^|\/)index\.md$/, "$1");
 }
 
 // File names in the order the sidebar lists them: 2.ux.md before 10.faq.md.

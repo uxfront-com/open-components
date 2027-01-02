@@ -94,7 +94,8 @@ function docsTitles() {
 }
 
 // The parts of each split page, by the page's path, from content/docs: the files
-// beside an index.md, as isPart in server/lib/raw.ts reads them.
+// beside an index.md, less its accessibility checklist, as isPart in
+// server/lib/raw.ts reads them.
 // content/docs/3.components/button/2.ux.md is a part of /docs/components/button.
 function docsParts() {
 	const parts = new Map();
@@ -103,6 +104,7 @@ function docsParts() {
 		if (
 			!file.endsWith(".md") ||
 			basename(file) === "index.md" ||
+			basename(file) === "5.accessibility.md" ||
 			!existsSync(join("content/docs", folder, "index.md"))
 		) {
 			continue;

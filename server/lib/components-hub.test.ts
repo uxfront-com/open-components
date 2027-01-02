@@ -9,7 +9,7 @@ import { CATEGORIES } from "../../app/data/categories";
 import { FRAMEWORKS } from "../../app/data/frameworks";
 import { agentMarkdown } from "../../mcp/lib/agent-markdown";
 import { brokenLinks, COMPONENTS } from "./checklists";
-import { docsPath, readPages } from "./raw";
+import { CHECKLIST_FILE, docsPath, readPages } from "./raw";
 
 // The components hub, content/docs/3.components/index.md, served at /docs/components,
 // is written by hand, so its list is in the markdown that agents read through
@@ -39,11 +39,13 @@ const linked = new Set(
 );
 
 // Each component's folder, with the pages the hub links to: its Overview, then
-// every page beside it, like its four layers.
+// its four layers. Its accessibility checklist isn't one of them: the sidebar lists it.
 const components = readdirSync(join(DOCS, COMPONENTS), { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())
 	.map(({ name }) => {
-		const files = readdirSync(join(DOCS, COMPONENTS, name)).filter((file) => file.endsWith(".md"));
+		const files = readdirSync(join(DOCS, COMPONENTS, name)).filter(
+			(file) => file.endsWith(".md") && file !== CHECKLIST_FILE,
+		);
 		const pages = ["index.md", ...files.filter((file) => file !== "index.md")].map((file) =>
 			docsPath(join(COMPONENTS, name, file)),
 		);
