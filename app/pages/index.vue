@@ -287,7 +287,7 @@ const results = REVIEW.map(({ result, rule, criterion, level }) => ({
 				The code agents write is often just good enough. Give them rules to follow, and a way to
 				check their work.
 			</template>
-			<UxTraits :items="tools" />
+			<UxTraits class="tools" :items="tools" />
 			<template #aside>
 				<UxCode class="review" title="An example review">
 					<pre>{{ prompt }}</pre>
@@ -349,6 +349,11 @@ const results = REVIEW.map(({ result, rule, criterion, level }) => ({
 .header-stars svg {
 	width: 0.75rem;
 	height: 0.75rem;
+}
+
+/* The kit's hover lightens a cell but leaves its dimmed text at less than 4.5:1. */
+.tools :deep(a:hover) {
+	color: var(--ux-fg-2);
 }
 
 /* UxCode colors its spans from --shiki-dark, as Shiki's output sets it. */

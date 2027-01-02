@@ -2,7 +2,7 @@
 // app/lib/home-tools.test.ts checks all of it against the docs.
 
 /** The checklist the section opens, as an example of the one every component has. */
-export const CHECKLIST_URL = "/docs/accessibility/button-checklist";
+export const CHECKLIST_URL = "/docs/components/button/accessibility";
 
 /**
  * The results in the example review: rules from that checklist, each with one of
