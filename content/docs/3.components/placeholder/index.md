@@ -34,11 +34,15 @@ How agents read, build and check a placeholder, from the accessibility tree to i
 
 ## At a glance
 
-Every example on these pages runs on our reference implementation. The code under each one comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Placeholder with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/placeholder/ax#deterministic).
+The examples on these pages run on the Placeholder from [Inkline](https://inkline.io), in the framework you pick. Inkline is a UI library built to follow this standard. It calls its Placeholder `IPlaceholder`, with the same `label` and the same slot.
+
+The code under each example comes in React, Vue, Svelte, Angular, Solid, Astro and Vanilla, written for a Placeholder with the same API in each. Pick yours from the Framework select above the sidebar. Vanilla is plain HTML, so it writes out the markup from the [DOM contract](/docs/components/placeholder/ax#deterministic).
 
 A Placeholder is for content nobody has built or chosen yet. [Which one to use](/docs/components/placeholder/ux#which-one-to-use) says what to show when content is loading, when there's none and when an image failed to load.
 
-::placeholder-playground
+Type a label in the playground to see it in the box. With Astro picked, the playground shows React.
+
+::inkline-example{example="placeholder/PlaceholderPlayground" title="Placeholder playground" controls :height="160"}
 ::
 
 | Aspect        | Placeholder                                                                      |
