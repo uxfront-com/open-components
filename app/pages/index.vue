@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { hold } from "@uxfront/scene";
 import type { FormationOptions } from "@uxfront/scene";
-import { corridor, plates } from "@uxfront/scene/formations";
+import { corridor, outline, plates } from "@uxfront/scene/formations";
 
 import {
 	BLOG_URL,
@@ -9,8 +9,10 @@ import {
 	DOCS_URL,
 	GITHUB_API_URL,
 	GITHUB_URL,
+	MCP_DOCS_URL,
 	SITE_DESCRIPTION,
 } from "~/data/site";
+import { CHECKLIST_URL, REVIEW } from "~/data/tools";
 import { share, spotlight } from "~/lib/formations";
 
 const description = SITE_DESCRIPTION;
@@ -129,6 +131,7 @@ const scene = [
 	layer(0, [0.36, 0.02]),
 	layer(1, [-0.42, 0.02]),
 	layer(2, [0.2, 0.28]),
+	outline({ label: "Put them to work", lines: true }),
 	corridor({ label: "Build on it" }),
 ];
 
@@ -164,6 +167,29 @@ const ax = [
 	{ title: "Deterministic", text: "The same input always renders the same structure." },
 	{ title: "Verifiable", text: "Rules agents can check their work against before shipping." },
 ];
+
+const tools = [
+	{
+		title: "MCP server",
+		text: "Your agents look up the rules as they build, then cite them by ID in a review. It's free and needs no account.",
+		href: MCP_DOCS_URL,
+	},
+	{
+		title: "Accessibility checklists",
+		text: "Make every component accessible, with a checklist for each one and the WCAG criteria behind its rules.",
+		href: CHECKLIST_URL,
+	},
+];
+
+// The example review's panel. Its results line up in columns.
+const prompt = `> Review our Button with the
+  open-components MCP server,
+  then fix what fails.`;
+const ruleWidth = Math.max(...REVIEW.map(({ rule }) => rule.length));
+const results = REVIEW.map(({ result, rule, criterion, level }) => ({
+	result,
+	text: `  ${rule.padEnd(ruleWidth)}  ${criterion} ${level}`,
+}));
 </script>
 
 <template>
@@ -256,6 +282,25 @@ const ax = [
 			<UxTraits :items="ax" />
 		</UxChapter>
 
+		<UxSplit id="tools" index="04" role="Tools" title="Put your agents to work" :steps="2">
+			<template #lead>
+				The code agents write is often just good enough. Give them rules to follow, and a way to
+				check their work.
+			</template>
+			<UxTraits :items="tools" />
+			<template #aside>
+				<UxCode class="review" title="An example review">
+					<pre>{{ prompt }}</pre>
+					<pre><span
+						v-for="{ result, text } in results"
+						:key="text"
+						class="line result"
+					><span :class="result">{{ result }}</span>{{ text }}</span></pre>
+					<pre><span class="line">Fixed button/target-size:</span><span class="line fail">- min-height: 1.25rem;</span><span class="line pass">+ min-height: 2.5rem;</span></pre>
+				</UxCode>
+			</template>
+		</UxSplit>
+
 		<UxFinale>
 			<template #mark><UxFrontMark /></template>
 			<template #title>Build to the <strong>standard</strong>.</template>
@@ -304,6 +349,30 @@ const ax = [
 .header-stars svg {
 	width: 0.75rem;
 	height: 0.75rem;
+}
+
+/* UxCode colors its spans from --shiki-dark, as Shiki's output sets it. */
+.review span {
+	--shiki-dark: var(--ux-fg-2);
+}
+
+.review .pass {
+	--shiki-dark: var(--ux-spectrum-3);
+}
+
+.review .fail {
+	--shiki-dark: var(--ux-spectrum-0);
+}
+
+/* Lines too long for a narrow phone wrap, so the panel never scrolls sideways. */
+.review pre {
+	white-space: pre-wrap;
+}
+
+/* What wraps goes under the rule's name, past "pass  ". */
+.review .result {
+	padding-left: 6ch;
+	text-indent: -6ch;
 }
 
 /* Phones can't fit the byline beside the links. The hero links to the docs just
