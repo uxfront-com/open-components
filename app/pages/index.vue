@@ -181,7 +181,6 @@ const ax = [
 		<template #header>
 			<UxHeader brand="Open Components" :nav="nav" nav-label="The standard">
 				<template #mark />
-				<template #brand><strong>Open</strong>Components</template>
 				<template #byline>
 					by
 					<a href="https://uxfront.com">
