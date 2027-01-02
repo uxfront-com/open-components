@@ -194,7 +194,7 @@ Buttons are the most common interactive component in any interface, and also the
 - `date` is the day it was published, and orders the entries. When two entries share a day, give the later one a time too, in UTC, as in `2026-10-04T12:00:00Z`, so it comes first. The page still shows the day. `category` is the badge beside it, usually the docs section, and `link` the page to read more on.
 - Group the notes under `## New`, `## Improved` and `## Fixed`, leaving out any you don't need. On `/changelog`, where each entry's title is an `<h2>`, they move down a level, and only get anchor links on the entry's own page, since every entry has a New section.
 - Name the file after what it adds, as in `design-tokens.md`, since it's the entry's URL. The crawler finds the entries' pages from `/changelog`, and `sitemap.xml` lists them all.
-- `app/pages/changelog/` holds the two pages, and `app/components/changelog/ChangelogEntry.vue` the entry they both show. Their Tailwind classes are listed in `app/app.css`'s sources, along with the header's.
+- `app/pages/changelog/` holds the two pages, which draw the entries with `ChangelogPage` and `ChangelogEntry` from [`@uxfront/layer-docs`](https://github.com/uxfront-com/uxfront/tree/main/packages/layer-docs#changelog-pages). A component of ours with either name would replace the layer's, so change their design there. `app/lib/changelog.ts` turns an entry's `link` into the links they show.
 
 ## The blog
 

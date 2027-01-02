@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The day a post was published, as the changelog shows its entries' days
- * (ChangelogEntry.vue): "18 November 2026".
+ * (ChangelogEntry, from @uxfront/layer-docs): "18 November 2026".
  */
 const props = defineProps<{ date: string }>();
 

@@ -116,6 +116,7 @@ A merge to `main` deploys production through Cloudflare Workers Builds: the stat
 
 - Nothing goes to npm, and there are no changesets. A change readers should know about, like a new page or component or a changed rule, gets an entry in `content/changelog/` ([Changelog entries](#changelog-entries), and [The changelog](./.github/CONTRIBUTING.md#the-changelog) for its frontmatter).
 - Only squash merges are allowed, and `Build` and `Type-check` are the required checks, so renaming those CI jobs breaks the merge. A skipped required check counts as passed, so gate a job with a job-level `if:` that starts with `!cancelled()`, never with `on.<event>.paths`, which leaves the check pending.
+- CI also runs in the merge queue, on `merge_group`. Its `Merge gate` job fails unless `Changes` passed and every other job passed or was skipped, so add each new CI job to its `needs`.
 - Only the maintainers merge and set the Cloudflare build variables, like `NUXT_PUBLIC_AMPLITUDE_API_KEY`, which never goes in a file or a log.
 
 ## Commits and pull requests

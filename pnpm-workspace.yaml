@@ -43,5 +43,3 @@ packageExtensions:
   vue-tsc:
     dependencies:
       typescript: npm:typescript@^6.0.3
-minimumReleaseAgeExclude:
-  - "@uxfront/layer-app@0.1.2"
