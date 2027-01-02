@@ -356,6 +356,12 @@ const results = REVIEW.map(({ result, rule, criterion, level }) => ({
 	color: var(--ux-fg-2);
 }
 
+/* Above the next cell, which would cover part of the focus ring. */
+.tools :deep(a:focus-visible) {
+	position: relative;
+	z-index: 1;
+}
+
 /* UxCode colors its spans from --shiki-dark, as Shiki's output sets it. */
 .review span {
 	--shiki-dark: var(--ux-fg-2);
