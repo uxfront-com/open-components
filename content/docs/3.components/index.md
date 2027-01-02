@@ -503,6 +503,16 @@ The Badge marks a status or a count, like "New" or "3".
 - [DX](/docs/components/badge/dx)
 - [AX](/docs/components/badge/ax)
 :::
+:::components-hub-card{preview="chip"}
+[Chip](/docs/components/chip)
+
+The Chip puts a count or a dot on the corner of a button, an icon or an avatar, like the number of unread messages on a bell.
+
+- [UI](/docs/components/chip/ui)
+- [UX](/docs/components/chip/ux)
+- [DX](/docs/components/chip/dx)
+- [AX](/docs/components/chip/ax)
+:::
 :::components-hub-card{preview="avatar"}
 [Avatar](/docs/components/avatar)
 

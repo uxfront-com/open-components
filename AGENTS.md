@@ -175,6 +175,7 @@ A heading starts with a capital only on its first word and on a proper noun. The
 | Chat Message |
 | Checkbox |
 | Checkbox Group |
+| Chip |
 | Color Picker |
 | Combobox |
 | Command Palette |
