@@ -212,44 +212,45 @@ if (import.meta.env.DEV) {
   }
 
   /* Corners. Each holds the indicator by its two outer sides, so a longer count grows inward. The
-     point is 3px in from a square's corner, past the curve of a rounded one, so a press in the
-     middle lands on what it marks. */
+     point is 4px in from a square's corner, past the curve of the roundest Button's, which is 3.5px
+     in, so a press in the middle lands on what it marks. */
   .chip > [data-position="top-start"] {
-    inset-block-start: 0.1875rem;
-    inset-inline-start: 0.1875rem;
+    inset-block-start: 0.25rem;
+    inset-inline-start: 0.25rem;
   }
   .chip > [data-position="top-end"] {
-    inset-block-start: 0.1875rem;
-    inset-inline-end: 0.1875rem;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
   }
   .chip > [data-position="bottom-start"] {
-    inset-block-end: 0.1875rem;
-    inset-inline-start: 0.1875rem;
+    inset-block-end: 0.25rem;
+    inset-inline-start: 0.25rem;
   }
   .chip > [data-position="bottom-end"] {
-    inset-block-end: 0.1875rem;
-    inset-inline-end: 0.1875rem;
+    inset-block-end: 0.25rem;
+    inset-inline-end: 0.25rem;
   }
 
-  /* The corner of a circle's box is outside the circle. Its edge is 14.65% in from both sides. */
+  /* The corner of a circle's box is outside the circle. Its edge is 14.65% in from both sides, and
+     the point is 1px further, so a press there can't round to the outside. */
   .chip > [data-shape="circle"][data-position="top-start"] {
-    inset-block-start: 14.65%;
-    inset-inline-start: 14.65%;
+    inset-block-start: calc(14.65% + 0.0625rem);
+    inset-inline-start: calc(14.65% + 0.0625rem);
   }
   .chip > [data-shape="circle"][data-position="top-end"] {
-    inset-block-start: 14.65%;
-    inset-inline-end: 14.65%;
+    inset-block-start: calc(14.65% + 0.0625rem);
+    inset-inline-end: calc(14.65% + 0.0625rem);
   }
   .chip > [data-shape="circle"][data-position="bottom-start"] {
-    inset-block-end: 14.65%;
-    inset-inline-start: 14.65%;
+    inset-block-end: calc(14.65% + 0.0625rem);
+    inset-inline-start: calc(14.65% + 0.0625rem);
   }
   .chip > [data-shape="circle"][data-position="bottom-end"] {
-    inset-block-end: 14.65%;
-    inset-inline-end: 14.65%;
+    inset-block-end: calc(14.65% + 0.0625rem);
+    inset-inline-end: calc(14.65% + 0.0625rem);
   }
 
-  /* With no margin, all of it is inside what it marks, and 3px leaves room for the ring. */
+  /* With no margin, all of it is inside what it marks, and 4px leaves room for the ring. */
   .chip > [data-slot="indicator"][data-size][data-inset] {
     margin: 0;
   }

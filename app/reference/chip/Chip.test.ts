@@ -97,6 +97,43 @@ describe("chip/mirrors-in-rtl", () => {
   });
 });
 
+describe("chip/on-the-edge", () => {
+  const CORNERS = ["top-start", "top-end", "bottom-start", "bottom-end"];
+  // How far in from its box a rounded corner's curve is on the diagonal, as a part of the radius.
+  const CURVE = 1 - Math.SQRT1_2;
+  const insets = (selector: string) => {
+    const rule = styles.split(`${selector} {`)[1]!.split("}")[0]!;
+    return [...rule.matchAll(/inset-\S+: (.+);/g)].map((match) => match[1]!);
+  };
+
+  it("has its middle past the curve of the roundest Button", () => {
+    const button = readFileSync("app/reference/button/Button.vue", "utf8");
+    const radii = [...button.matchAll(/--button--radius: ([\d.]+)rem;/g)].map((match) => Number(match[1]));
+    expect(radii.length).toBeGreaterThan(1);
+
+    for (const corner of CORNERS) {
+      const points = insets(`.chip > [data-position="${corner}"]`);
+      expect(points).toHaveLength(2);
+      for (const point of points) {
+        expect(point).toMatch(/^[\d.]+rem$/);
+        expect(Number.parseFloat(point)).toBeGreaterThan(Math.max(...radii) * CURVE);
+      }
+    }
+  });
+
+  it("has its middle inside a circle's edge, and not on it", () => {
+    for (const corner of CORNERS) {
+      const points = insets(`.chip > [data-shape="circle"][data-position="${corner}"]`);
+      expect(points).toHaveLength(2);
+      for (const point of points) {
+        const [, edge, inside] = /^calc\(([\d.]+)% \+ ([\d.]+)rem\)$/.exec(point) ?? [];
+        expect(Number(edge)).toBeCloseTo((CURVE / 2) * 100, 1);
+        expect(Number(inside)).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 describe("chip/resizable", () => {
   it("has a minimum height in rem at every size, and never a fixed one", () => {
     expect(styles.match(/min-height: [\d.]+rem;/g)).toHaveLength(10);

@@ -121,9 +121,9 @@ import "~/reference/button/tokens.css";
 	width: var(--anatomy--distance);
 	height: 1px;
 }
-/* The indicator's comes down on its middle, 3px in from the corner. */
+/* The indicator's comes down on its middle, 4px in from the corner. */
 .anatomy-marker-top {
-	right: 0.1875rem;
+	right: 0.25rem;
 	bottom: calc(100% + var(--anatomy--distance));
 	translate: 50% 0;
 }
@@ -131,7 +131,7 @@ import "~/reference/button/tokens.css";
 	top: 100%;
 	left: 50%;
 	width: 1px;
-	height: calc(var(--anatomy--distance) - 0.5625rem);
+	height: calc(var(--anatomy--distance) - 0.5rem);
 }
 
 /* The list from the markdown, numbered with the same markers. */
