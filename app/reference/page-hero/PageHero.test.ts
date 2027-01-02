@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
+import { createMemoryHistory, createRouter, RouterLink } from "vue-router";
 import Button from "../button/Button.vue";
 import PageHero from "./PageHero.vue";
 import type { PageHeroProps } from "./PageHero.vue";
@@ -130,6 +131,50 @@ describe("PageHero", () => {
     expect(parts(server)).toEqual(["content", "headline", "eyebrow", "heading", "body", "actions", "media"]);
     expect(server.querySelector("[style], [hidden], script")).toBeNull();
     expect(server.innerHTML).not.toMatch(/\bid=/);
+  });
+
+  // jsdom has no layout. In CSS, a percentage in the hero's own padding, margin or width is a part of its
+  // container, which is wider than the hero in a flex row. In one of its children, it's a part of the hero.
+  it("keeps its content in the middle by the hero's own width, and not its container's", () => {
+    const styles = source.slice(source.indexOf("<style"));
+    const own = [...styles.matchAll(/\n  \.page-hero(?:\[[^\]]+\])? \{([^}]*)\}/g)].map(([, rules]) => rules!);
+    expect(own.join("")).toContain("padding-inline: var(--page-hero--padding-inline);");
+    expect(own.join("").replaceAll(/\/\*.*?\*\//gs, "")).not.toMatch(/\b(?:padding|margin|width)[\w-]*:[^;]*%/);
+    expect(styles).toMatch(/\.page-hero > \* \{[^}]*margin-inline: max\(0px, \(100% - var\(--page-hero--width\)\) \/ 2\);/);
+    expect(styles).toMatch(/"horizontal"\] > \[data-slot="content"\] \{\s*margin-inline-end: 0;/);
+    expect(styles).toMatch(/"horizontal"\] > \[data-slot="media"\] \{\s*margin-inline-start: auto;/);
+  });
+
+  it("gives the links in the text its own color, a router's too, and leaves a Button's alone", async () => {
+    const component = { render: () => null };
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/", component },
+        { path: "/cards", component, children: [{ path: "new", component }] },
+      ],
+    });
+    await router.push("/cards/new");
+    const links = {
+      plain: () => h("a", { href: "/" }, "plain"),
+      router: () => h(RouterLink, { to: "/" }, () => "router"),
+      parent: () => h(RouterLink, { to: "/cards" }, () => "parent"),
+      current: () => h(RouterLink, { to: "/cards/new" }, () => "current"),
+    };
+    render(PageHero, {
+      props: { heading: HEADING },
+      slots: {
+        default: () => [
+          ...Object.values(links).map((link) => link()),
+          h(Button, { href: "/" }, () => "button"),
+          h(RouterLink, { to: "/cards/new", class: "button" }, () => "router button"),
+        ],
+      },
+      global: { plugins: [router] },
+    });
+    const selector = source.match(/\[data-slot="body"\]\s+:deep\((a.*)\) \{\s*color: var\(--page-hero--color\);/)![1]!;
+    const colored = screen.getAllByRole("link").filter((link) => link.matches(selector));
+    expect(colored.map((link) => link.textContent)).toEqual(Object.keys(links));
   });
 
   it("puts classes, attributes, listeners and refs on its root", async () => {

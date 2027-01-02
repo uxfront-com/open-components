@@ -105,8 +105,7 @@ onMounted(() => {
     min-width: 0;
     margin: 0;
     padding-block: var(--page-hero--padding-block);
-    /* Grows once there's more room than the content takes, so the content stays in the middle. */
-    padding-inline: max(var(--page-hero--padding-inline), (100% - var(--page-hero--width)) / 2);
+    padding-inline: var(--page-hero--padding-inline);
     background: var(--page-hero--background);
     color: var(--page-hero--color);
     font-family: inherit;
@@ -115,6 +114,13 @@ onMounted(() => {
     text-align: center;
     /* Long words, like a German compound, wrap rather than overflow. */
     overflow-wrap: anywhere;
+  }
+  /* Once there's more room than the content takes, the margins share the rest, so it stays in the
+     middle. They're on the parts since a percentage here is of the hero. In the hero's own padding,
+     it would be of its container, which is wider than the hero in a flex row. */
+  .page-hero > * {
+    max-width: min(100%, var(--page-hero--width));
+    margin-inline: max(0px, (100% - var(--page-hero--width)) / 2);
   }
   .page-hero[data-size="sm"] {
     --page-hero--padding-block: 2.5rem;
@@ -148,6 +154,13 @@ onMounted(() => {
   .page-hero[data-orientation="horizontal"] > * {
     flex: 1 1 var(--page-hero--column--min-width);
   }
+  /* Side by side, only the outer sides have a margin. */
+  .page-hero[data-orientation="horizontal"] > [data-slot="content"] {
+    margin-inline-end: 0;
+  }
+  .page-hero[data-orientation="horizontal"] > [data-slot="media"] {
+    margin-inline-start: auto;
+  }
 
   .page-hero > [data-slot="content"],
   .page-hero > [data-slot="content"] > [data-slot="headline"] {
@@ -157,7 +170,6 @@ onMounted(() => {
     gap: 2rem;
     box-sizing: border-box;
     min-width: 0;
-    max-width: 100%;
   }
   .page-hero[data-orientation="horizontal"] > [data-slot="content"] {
     align-items: start;
@@ -165,6 +177,7 @@ onMounted(() => {
   /* The lines that belong together are closer than the actions under them. */
   .page-hero > [data-slot="content"] > [data-slot="headline"] {
     gap: 1rem;
+    max-width: 100%;
   }
   .page-hero [data-slot="headline"] > * {
     max-width: 100%;
@@ -193,8 +206,11 @@ onMounted(() => {
     margin-block-end: 0;
   }
   /* A plain link takes the hero's text color, since a theme's link color is picked for the page,
-     and not for the hero's background. A link with a class, like a Button, keeps its look. */
-  .page-hero [data-slot="body"] :deep(a:not([class])) {
+     and not for the hero's background. A link with a class, like a Button, keeps its look. Vue Router
+     always adds a class, which is empty until the link leads to the page people are on. */
+  .page-hero
+    [data-slot="body"]
+    :deep(a:is(:not([class]), [class=""], [class="router-link-active"], [class="router-link-active router-link-exact-active"])) {
     color: var(--page-hero--color);
     text-decoration-line: underline;
   }
