@@ -1,7 +1,7 @@
 ---
 title: Components by category
 description: The sidebar, the components page and our MCP server now group every component into seven categories, from Layout to Overlays, by what it's for.
-date: 2027-01-02
+date: 2027-01-02T13:30:00Z
 category: Components
 link:
   label: See all components

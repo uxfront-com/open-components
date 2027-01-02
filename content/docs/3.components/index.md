@@ -339,16 +339,6 @@ The Badge marks a status or a count, like "New" or "3".
 - [DX](/docs/components/badge/dx)
 - [AX](/docs/components/badge/ax)
 :::
-:::components-hub-card{preview="placeholder"}
-[Placeholder](/docs/components/placeholder)
-
-The Placeholder marks where content will go on a page that isn't finished, and says what belongs there.
-
-- [UI](/docs/components/placeholder/ui)
-- [UX](/docs/components/placeholder/ux)
-- [DX](/docs/components/placeholder/dx)
-- [AX](/docs/components/placeholder/ax)
-:::
 :::components-hub-card{preview="card"}
 [Card](/docs/components/card)
 
@@ -455,6 +445,16 @@ The Empty State stands where content would be, and says why there's none and wha
 - [UX](/docs/components/empty-state/ux)
 - [DX](/docs/components/empty-state/dx)
 - [AX](/docs/components/empty-state/ax)
+:::
+:::components-hub-card{preview="placeholder"}
+[Placeholder](/docs/components/placeholder)
+
+The Placeholder marks where content will go on a page that isn't finished, and says what belongs there.
+
+- [UI](/docs/components/placeholder/ui)
+- [UX](/docs/components/placeholder/ux)
+- [DX](/docs/components/placeholder/dx)
+- [AX](/docs/components/placeholder/ax)
 :::
 :::components-hub-card{preview="progress"}
 [Progress](/docs/components/progress)
